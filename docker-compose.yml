@@ -1,0 +1,88 @@
+version: '3.8'
+
+services:
+  nginx:
+    image: nginx:alpine
+    container_name: DT-nginx
+    # limita o compose de dev para acesso local
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.dev.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      #- backend
+      - frontend
+    networks:
+      - delicias-da-tuty
+  
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    container_name: leads-frontend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    networks:
+      - delicias-da-tuty
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+  
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: DT-n8n
+    environment:
+      NODE_ENV: production
+      N8N_EDITOR_BASE_URL: http://localhost:80/n8n/
+      N8N_WEBHOOK_URL: http://localhost:80/n8n/
+      N8N_PATH: /n8n/
+      N8N_SECURE_COOKIE: "false"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    networks:
+      - delicias-da-tuty
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  mysql:
+    image: mysql:8.0
+    container_name: DT-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-leads_fintech}
+      MYSQL_USER: ${MYSQL_USER:-leads_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-senha123}
+    ports:
+    # limitando mysql para acesso local também
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - delicias-da-tuty
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  mysql_data:
+  n8n_data:
+
+networks:
+  delicias-da-tuty:
+    driver: bridge
