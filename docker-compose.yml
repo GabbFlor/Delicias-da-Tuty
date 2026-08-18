@@ -4,13 +4,12 @@ services:
   nginx:
     image: nginx:alpine
     container_name: DT-nginx
-    # limita o compose de dev para acesso local
     ports:
       - "80:80"
     volumes:
       - ./nginx/nginx.dev.conf:/etc/nginx/nginx.conf:ro
     depends_on:
-      #- backend
+      - backend
       - frontend
     networks:
       - delicias-da-tuty
@@ -32,6 +31,31 @@ services:
         max-size: "10m"
         max-file: "3"
   
+  backend:
+    image: eclipse-temurin:25-jdk
+    container_name: DT-backend
+    restart: unless-stopped
+    working_dir: /app
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/${MYSQL_DATABASE}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=${MYSQL_USER}
+      - SPRING_DATASOURCE_PASSWORD=${MYSQL_PASSWORD}
+      - SPRING_DEVTOOLS_RESTART_ENABLED=true
+    volumes:
+      - ./backend:/app
+      - maven_cache:/root/.m2
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - delicias-da-tuty
+    command: ./mvnw spring-boot:run
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
   n8n:
     image: n8nio/n8n:latest
     container_name: DT-n8n
@@ -56,12 +80,11 @@ services:
     image: mysql:8.0
     container_name: DT-mysql
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-leads_fintech}
-      MYSQL_USER: ${MYSQL_USER:-leads_user}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-senha123}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     ports:
-    # limitando mysql para acesso local também
       - "127.0.0.1:3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
@@ -82,6 +105,7 @@ services:
 volumes:
   mysql_data:
   n8n_data:
+  maven_cache:
 
 networks:
   delicias-da-tuty:
