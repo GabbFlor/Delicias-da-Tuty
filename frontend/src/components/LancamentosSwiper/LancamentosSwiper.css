@@ -1,0 +1,76 @@
+.mySwiper {
+  width: 90%;
+  max-width: 1600px;
+  padding: 0 20px 40px;
+  box-sizing: border-box;
+}
+
+.product-card {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  width: 490px;
+  height: 490px;
+  border: none;
+  transition: transform 0.3s ease;
+}
+
+.product-card:hover {
+  transform: scale(1.02);
+}
+
+.product-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 25px;
+  color: #fff;
+}
+
+.product-name {
+  font-size: 1.3rem;
+  font-weight: 500;
+  margin: 0;
+}
+
+.product-price {
+  font-weight: 700;
+  font-size: 1.5rem;
+  margin: 8px 0 15px;
+}
+
+.buy-btn {
+  align-self: flex-start;
+  background-color: #b46b6b;
+  border: none;
+  color: white;
+  padding: 10px 22px;
+  border-radius: 25px;
+  font-size: 1rem;
+  transition: 0.3s;
+  cursor: pointer;
+}
+
+.buy-btn:hover {
+  background-color: #984f51;
+}
+
+.mySwiper .swiper-button-next,
+.mySwiper .swiper-button-prev {
+  color: #b46b6b !important;
+}
+
+.mySwiper .swiper-pagination-bullet-active {
+  background: #b46b6b !important;
+}

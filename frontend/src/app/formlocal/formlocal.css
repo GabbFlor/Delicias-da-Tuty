@@ -1,0 +1,106 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400&family=Italiana&display=swap');
+
+.formlocal-page,
+.formlocal-page * {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    font-family: 'Italiana', serif;
+    font-style: bold;
+    font-size: large;
+}
+
+.formlocal-page {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #b8696b;
+    overflow-y: auto;
+}
+
+.formlocal-page .form-image {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.formlocal-page .form-image img {
+    max-width: 35%;
+    height: auto;
+    display: block;
+}
+
+.formlocal-page .form {
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    max-width: 500px;
+    margin: auto;
+    margin-top: -30px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.formlocal-page h2 {
+    text-align: center;
+    color: #b8696b;
+    font-size: 40px;
+}
+
+.formlocal-page label {
+    display: block;
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+.formlocal-page input[type="text"],
+.formlocal-page input[type="tel"] {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+.formlocal-page .endereco-container {
+    display: flex;
+    gap: 10px;
+}
+
+.formlocal-page .endereco-container input:first-child {
+    flex: 3;
+}
+
+.formlocal-page .endereco-container input:last-child {
+    flex: 1;
+}
+
+.formlocal-page button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 10px;
+    background-color: #b8696b;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.formlocal-page button:hover {
+    background-color: #e79496;
+}
+
+@media screen and (max-width: 1000px) {
+    .formlocal-page .form-image {
+        display: none;
+    }
+
+    .formlocal-page .form {
+        width: 100%;
+    }
+}

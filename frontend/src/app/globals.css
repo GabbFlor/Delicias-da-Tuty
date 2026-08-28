@@ -1,0 +1,42 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400&family=Italiana&display=swap');
+
+/* Estilização do BODY do site */
+body {
+    margin: 0;
+    border: 0;
+    font-optical-sizing: auto;
+    font-weight: normal;
+    font-style: normal;
+    position: relative;
+    z-index: 1;
+}
+
+.invisivel {
+    display: none !important;
+}
+
+.hidden {
+    display: none !important;
+    visibility: hidden;
+}
+
+/* Estes dois títulos ("QUERIDINHOS", "Que tal um docinho?" etc.) são usados em
+   várias páginas (Home, Sobre Nós...), por isso ficam aqui no CSS global em vez
+   de duplicados em cada page.css. */
+.titulo3 {
+    font-family: 'Italiana', serif;
+    font-style: bold;
+    clear: left;
+    text-align: center;
+    color: #b8696b;
+    margin: 10px 0;
+}
+
+.titulo1 {
+    font-family: 'Italiana', serif;
+    font-style: bold;
+    text-align: center;
+    width: 100%;
+    margin-bottom: 20px;
+    color: #b8696b;
+}

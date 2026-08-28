@@ -1,0 +1,141 @@
+.contato-page .contatos-titulo {
+  font-size: 40px;
+  font-weight: bold;
+  color: #b8696b;
+  list-style: none;
+  font-family: 'Italiana', serif;
+  font-style: bold;
+  text-align: center;
+  padding: 0;
+  margin: 30px 0;
+}
+
+.contato-page .texto-contatos {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: bold;
+  text-align: center;
+  font-size: 18px;
+  line-height: 1.5;
+  max-width: 70%;
+  width: 75vw;
+  margin: 20px auto 40px auto;
+}
+
+.contato-page #formulario {
+  background-color: #b8696b;
+  border-radius: 10px;
+  box-shadow: 0 5px 20px rgba(7, 26, 61, 0.2);
+  padding: 40px 5%;
+  max-width: 900px;
+  margin: 50px auto;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.contato-page #formulario label,
+.contato-page #formulario legend,
+.contato-page #formulario .texto-contatos {
+  color: white;
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+
+.contato-page fieldset {
+  border: 2px solid white;
+  border-radius: 8px;
+  padding: 30px 5%;
+  margin-bottom: 20px;
+  box-sizing: border-box;
+}
+
+.contato-page .input-padrao,
+.contato-page textarea,
+.contato-page select {
+  width: 100%;
+  max-width: 100%;
+  padding: 14px 20px;
+  margin-bottom: 20px;
+  border: none;
+  border-radius: 8px;
+  background-color: white;
+  color: black;
+  font-family: inherit;
+  font-size: 20px;
+  box-sizing: border-box;
+}
+
+.contato-page .input-padrao:focus {
+  border-color: #d4a373;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(212, 163, 115, 0.2);
+}
+
+.contato-page select.input-padrao {
+  background-color: white;
+  color: #b8696b;
+}
+
+.contato-page .chk {
+  margin: 10px 0;
+  display: flex;
+  align-items: center;
+  color: white;
+}
+
+.contato-page .chk input {
+  margin: 0 15px 0 0;
+  transform: scale(1.2);
+}
+
+.contato-page .enviar {
+  display: block;
+  margin: 0 auto;
+  width: 200px;
+  padding: 12px 0;
+  background-color: #f9e9e9;
+  color: #b8696b;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 18px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  transition: 0.3s;
+}
+
+.contato-page .enviar:hover {
+  background-color: #f0f0f0;
+  transform: scale(1.05);
+}
+
+.contato-page .divRetorno {
+  margin: 40px auto;
+  padding: 15px;
+  background-color: #f9e9e9;
+  border-left: 4px solid #b8696b;
+  max-width: 80%;
+  text-align: center;
+}
+
+.contato-page .divRetorno p {
+  font-size: 24px;
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .contato-page fieldset {
+    width: 85%;
+    padding: 15px;
+  }
+
+  .contato-page .enviar {
+    width: 80%;
+  }
+
+  .contato-page .texto-contatos {
+    width: 90vw;
+    max-width: 90%;
+  }
+}

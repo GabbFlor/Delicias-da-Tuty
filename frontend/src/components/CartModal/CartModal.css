@@ -1,0 +1,140 @@
+/* Estilização geral dos Modais (incluindo o do carrinho)*/
+.modal {
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background: #fff;
+    padding: 20px;
+    width: 90%;
+    max-width: 500px;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: bold;
+    font-size: large;
+    border-radius: 12px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.modal h2 {
+    font-family: 'Italiana', serif;
+    font-style: bold;
+    clear: left;
+    text-align: center;
+    color: #b8696b;
+    margin: 10px 0;
+}
+
+.fechar {
+    position: absolute;
+    right: 15px;
+    top: 10px;
+    font-size: 28px;
+    cursor: pointer;
+    color: #aaa;
+}
+
+.fechar:hover {
+    color: black;
+}
+
+/* Estilização do Carrinho*/
+#lista-carrinho {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.linha-carrinho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding: 5px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.linha-carrinho:last-child {
+    border-bottom: none;
+}
+
+.remover-carrinho {
+    background: #b8696b;
+    border: none;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9em;
+}
+
+.remover-carrinho:hover {
+    background-color: #984f51;
+}
+
+#total-carrinho {
+    text-align: right;
+    font-size: 1.3em;
+    font-weight: bold;
+    margin-top: 20px;
+    padding-top: 10px;
+    border-top: 1px solid #ddd;
+}
+
+/* Estilização do botão Finalizar Compra no carrinho*/
+.btn-finalc {
+    cursor: pointer;
+    display: block;
+    margin: 20px auto 0 auto;
+    position: relative;
+    align-items: center;
+    padding: 10px 24px;
+    font-size: 18px;
+    color: #b8696b;
+    border: 2px solid #b8696b;
+    border-radius: 34px;
+    background-color: transparent;
+    font-weight: 600;
+    transition: all 0.3s cubic-bezier(0.23, 1, 0.320, 1);
+    overflow: hidden;
+    width: 300px;
+    height: 50px;
+}
+
+.btn-finalc::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 100px;
+    height: 80px;
+    border-radius: inherit;
+    scale: 0;
+    z-index: -1;
+    background-color: #b8696b;
+    transition: all 0.6s cubic-bezier(0.23, 1, 0.320, 1);
+}
+
+.btn-finalc:hover::before {
+    scale: 3;
+}
+
+.btn-finalc:hover {
+    color: #f9e9e9;
+    scale: 1.1;
+    box-shadow: 0 0px 20px #5f393a;
+}
+
+.btn-finalc:active {
+    scale: 1;
+}

@@ -8,6 +8,10 @@ RUN npm install
 
 COPY . .
 
-EXPOSE 5173
+# Garante permissão de execução para todos os binários da pasta .bin
+RUN chmod -R +x /app/node_modules/.bin
 
-CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+# Ajusta a porta padrão do Next.js (era 5173 do Vite)
+EXPOSE 3000
+
+CMD ["npm", "run", "dev"]
