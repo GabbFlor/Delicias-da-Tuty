@@ -1,0 +1,277 @@
+.avaliacoes-page .container {
+    display: flex;
+    flex-direction: column;
+    margin: 40px auto 0 auto;
+    width: 90vw;
+    max-width: 1100px;
+    background: #fff;
+    border-radius: 30px;
+    box-shadow: 0 2px 8px rgba(204, 203, 203, 0.2);
+    padding: 0 0 40px 0;
+}
+
+.avaliacoes-page .titulo1 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: "Italiana", serif;
+    color: #b8696b;
+    text-align: center;
+    font-size: 2rem;
+    margin: 32px 0;
+    padding: 0;
+}
+
+.avaliacoes-page .heart i {
+    color: #b8696b;
+    font-size: 1.5rem;
+}
+
+.avaliacoes-page .sem-avaliacoes {
+    text-align: center;
+    padding: 40px;
+    font-family: "Cormorant Garamond", serif;
+    font-size: 1.3rem;
+    color: #b8696b;
+}
+
+.avaliacoes-page .produto-card {
+    background: white;
+    margin: 0;
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    box-sizing: border-box;
+    border-bottom: 1px solid #e9d6d7;
+    position: relative;
+}
+
+.avaliacoes-page .produto-card:first-child {
+    border-top: 1px solid #e9d6d7;
+}
+
+.avaliacoes-page .produto-card img {
+    width: 90px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 12px;
+    flex: 0 0 90px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.avaliacoes-page .produto-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 16px;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.avaliacoes-page .produto-info h3 {
+    margin: 0;
+    font-family: "Cormorant Garamond", serif;
+    font-size: 1.6rem;
+    color: #b8696b;
+}
+
+.avaliacoes-page .linha-superior {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.avaliacoes-page .estrelas {
+    display: flex;
+    gap: 3px;
+    margin: 5px 0;
+}
+
+.avaliacoes-page .estrelas i {
+    color: #f4c542;
+    font-size: 1rem;
+}
+
+.avaliacoes-page .produto-info .preco {
+    margin: 0;
+    font-family: "Cormorant Garamond", serif;
+    font-size: 1.5rem;
+    color: #5a3b3c;
+}
+
+.avaliacoes-page .icones-superiores {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.avaliacoes-page .icones-superiores button {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: #b8696b;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s ease;
+}
+
+.avaliacoes-page .icones-superiores button:hover {
+    color: #e75480;
+}
+
+/* Recomendações */
+.avaliacoes-page .recomendacoes {
+    padding: 60px 5%;
+    text-align: center;
+    background-color: #f9e9e9;
+    margin-top: 10px;
+}
+
+.avaliacoes-page .recomendacoes .titulo3 {
+    letter-spacing: 1.5px;
+}
+
+.avaliacoes-page .recomendacoes .container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+    width: fit-content;
+    max-width: 1200px;
+    margin: 0 auto 40px;
+    align-items: stretch;
+    justify-content: center;
+    background: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.avaliacoes-page .recomendacoes .card {
+    background: #ffffff;
+    width: 300px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(204, 203, 203, 0.2);
+    padding: 20px;
+    text-align: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: bold;
+    font-size: 1.2rem;
+    transition: transform 0.3s ease-in-out;
+    color: black;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.avaliacoes-page .recomendacoes .card:hover {
+    transform: translateY(-6px);
+}
+
+.avaliacoes-page .recomendacoes .card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.avaliacoes-page .recomendacoes .card h2 {
+    font-family: 'Italiana', serif;
+    font-weight: bold;
+    text-align: center;
+    color: #b8696b;
+    margin: 10px 0;
+}
+
+.avaliacoes-page .recomendacoes .preco {
+    display: block;
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: bold;
+    font-size: 1.5rem;
+    color: green;
+}
+
+.avaliacoes-page .btn-comprar {
+    cursor: pointer;
+    position: relative;
+    padding: 10px 24px;
+    font-size: 18px;
+    color: #b8696b;
+    border: 2px solid #b8696b;
+    border-radius: 34px;
+    background-color: transparent;
+    font-weight: 600;
+    transition: all 0.3s cubic-bezier(0.23, 1, 0.320, 1);
+    overflow: hidden;
+}
+
+.avaliacoes-page .btn-comprar:hover {
+    color: #f9e9e9;
+    background-color: #b8696b;
+}
+
+/* Estrelas de input (dentro do EstrelasInput) */
+.avaliacoes-page .rating-section {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #f0f0f0;
+}
+
+.avaliacoes-page .stars-input {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.avaliacoes-page .star-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 24px;
+    color: #ccc;
+    transition: color 0.2s;
+    padding: 0;
+}
+
+.avaliacoes-page .star-btn:hover {
+    color: #ffc107;
+}
+
+.avaliacoes-page .star-btn i {
+    color: inherit;
+}
+
+.avaliacoes-page .comentario-input {
+    width: 100%;
+    min-height: 60px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    color: #333;
+    resize: vertical;
+    margin-bottom: 10px;
+}
+
+.avaliacoes-page .btn-salvar-avaliacao {
+    background-color: #b8696b;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 0.2s;
+}
+
+.avaliacoes-page .btn-salvar-avaliacao:hover {
+    background-color: #9a5356;
+}

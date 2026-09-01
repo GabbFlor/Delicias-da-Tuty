@@ -1,0 +1,12 @@
+.sobre_nos {
+  max-width: 1000px;
+  margin: 60px auto;
+  padding: 40px;
+  color: #121010;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.2rem;
+}
+
+.sobre_nos p {
+  text-align: justify;
+}

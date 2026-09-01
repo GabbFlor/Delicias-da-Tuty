@@ -1,0 +1,8 @@
+.modal-produto-img {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin: 0 auto 16px auto;
+}

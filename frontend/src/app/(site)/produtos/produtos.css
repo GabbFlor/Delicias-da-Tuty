@@ -1,0 +1,209 @@
+/*
+  Importante: como CSS "puro" importado no Next.js é global (não fica isolado
+  por componente como o CSS Module), tanto essa página quanto a Home usam
+  nomes de classe iguais (.card, .container, .preco...) só que com estilos
+  diferentes. Pra evitar que um estilo "vaze" pro outro, colocamos tudo daqui
+  dentro de um seletor pai .produtos-page.
+*/
+
+.produtos-page main {
+  margin: 20px 0 50px 0;
+}
+
+.produtos-page .titulo1 {
+  font-family: "Italiana", serif;
+  font-style: bold;
+  text-align: center;
+  width: 100%;
+  margin-bottom: 20px;
+  color: #b8696b;
+}
+
+.produtos-page .busca-local {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 30px;
+}
+
+.produtos-page .busca-local input {
+  width: 100%;
+  max-width: 400px;
+  padding: 10px 16px;
+  border: 1.5px solid #b8696b;
+  border-radius: 12px;
+  outline: none;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.1rem;
+}
+
+.produtos-page .container {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px;
+  place-items: stretch;
+  flex-wrap: wrap;
+  margin: auto;
+  width: 70vw;
+  align-items: stretch;
+}
+
+.produtos-page .sem-resultados {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.2rem;
+  color: #b8696b;
+}
+
+/* Estilização dos cards de produtos*/
+.produtos-page .card {
+  position: relative;
+  background: #ffffff;
+  width: 330px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  box-shadow: 0 4px 8px rgba(204, 203, 203, 0.2);
+  padding: 20px;
+  font-family: "Cormorant Garamond", serif;
+  font-style: bold;
+  font-size: large;
+  text-align: center;
+  transition: transform 0.3s ease-in-out;
+  color: rgb(0, 0, 0);
+  min-height: 500px;
+  /* height: 100%; */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  z-index: 1;
+}
+
+.produtos-page .card:hover {
+  transform: scale(1.05);
+}
+
+.produtos-page .card img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.produtos-page .card h2 {
+  font-family: "Italiana", serif;
+  font-style: bold;
+  clear: left;
+  text-align: center;
+  color: #b8696b;
+  margin: 10px 0;
+}
+
+.produtos-page .preco {
+  font-family: "Cormorant Garamond", serif;
+  font-style: bold;
+  font-size: 1.5rem;
+  color: green;
+}
+
+/*Estilização do ícone de coração nos cards*/
+.produtos-page .heart {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  cursor: pointer;
+  color: #b8696b;
+  transition: color 0.2s;
+}
+
+.produtos-page .heart:hover {
+  color: #f9e9e9;
+}
+
+.produtos-page .heart .bi-heart-fill,
+.produtos-page .favorito-ativo {
+  color: #e75480 !important;
+}
+
+/* Botões de quantidade nos cards */
+.produtos-page .quantidade-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.produtos-page .btn-quantidade {
+  background: #b8696b;
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+
+.produtos-page .btn-quantidade:hover {
+  background: #a04e51;
+}
+
+.produtos-page .quantidade {
+  min-width: 24px;
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #b8696b;
+}
+
+/* Botão Adicionar ao Carrinho nos cards */
+.produtos-page .btn-adicionar-carrinho {
+  cursor: pointer;
+  position: relative;
+  margin-top: 16px;
+  padding: 10px 24px;
+  width: 100%;
+  align-items: center;
+  font-size: 18px;
+  color: #fff;
+  border: 2px solid #b8696b;
+  border-radius: 34px;
+  background: #b8696b;
+  font-weight: 600;
+  transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+  overflow: hidden;
+}
+
+.produtos-page .btn-adicionar-carrinho:hover {
+  background: #a04e51;
+}
+
+/* Botão dos modais (detalhes / orçamento) */
+.produtos-page .btn-modal {
+  cursor: pointer;
+  position: relative;
+  padding: 10px 24px;
+  align-items: center;
+  font-size: 18px;
+  color: #b8696b;
+  border: 2px solid #b8696b;
+  border-radius: 34px;
+  background-color: transparent;
+  font-weight: 600;
+  transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+  overflow: hidden;
+  width: 300px;
+  display: block;
+  margin: 20px auto 0 auto;
+}
+
+.produtos-page .btn-modal:hover {
+  color: #f9e9e9;
+  scale: 1.1;
+  box-shadow: 0 0px 20px #5f393a;
+  background-color: #b8696b;
+}
