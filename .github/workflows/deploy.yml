@@ -23,6 +23,6 @@ jobs:
           script: |
             echo "Iniciando deploy em Produção..."
             # O caminho usa a variável do usuário dinamicamente
-            cd /home/${{ secrets.USER_EC2_PROD }}/leads_clt
+            cd /home/${{ secrets.USER_EC2_PROD }}/Delicias-da-Tuty
             ./deploy.prod.sh
             echo "Deploy na produção deu bão"
