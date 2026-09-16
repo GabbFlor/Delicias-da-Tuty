@@ -1,0 +1,28 @@
+name: Deploy Delicias da tuty para EC2
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy_prod:
+    name: Deploy no ambiente de produção
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: producao
+
+    steps:
+      - name: Deploy na VPS via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.IP_EC2_PROD }}
+          username: ${{ secrets.USER_EC2_PROD }}
+          key: ${{ secrets.PRIVATE_KEY_EC2_PROD }}
+          port: ${{ secrets.PORT_EC2_PROD }}
+          script: |
+            echo "Iniciando deploy em Produção..."
+            # O caminho usa a variável do usuário dinamicamente
+            cd /home/${{ secrets.USER_EC2_PROD }}/leads_clt
+            ./deploy.prod.sh
+            echo "Deploy na produção deu bão"
