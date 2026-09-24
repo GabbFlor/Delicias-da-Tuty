@@ -44,6 +44,7 @@ services:
       - SPRING_DEVTOOLS_RESTART_ENABLED=true
       - JWT_SECRET=${JWT_SECRET}
       - JWT_EXPIRES_IN=${JWT_EXPIRES_IN}
+      - CORS_ALLOWED_ORIGIN=${CORS_ALLOWED_ORIGIN}
     volumes:
       - ./backend:/app
       - maven_cache:/root/.m2

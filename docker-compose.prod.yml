@@ -32,6 +32,7 @@ services:
       - SPRING_PROFILES_ACTIVE=prod
       - JWT_SECRET=${JWT_SECRET}
       - JWT_EXPIRES_IN=${JWT_EXPIRES_IN}
+      - CORS_ALLOWED_ORIGIN=${CORS_ALLOWED_ORIGIN}
     depends_on:
       mysql:
         condition: service_healthy
