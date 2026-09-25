@@ -17,6 +17,11 @@ public class UserRepository implements UserOutputPort {
         return userJpa.findByEmail(email);
     }
 
+    @Override
+    public User save(User user) {
+        return toDomain(userJpa.save(toEntity(user)));
+    }
+
 
     // metodos que passam dados do obj do dominio para entidade e vise-versa
     private User toDomain(UserEntity entity) {
@@ -27,6 +32,7 @@ public class UserRepository implements UserOutputPort {
         user.setEmail(entity.getEmail());
         user.setPhone(entity.getPhone());
         user.setRole(entity.getRole());
+        user.setMultifactorEnabled(entity.getMultifactorEnabled());
         user.setPassword(entity.getPassword());
 
         return user;
@@ -39,6 +45,7 @@ public class UserRepository implements UserOutputPort {
         userEntity.setEmail(user.getEmail());
         userEntity.setPhone(user.getPhone());
         userEntity.setRole(user.getRole());
+        userEntity.setMultifactorEnabled(user.getMultifactorEnabled());
         userEntity.setPassword(user.getPassword());
 
         return userEntity;

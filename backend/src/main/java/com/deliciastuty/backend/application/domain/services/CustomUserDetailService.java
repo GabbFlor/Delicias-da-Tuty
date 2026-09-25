@@ -29,6 +29,7 @@ public class CustomUserDetailService implements UserDetailsService {
                 entity.getEmail(),
                 entity.getPhone(),
                 entity.getRole(),
+                entity.getMultifactorEnabled(),
                 entity.getPassword()
         );
 

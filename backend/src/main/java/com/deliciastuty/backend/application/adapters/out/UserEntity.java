@@ -9,6 +9,7 @@ import lombok.*;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 
 @Data
 @Entity
@@ -33,7 +34,10 @@ public class UserEntity {
     // coluna de role com valor padrao em "user"
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false, length = 20)
-    private UserRoles role = UserRoles.USER;
+    private UserRoles role;
+
+    @Column(name = "multifactorEnabled", nullable = false)
+    private Boolean multifactorEnabled;
 
     @Column(name = "password", nullable = false, length = 255)
     private String password;
