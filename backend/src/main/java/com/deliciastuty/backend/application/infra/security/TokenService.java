@@ -44,7 +44,7 @@ public class TokenService {
                     .withIssuer("auth")
                     .build()
                     .verify(token)
-                    .getSignature();
+                    .getSubject();
         } catch (JWTVerificationException e) {
             return "";
         }
