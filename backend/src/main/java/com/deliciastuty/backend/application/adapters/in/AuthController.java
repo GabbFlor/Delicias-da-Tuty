@@ -3,6 +3,7 @@ package com.deliciastuty.backend.application.adapters.in;
 import com.deliciastuty.backend.application.adapters.in.DTOs.AuthResponseDTO;
 import com.deliciastuty.backend.application.adapters.in.DTOs.RegisterUserDTO;
 import com.deliciastuty.backend.application.domain.services.usesCases.AuthUseCases;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,7 +21,7 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<AuthResponseDTO> registroUsuario(@RequestBody RegisterUserDTO body) {
+    public ResponseEntity<AuthResponseDTO> registroUsuario(@RequestBody @Valid RegisterUserDTO body) {
         AuthResponseDTO response = useCases.register(body);
         return ResponseEntity.status(201).body(response);
     }

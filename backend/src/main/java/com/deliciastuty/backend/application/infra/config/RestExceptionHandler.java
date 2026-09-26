@@ -3,6 +3,7 @@ package com.deliciastuty.backend.application.infra.config;
 import com.deliciastuty.backend.application.adapters.in.DTOs.RestErrorMessageDTO;
 import com.deliciastuty.backend.application.domain.exceptions.UserAlreadyExistsException;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -17,6 +18,13 @@ public class RestExceptionHandler {
 
         return ResponseEntity.status(400).body(
                 new RestErrorMessageDTO(400, "Validation Error", details)
+        );
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<RestErrorMessageDTO> handleHttpMessageNotReadable(HttpMessageNotReadableException ex) {
+        return ResponseEntity.status(400).body(
+                new RestErrorMessageDTO(400, "Bad Request", "Request body is required or is malformed.")
         );
     }
 
