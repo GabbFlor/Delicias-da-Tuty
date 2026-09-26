@@ -1,6 +1,7 @@
 package com.deliciastuty.backend.application.domain.services;
 
 import com.deliciastuty.backend.application.adapters.in.DTOs.AuthResponseDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.LoginUserDTO;
 import com.deliciastuty.backend.application.adapters.in.DTOs.RegisterUserDTO;
 import com.deliciastuty.backend.application.adapters.out.contracts.UserOutputPort;
 import com.deliciastuty.backend.application.domain.enums.UserRoles;
@@ -8,9 +9,11 @@ import com.deliciastuty.backend.application.domain.exceptions.UserAlreadyExistsE
 import com.deliciastuty.backend.application.domain.objects.User;
 import com.deliciastuty.backend.application.domain.services.usesCases.AuthUseCases;
 import com.deliciastuty.backend.application.infra.security.TokenService;
+import com.deliciastuty.backend.application.infra.security.UserDetailsImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -53,5 +56,22 @@ public class AuthService implements AuthUseCases {
         var token = tokenService.generateToken(newUser);
 
         return new AuthResponseDTO(token, (expiresIn * 60 * 60), role);
+    }
+
+    @Override
+    public AuthResponseDTO login(LoginUserDTO loginInfo) {
+        var usernamePassword = new UsernamePasswordAuthenticationToken(loginInfo.email(), loginInfo.password());
+
+        var auth = authenticationManager.authenticate(usernamePassword);
+
+        UserDetailsImpl userDetails =  (UserDetailsImpl) auth.getPrincipal();
+
+        // evita nullpointer exception
+        assert userDetails != null;
+        User user = userDetails.getUser();
+
+        var token = tokenService.generateToken(user);
+
+        return new AuthResponseDTO(token, (expiresIn * 60 * 60), user.getRole());
     }
 }

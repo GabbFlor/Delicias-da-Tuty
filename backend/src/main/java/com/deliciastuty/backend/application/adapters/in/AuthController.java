@@ -1,6 +1,7 @@
 package com.deliciastuty.backend.application.adapters.in;
 
 import com.deliciastuty.backend.application.adapters.in.DTOs.AuthResponseDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.LoginUserDTO;
 import com.deliciastuty.backend.application.adapters.in.DTOs.RegisterUserDTO;
 import com.deliciastuty.backend.application.domain.services.usesCases.AuthUseCases;
 import jakarta.validation.Valid;
@@ -24,5 +25,11 @@ public class AuthController {
     public ResponseEntity<AuthResponseDTO> registroUsuario(@RequestBody @Valid RegisterUserDTO body) {
         AuthResponseDTO response = useCases.register(body);
         return ResponseEntity.status(201).body(response);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<AuthResponseDTO> loginUsuario(@RequestBody @Valid LoginUserDTO body) {
+        AuthResponseDTO response = useCases.login(body);
+        return ResponseEntity.status(200).body(response);
     }
 }
