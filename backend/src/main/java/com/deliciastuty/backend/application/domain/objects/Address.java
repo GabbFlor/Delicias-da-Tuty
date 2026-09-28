@@ -23,6 +23,8 @@ public class Address {
 
     private String city;
 
+    private String postalCode;
+
     private BrazilianState state;
 
     private Boolean mainAddress;

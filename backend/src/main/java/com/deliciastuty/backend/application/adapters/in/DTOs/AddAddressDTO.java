@@ -3,6 +3,7 @@ package com.deliciastuty.backend.application.adapters.in.DTOs;
 import com.deliciastuty.backend.application.domain.enums.BrazilianState;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 
 public record AddAddressDTO(
         @NotBlank(message = "Street cannot be null")
@@ -21,6 +22,10 @@ public record AddAddressDTO(
 
         @NotNull(message = "State cannot be null")
         BrazilianState state,
+
+        @NotBlank(message = "Postal code cannot be blank")
+        @Pattern(regexp = "^\\d{1,11}$", message = "Postal code must contain only numbers and be up to 11 digits")
+        String postalCode,
 
         Boolean mainAddress
 ) {

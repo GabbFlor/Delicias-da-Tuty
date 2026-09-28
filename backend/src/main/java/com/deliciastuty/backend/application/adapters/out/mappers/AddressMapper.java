@@ -24,6 +24,7 @@ public class AddressMapper {
         address.setComplement(entity.getComplement());
         address.setNeighborhood(entity.getNeighborhood());
         address.setCity(entity.getCity());
+        address.setPostalCode(entity.getPostalCode());
         address.setState(entity.getState());
         address.setMainAddress(entity.getMainAddress());
 
@@ -43,6 +44,7 @@ public class AddressMapper {
         entity.setComplement(domain.getComplement());
         entity.setNeighborhood(domain.getNeighborhood());
         entity.setCity(domain.getCity());
+        entity.setPostalCode(domain.getPostalCode());
         entity.setState(domain.getState());
         entity.setMainAddress(domain.getMainAddress());
 

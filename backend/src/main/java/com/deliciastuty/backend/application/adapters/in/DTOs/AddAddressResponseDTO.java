@@ -1,6 +1,7 @@
 package com.deliciastuty.backend.application.adapters.in.DTOs;
 
 import com.deliciastuty.backend.application.domain.enums.BrazilianState;
+import com.deliciastuty.backend.application.domain.objects.Address;
 
 public record AddAddressResponseDTO (
         String id,
@@ -10,5 +11,21 @@ public record AddAddressResponseDTO (
         String neighborhood,
         String city,
         BrazilianState state,
+        String postalCode,
         Boolean mainAddress
-) {}
+) {
+    // metodo para receber o domain e automaticamente passar para o formato do DTO
+    public AddAddressResponseDTO(Address address) {
+        this(
+                address.getId(),
+                address.getStreet(),
+                address.getNumber(),
+                address.getComplement(),
+                address.getNeighborhood(),
+                address.getCity(),
+                address.getState(),
+                address.getPostalCode(),
+                address.getMainAddress()
+        );
+    }
+}

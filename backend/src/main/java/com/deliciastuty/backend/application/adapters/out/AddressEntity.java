@@ -38,6 +38,9 @@ public class AddressEntity {
     @Column(name = "city", nullable = false)
     private String city;
 
+    @Column(name = "postalCode", nullable = false, length = 11)
+    private String postalCode;
+
     // ex: SP, MG...
     @Enumerated(EnumType.STRING)
     @Column(name = "state", length = 2)
@@ -45,7 +48,4 @@ public class AddressEntity {
 
     @Column(name = "mainAddress")
     private Boolean mainAddress;
-
-    public static interface AddressJpa {
-    }
 }

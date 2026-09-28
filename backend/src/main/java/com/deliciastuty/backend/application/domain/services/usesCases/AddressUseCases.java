@@ -4,6 +4,12 @@ import com.deliciastuty.backend.application.adapters.in.DTOs.AddAddressDTO;
 import com.deliciastuty.backend.application.adapters.in.DTOs.AddAddressResponseDTO;
 import com.deliciastuty.backend.application.domain.objects.User;
 
+import java.util.List;
+
 public interface AddressUseCases {
     AddAddressResponseDTO save (AddAddressDTO address, User user);
+
+    AddAddressResponseDTO findById(String id);
+
+    List<AddAddressResponseDTO> findAllByUser(User user);
 }

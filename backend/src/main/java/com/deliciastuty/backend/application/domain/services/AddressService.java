@@ -3,12 +3,14 @@ package com.deliciastuty.backend.application.domain.services;
 import com.deliciastuty.backend.application.adapters.in.DTOs.AddAddressDTO;
 import com.deliciastuty.backend.application.adapters.in.DTOs.AddAddressResponseDTO;
 import com.deliciastuty.backend.application.adapters.out.contracts.AddressOutputPort;
+import com.deliciastuty.backend.application.domain.exceptions.AddressNotFoundException;
 import com.deliciastuty.backend.application.domain.objects.Address;
 import com.deliciastuty.backend.application.domain.objects.User;
 import com.deliciastuty.backend.application.domain.services.usesCases.AddressUseCases;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -30,21 +32,30 @@ public class AddressService implements AddressUseCases {
                 .neighborhood(addressDTO.neighborhood())
                 .city(addressDTO.city())
                 .state(addressDTO.state())
+                .postalCode(addressDTO.postalCode())
                 .mainAddress(addressDTO.mainAddress())
                 .build();
 
         Address savedAddress = addressOutputPort.save(addressInfo);
 
-        return new AddAddressResponseDTO(
-                savedAddress.getId(),
-                savedAddress.getStreet(),
-                savedAddress.getNumber(),
-                savedAddress.getComplement(),
-                savedAddress.getNeighborhood(),
-                savedAddress.getCity(),
-                savedAddress.getState(),
-                savedAddress.getMainAddress()
-        );
+        return new AddAddressResponseDTO(savedAddress);
+    }
+
+    @Override
+    public AddAddressResponseDTO findById(String id) {
+        Address address = addressOutputPort.findOneById(id).orElseThrow(() -> {
+            throw new AddressNotFoundException("The address with these parameters was not found.");
+        });
+
+        return new AddAddressResponseDTO(address);
+    }
+
+    @Override
+    public List<AddAddressResponseDTO> findAllByUser(User user) {
+        return addressOutputPort.findAllByUserId(user.getId())
+                .stream()
+                .map(AddAddressResponseDTO::new)
+                .toList();
     }
 
     private void unsetCurrentMainAddress(String user_id) {

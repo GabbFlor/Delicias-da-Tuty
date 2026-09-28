@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -27,4 +28,20 @@ public class AddressRepository implements AddressOutputPort {
         return addressJpa.findByUserIdAndMainAddressTrue(user_id)
                 .map(addressMapper::toDomain);
     }
+
+    @Override
+    public Optional<Address> findOneById(String id) {
+        return addressJpa.findById(id).map(addressMapper::toDomain);
+    }
+
+    @Override
+    public List<Address> findAllByUserId(String user_id) {
+        // mapeia um por um da lista para o objeto de domínio
+        return addressJpa.findAllByUserId(user_id)
+                .stream()
+                .map(addressMapper::toDomain)
+                .toList();
+    }
+
+
 }
