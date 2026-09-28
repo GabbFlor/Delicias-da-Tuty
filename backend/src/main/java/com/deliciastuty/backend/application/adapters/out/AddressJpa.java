@@ -2,5 +2,8 @@ package com.deliciastuty.backend.application.adapters.out;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.Optional;
+
 public interface AddressJpa extends JpaRepository<AddressEntity, String> {
+    Optional<AddressEntity> findByUserIdAndMainAddressTrue(String user_id);
 }
