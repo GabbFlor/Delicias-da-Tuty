@@ -1,0 +1,51 @@
+package com.deliciastuty.backend.application.adapters.out;
+
+import com.deliciastuty.backend.application.domain.enums.BrazilianState;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+
+@Data
+@Entity
+@Table(name = "address")
+public class AddressEntity {
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private String id;
+
+    // LAZY manda carregar somente address na query, e só carrega user quando necessário (evita probleema de n+1)
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private String user_id;
+
+    @Column(name = "street", nullable = false)
+    private String street;
+
+    @Column(name = "number", nullable = false)
+    private String number;
+
+    @Column(name = "complement")
+    private String complement;
+
+    @Column(name = "neighborhood", nullable = false)
+    private String neighborhood;
+
+    @Column(name = "city", nullable = false)
+    private String city;
+
+    // ex: SP, MG...
+    @Enumerated(EnumType.STRING)
+    @Column(name = "state", length = 2)
+    private BrazilianState state;
+
+    @Column(name = "mainAddress")
+    private Boolean mainAddress;
+
+    public static interface AddressJpa {
+    }
+}
