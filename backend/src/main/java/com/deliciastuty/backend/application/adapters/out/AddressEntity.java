@@ -21,7 +21,7 @@ public class AddressEntity {
     // LAZY manda carregar somente address na query, e só carrega user quando necessário (evita probleema de n+1)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
-    private String user_id;
+    private UserEntity user;
 
     @Column(name = "street", nullable = false)
     private String street;

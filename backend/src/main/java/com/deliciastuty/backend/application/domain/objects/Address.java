@@ -11,7 +11,7 @@ import lombok.*;
 public class Address {
     private String id;
 
-    private String user_id;
+    private User user;
 
     private String street;
 
