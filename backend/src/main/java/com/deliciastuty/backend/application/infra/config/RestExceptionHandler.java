@@ -1,6 +1,7 @@
 package com.deliciastuty.backend.application.infra.config;
 
 import com.deliciastuty.backend.application.adapters.in.DTOs.RestErrorMessageDTO;
+import com.deliciastuty.backend.application.domain.exceptions.AddressNotFoundException;
 import com.deliciastuty.backend.application.domain.exceptions.UserAlreadyExistsException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -33,6 +34,13 @@ public class RestExceptionHandler {
     public ResponseEntity<RestErrorMessageDTO> badCredentialsException(BadCredentialsException e) {
         return ResponseEntity.status(401).body(
                 new RestErrorMessageDTO(401, "Bad credentials", "Incorrect email or password.")
+        );
+    }
+
+    @ExceptionHandler(AddressNotFoundException.class)
+    public ResponseEntity<RestErrorMessageDTO> addressNotFound(AddressNotFoundException e) {
+        return ResponseEntity.status(404).body(
+                new RestErrorMessageDTO(404, "Not found", e.getMessage())
         );
     }
 
