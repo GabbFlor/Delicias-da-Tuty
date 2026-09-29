@@ -12,7 +12,15 @@ import lombok.*;
 
 @Data
 @Entity
-@Table(name = "address")
+@Table(
+        name = "address",
+        indexes = {
+                @Index(name = "idx_address_user_id", columnList = "user_id"),
+                @Index(name = "idx_address_postal_code", columnList = "postalCode"),
+                @Index(name = "idx_address_street", columnList = "street"),
+                @Index(name = "idx_address_user_main", columnList = "user_id, mainAddress")
+        }
+)
 public class AddressEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

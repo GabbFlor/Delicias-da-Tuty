@@ -13,7 +13,12 @@ import lombok.*;
 
 @Data
 @Entity
-@Table(name = "user")
+@Table(
+        name = "user",
+        indexes = {
+                @Index(name = "idx_user_name", columnList = "name")
+        }
+)
 public class UserEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
