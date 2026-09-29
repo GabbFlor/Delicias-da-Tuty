@@ -6,6 +6,8 @@ import com.deliciastuty.backend.application.domain.objects.Product;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.Optional;
+
 @Component
 @RequiredArgsConstructor
 public class ProductRepository implements ProductOutputPort {
@@ -16,5 +18,10 @@ public class ProductRepository implements ProductOutputPort {
     @Override
     public Product save(Product product) {
         return productMapper.toDomain(productJpa.save(productMapper.toEntity(product)));
+    }
+
+    @Override
+    public Optional<Product> findOneById(String id) {
+        return productJpa.findById(id).map(productMapper::toDomain);
     }
 }

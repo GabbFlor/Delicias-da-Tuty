@@ -5,4 +5,6 @@ import com.deliciastuty.backend.application.adapters.in.DTOs.AddProductResponseD
 
 public interface ProductUseCases {
     AddProductResponseDTO insertNewProduct(AddProductDTO productDTO);
+
+    AddProductResponseDTO findProductById(String id);
 }

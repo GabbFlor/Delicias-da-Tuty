@@ -2,6 +2,7 @@ package com.deliciastuty.backend.application.infra.config;
 
 import com.deliciastuty.backend.application.adapters.in.DTOs.RestErrorMessageDTO;
 import com.deliciastuty.backend.application.domain.exceptions.AddressNotFoundException;
+import com.deliciastuty.backend.application.domain.exceptions.ProductNotFoundException;
 import com.deliciastuty.backend.application.domain.exceptions.UserAlreadyExistsException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -39,6 +40,13 @@ public class RestExceptionHandler {
 
     @ExceptionHandler(AddressNotFoundException.class)
     public ResponseEntity<RestErrorMessageDTO> addressNotFound(AddressNotFoundException e) {
+        return ResponseEntity.status(404).body(
+                new RestErrorMessageDTO(404, "Not found", e.getMessage())
+        );
+    }
+
+    @ExceptionHandler(ProductNotFoundException.class)
+    public ResponseEntity<RestErrorMessageDTO> productNotFound(ProductNotFoundException e) {
         return ResponseEntity.status(404).body(
                 new RestErrorMessageDTO(404, "Not found", e.getMessage())
         );

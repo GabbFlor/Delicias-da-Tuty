@@ -43,9 +43,9 @@ public class AddressService implements AddressUseCases {
 
     @Override
     public AddAddressResponseDTO findById(String id) {
-        Address address = addressOutputPort.findOneById(id).orElseThrow(() -> {
-            throw new AddressNotFoundException("The address with these parameters was not found.");
-        });
+        Address address = addressOutputPort.findOneById(id).orElseThrow(() ->
+                new AddressNotFoundException("The address with these parameters was not found.")
+        );
 
         return new AddAddressResponseDTO(address);
     }
