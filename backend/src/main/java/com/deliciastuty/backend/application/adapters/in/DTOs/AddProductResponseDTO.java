@@ -3,6 +3,7 @@ package com.deliciastuty.backend.application.adapters.in.DTOs;
 import com.deliciastuty.backend.application.domain.objects.Product;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 public record AddProductResponseDTO(
         String id,
@@ -10,7 +11,10 @@ public record AddProductResponseDTO(
         BigDecimal value,
         String type,
         Integer amount,
-        String description
+        String description,
+        Boolean active,
+        LocalDateTime createdAt,
+        LocalDateTime updatedAt
 ) {
     public AddProductResponseDTO(Product product) {
         this(
@@ -19,7 +23,10 @@ public record AddProductResponseDTO(
                 product.getValue(),
                 product.getType(),
                 product.getAmount(),
-                product.getDescription()
+                product.getDescription(),
+                product.getActive(),
+                product.getCreatedAt(),
+                product.getUpdatedAt()
         );
     }
 }

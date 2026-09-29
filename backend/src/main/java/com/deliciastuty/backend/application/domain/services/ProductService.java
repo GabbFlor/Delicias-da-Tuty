@@ -22,6 +22,7 @@ public class ProductService implements ProductUseCases {
                 .type(productDTO.type())
                 .amount(productDTO.amount())
                 .description(productDTO.description())
+                .active(true)
                 .build();
 
         Product savedProduct = productOutputPort.save(productInfo);

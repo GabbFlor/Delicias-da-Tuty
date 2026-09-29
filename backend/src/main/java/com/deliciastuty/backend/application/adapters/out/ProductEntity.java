@@ -2,8 +2,11 @@ package com.deliciastuty.backend.application.adapters.out;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -16,9 +19,9 @@ import java.math.BigDecimal;
 @Table(
         name = "products",
         indexes = {
-                @Index(name = "idx_product_type", columnList = "type"),
-                @Index(name = "idx_product_name", columnList = "name"),
-                @Index(name = "idx_product_type_name", columnList = "type, name")
+                @Index(name = "idx_product_active_created_at", columnList = "active, createdAt"),
+                @Index(name = "idx_product_active_type_created", columnList = "active, type, createdAt"),
+                @Index(name = "idx_product_active_name", columnList = "active, name")
         }
 )
 public class ProductEntity {
@@ -40,4 +43,15 @@ public class ProductEntity {
 
     @Column(name = "description", columnDefinition = "TEXT", nullable = true)
     private String description;
+
+    @Column(name = "active", nullable = false)
+    private Boolean active;
+
+    @CreationTimestamp
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @UpdateTimestamp
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 }

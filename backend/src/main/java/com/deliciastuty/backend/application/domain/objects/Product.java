@@ -3,6 +3,7 @@ package com.deliciastuty.backend.application.domain.objects;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -21,4 +22,10 @@ public class Product {
     private Integer amount;
 
     private String description;
+
+    private Boolean active;
+
+    private LocalDateTime createdAt;
+
+    private LocalDateTime updatedAt;
 }
