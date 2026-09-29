@@ -16,11 +16,6 @@ public class AuthController {
 
     private final AuthUseCases useCases;
 
-    @GetMapping("/health")
-    public ResponseEntity<?> verificarFuncionamento() {
-        return ResponseEntity.status(200).body("Funcionando! :b");
-    }
-
     @PostMapping("/register")
     public ResponseEntity<AuthResponseDTO> registroUsuario(@RequestBody @Valid RegisterUserDTO body) {
         AuthResponseDTO response = useCases.register(body);
