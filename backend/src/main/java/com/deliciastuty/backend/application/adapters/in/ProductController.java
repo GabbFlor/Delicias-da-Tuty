@@ -2,7 +2,7 @@ package com.deliciastuty.backend.application.adapters.in;
 
 import com.deliciastuty.backend.application.adapters.in.DTOs.AddProductDTO;
 import com.deliciastuty.backend.application.adapters.in.DTOs.AddProductResponseDTO;
-import com.deliciastuty.backend.application.adapters.in.swaggerDoc.ProductAPI;
+import com.deliciastuty.backend.application.adapters.in.swaggerDoc.ProductDoc;
 import com.deliciastuty.backend.application.domain.services.usesCases.ProductUseCases;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -16,14 +16,14 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.math.BigDecimal;
 import java.net.URI;
-import java.util.List;
 
 @RestController
 @RequestMapping("/v1/product")
 @RequiredArgsConstructor
-public class ProductController implements ProductAPI {
+public class ProductController implements ProductDoc {
     private final ProductUseCases productUseCases;
 
+    @Override
     @PostMapping
     public ResponseEntity<AddProductResponseDTO> registerNewProduct(
             @RequestBody @Valid AddProductDTO bodyDTO
@@ -50,6 +50,7 @@ public class ProductController implements ProductAPI {
         return ResponseEntity.status(200).body(response);
     }
 
+    @Override
     @GetMapping("/{id}")
     public ResponseEntity<AddProductResponseDTO> searchProductById(@PathVariable("id") String id) {
         AddProductResponseDTO response = productUseCases.findProductById(id);
