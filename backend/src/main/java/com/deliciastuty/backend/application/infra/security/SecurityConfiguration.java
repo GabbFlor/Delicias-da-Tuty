@@ -43,6 +43,14 @@ public class SecurityConfiguration {
 
                         .requestMatchers(HttpMethod.POST, "/v1/product").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/v1/product/*").hasAnyRole("USER", "ADMIN")
+
+                        //documentacao do swagger
+                        .requestMatchers(
+                                "/swagger-ui/**",
+                                "/v3/api-docs/**",
+                                "/swagger-ui.html"
+                        ).permitAll()
+
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(securityFilter, UsernamePasswordAuthenticationFilter.class)

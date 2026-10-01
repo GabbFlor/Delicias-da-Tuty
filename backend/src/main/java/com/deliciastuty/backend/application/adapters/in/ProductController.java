@@ -2,6 +2,7 @@ package com.deliciastuty.backend.application.adapters.in;
 
 import com.deliciastuty.backend.application.adapters.in.DTOs.AddProductDTO;
 import com.deliciastuty.backend.application.adapters.in.DTOs.AddProductResponseDTO;
+import com.deliciastuty.backend.application.adapters.in.swaggerDoc.ProductAPI;
 import com.deliciastuty.backend.application.domain.services.usesCases.ProductUseCases;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +21,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/v1/product")
 @RequiredArgsConstructor
-public class ProductController {
+public class ProductController implements ProductAPI {
     private final ProductUseCases productUseCases;
 
     @PostMapping
@@ -36,6 +37,7 @@ public class ProductController {
         return ResponseEntity.created(location).body(response);
     }
 
+    @Override
     @GetMapping
     public ResponseEntity<Page<AddProductResponseDTO>> searchProductsPaginated(
             @RequestParam(required = false) String name,

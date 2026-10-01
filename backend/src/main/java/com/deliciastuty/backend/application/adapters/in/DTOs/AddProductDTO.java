@@ -5,7 +5,7 @@ import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 
 public record AddProductDTO(
-        @NotBlank(message = "Street cannot be null")
+        @NotBlank(message = "Name cannot be null")
         String name,
 
         @NotNull(message = "Value cannot be null")
@@ -13,7 +13,7 @@ public record AddProductDTO(
         @Digits(integer = 8, fraction = 2, message = "Value must be a valid monetary format (e.g. 12345678.99)")
         BigDecimal value,
 
-        @NotBlank(message = "Street cannot be null")
+        @NotBlank(message = "type cannot be null")
         String type,
 
         @NotNull(message = "Amount cannot be null")
