@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.math.BigDecimal;
 
-@Tag(name = "Produtos", description = "Endpoints para gerenciar e consultar produtos")
+@Tag(name = "Produtos")
 public interface ProductDoc {
 
     @Operation(
