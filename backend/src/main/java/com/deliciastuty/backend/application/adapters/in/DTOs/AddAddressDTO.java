@@ -10,6 +10,7 @@ public record AddAddressDTO(
         String street,
 
         @NotBlank(message = "Number cannot be null")
+        @Pattern(regexp = "^[a-zA-Z0-9\\s-/]+$", message = "Number must be a valid text string")
         String number,
 
         String complement,
