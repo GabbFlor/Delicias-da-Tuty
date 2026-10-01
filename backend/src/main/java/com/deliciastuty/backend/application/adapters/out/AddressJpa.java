@@ -9,4 +9,6 @@ public interface AddressJpa extends JpaRepository<AddressEntity, String> {
     Optional<AddressEntity> findByUserIdAndMainAddressTrue(String user_id);
 
     List<AddressEntity> findAllByUserId(String user_id);
+
+    Optional<AddressEntity> findByIdAndUserId(String id, String userId);
 }

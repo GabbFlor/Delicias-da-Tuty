@@ -73,7 +73,10 @@ public interface AddressDoc {
                     """,
             content = @Content(mediaType = "application/json", schema = @Schema(implementation = RestErrorMessageDTO.class))
     )
-    ResponseEntity<AddAddressResponseDTO> searchAddressById(@PathVariable("id") String id);
+    public ResponseEntity<AddAddressResponseDTO> searchAddressById(
+            @PathVariable("id") String id,
+            @AuthenticationPrincipal(expression = "user") User user
+    );
 
     @Operation(
             summary = "Listagem de todos os endereços do usuário",

@@ -30,8 +30,8 @@ public class AddressRepository implements AddressOutputPort {
     }
 
     @Override
-    public Optional<Address> findOneById(String id) {
-        return addressJpa.findById(id).map(addressMapper::toDomain);
+    public Optional<Address> findOneByIdAndUser_id(String id, String user_id) {
+        return addressJpa.findByIdAndUserId(id, user_id).map(addressMapper::toDomain);
     }
 
     @Override

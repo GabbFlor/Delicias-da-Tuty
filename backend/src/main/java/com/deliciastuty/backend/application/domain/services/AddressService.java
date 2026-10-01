@@ -11,7 +11,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -42,8 +41,8 @@ public class AddressService implements AddressUseCases {
     }
 
     @Override
-    public AddAddressResponseDTO findById(String id) {
-        Address address = addressOutputPort.findOneById(id).orElseThrow(() ->
+    public AddAddressResponseDTO findByIdAndUser(String id, User user) {
+        Address address = addressOutputPort.findOneByIdAndUser_id(id, user.getId()).orElseThrow(() ->
                 new AddressNotFoundException("The address with these parameters was not found.")
         );
 

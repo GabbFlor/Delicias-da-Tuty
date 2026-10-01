@@ -10,7 +10,7 @@ public interface AddressOutputPort {
 
     Optional<Address> findMainAddressByUserId(String user_id);
 
-    Optional<Address> findOneById(String id);
+    Optional<Address> findOneByIdAndUser_id(String id, String user_id);
 
     List<Address> findAllByUserId(String user_id);
 }

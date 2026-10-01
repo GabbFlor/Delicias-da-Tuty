@@ -39,8 +39,11 @@ public class AddressController implements AddressDoc {
 
     @Override
     @GetMapping("/{id}")
-    public ResponseEntity<AddAddressResponseDTO> searchAddressById(@PathVariable("id") String id) {
-        AddAddressResponseDTO response = addressUseCases.findById(id);
+    public ResponseEntity<AddAddressResponseDTO> searchAddressById(
+            @PathVariable("id") String id,
+            @AuthenticationPrincipal(expression = "user") User user
+    ) {
+        AddAddressResponseDTO response = addressUseCases.findByIdAndUser(id, user);
         return ResponseEntity.status(200).body(response);
     }
 
@@ -48,6 +51,11 @@ public class AddressController implements AddressDoc {
     @GetMapping()
     public ResponseEntity<List<AddAddressResponseDTO>> searchAllAddressOfTheUser(@AuthenticationPrincipal(expression = "user") User user) {
         List<AddAddressResponseDTO> response = addressUseCases.findAllByUser(user);
+
+        if(response.isEmpty()) {
+            return ResponseEntity.status(204).build();
+        }
+
         return ResponseEntity.status(200).body(response);
     }
 }

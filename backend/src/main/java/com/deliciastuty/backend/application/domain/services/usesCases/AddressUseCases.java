@@ -9,7 +9,7 @@ import java.util.List;
 public interface AddressUseCases {
     AddAddressResponseDTO save (AddAddressDTO address, User user);
 
-    AddAddressResponseDTO findById(String id);
+    AddAddressResponseDTO findByIdAndUser(String id, User user);
 
     List<AddAddressResponseDTO> findAllByUser(User user);
 }
