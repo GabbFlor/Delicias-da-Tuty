@@ -7,7 +7,12 @@ import com.deliciastuty.backend.application.domain.exceptions.ProductNotFoundExc
 import com.deliciastuty.backend.application.domain.objects.Product;
 import com.deliciastuty.backend.application.domain.services.usesCases.ProductUseCases;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -37,5 +42,13 @@ public class ProductService implements ProductUseCases {
         );
 
         return new AddProductResponseDTO(product);
+    }
+
+    @Override
+    public Page<AddProductResponseDTO> searchAllProducts(String name, BigDecimal minValue, BigDecimal maxValue, String type, Pageable pageable) {
+        Page<Product> productPage = productOutputPort.findAll(name, minValue, maxValue, type, pageable);
+
+        // mapeia cada conteúdo da lista no modelo do construtor do DTO
+        return productPage.map(AddProductResponseDTO::new);
     }
 }
