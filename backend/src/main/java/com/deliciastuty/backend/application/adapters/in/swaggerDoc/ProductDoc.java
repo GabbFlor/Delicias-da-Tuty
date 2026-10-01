@@ -28,8 +28,10 @@ public interface ProductDoc {
 
     @Operation(
             summary = "Adicionar novo produto",
-            description = "Recebe informações de um novo produto no banco de dados. \n\n" +
-                    "**Atenção:** Requer perfil de acesso **ADMIN**.",
+            description = """
+                    Recebe informações de um novo produto no banco de dados.\s
+                    
+                    **Atenção:** Requer perfil de acesso **ADMIN**.""",
             security = @SecurityRequirement(name = "bearerAuth")
     )
     @ApiResponse(
@@ -40,7 +42,7 @@ public interface ProductDoc {
                     description = "URL do novo produto criado",
                     schema = @Schema(type = "string", example = "http://localhost/api/v1/product/123123")
             ),
-            content = @Content(mediaType = "application/json", schema = @Schema(implementation = AddProductDTO.class))
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = AddProductResponseDTO.class))
     )
     @ApiResponse(
             responseCode = "400",
@@ -93,7 +95,7 @@ public interface ProductDoc {
     @ApiResponse(
             responseCode = "200",
             description = "Busca realizada com sucesso.",
-            content = @Content(mediaType = "application/json", schema = @Schema(implementation = Page.class))
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = AddProductResponseDTO.class))
     )
     @ApiResponse(
             responseCode = "404",
