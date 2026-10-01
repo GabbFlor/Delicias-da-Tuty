@@ -96,7 +96,7 @@ public interface ProductDoc {
             content = @Content(mediaType = "application/json", schema = @Schema(implementation = Page.class))
     )
     @ApiResponse(
-            responseCode = "204",
+            responseCode = "404",
             description = "Não foi encontrado nenhum produto com o id informado.",
             content = @Content(mediaType = "application/json", schema = @Schema(implementation = RestErrorMessageDTO.class))
     )
