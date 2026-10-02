@@ -3,6 +3,7 @@ package com.deliciastuty.backend.application.adapters.out;
 import com.deliciastuty.backend.application.adapters.out.contracts.ProductOutputPort;
 import com.deliciastuty.backend.application.adapters.out.mappers.ProductMapper;
 import com.deliciastuty.backend.application.adapters.out.specs.ProductSpecs;
+import com.deliciastuty.backend.application.domain.enums.ProductType;
 import com.deliciastuty.backend.application.domain.objects.Product;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -33,7 +34,7 @@ public class ProductRepository implements ProductOutputPort {
     }
 
     @Override
-    public Page<Product> findAll(String name, BigDecimal minValue, BigDecimal maxValue, String type, Pageable pageable) {
+    public Page<Product> findAll(String name, BigDecimal minValue, BigDecimal maxValue, ProductType type, Pageable pageable) {
         Specification<ProductEntity> spec = Specification
                 .where(ProductSpecs.isActive())
                 .and(ProductSpecs.hasName(name))

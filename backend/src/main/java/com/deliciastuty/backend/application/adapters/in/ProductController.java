@@ -3,6 +3,7 @@ package com.deliciastuty.backend.application.adapters.in;
 import com.deliciastuty.backend.application.adapters.in.DTOs.AddProductDTO;
 import com.deliciastuty.backend.application.adapters.in.DTOs.AddProductResponseDTO;
 import com.deliciastuty.backend.application.adapters.in.swaggerDoc.ProductDoc;
+import com.deliciastuty.backend.application.domain.enums.ProductType;
 import com.deliciastuty.backend.application.domain.services.usesCases.ProductUseCases;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -43,7 +44,7 @@ public class ProductController implements ProductDoc {
             @RequestParam(required = false) String name,
             @RequestParam(required = false) BigDecimal minValue,
             @RequestParam(required = false) BigDecimal maxValue,
-            @RequestParam(required = false) String type,
+            @RequestParam(required = false) ProductType type,
             @PageableDefault(page = 0, size = 10, sort = "name", direction = Sort.Direction.ASC) Pageable pageable
             ) {
         Page<AddProductResponseDTO> response = productUseCases.searchAllProducts(name, minValue, maxValue, type, pageable);

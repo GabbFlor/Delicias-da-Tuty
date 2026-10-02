@@ -1,5 +1,6 @@
 package com.deliciastuty.backend.application.domain.objects;
 
+import com.deliciastuty.backend.application.domain.enums.ProductType;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -17,7 +18,7 @@ public class Product {
 
     private BigDecimal value;
 
-    private String type;
+    private ProductType type;
 
     private Integer amount;
 

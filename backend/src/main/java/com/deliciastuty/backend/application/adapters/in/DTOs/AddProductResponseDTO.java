@@ -1,5 +1,6 @@
 package com.deliciastuty.backend.application.adapters.in.DTOs;
 
+import com.deliciastuty.backend.application.domain.enums.ProductType;
 import com.deliciastuty.backend.application.domain.objects.Product;
 
 import java.math.BigDecimal;
@@ -9,7 +10,7 @@ public record AddProductResponseDTO(
         String id,
         String name,
         BigDecimal value,
-        String type,
+        ProductType type,
         Integer amount,
         String description,
         Boolean active,

@@ -1,5 +1,6 @@
 package com.deliciastuty.backend.application.adapters.in.DTOs;
 
+import com.deliciastuty.backend.application.domain.enums.ProductType;
 import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
@@ -13,8 +14,8 @@ public record AddProductDTO(
         @Digits(integer = 8, fraction = 2, message = "Value must be a valid monetary format (e.g. 12345678.99)")
         BigDecimal value,
 
-        @NotBlank(message = "type cannot be null")
-        String type,
+        @NotNull(message = "type cannot be null")
+        ProductType type,
 
         @NotNull(message = "Amount cannot be null")
         @Min(value = 0, message = "Amount cannot be negative")

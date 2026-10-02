@@ -1,5 +1,6 @@
 package com.deliciastuty.backend.application.adapters.out.contracts;
 
+import com.deliciastuty.backend.application.domain.enums.ProductType;
 import com.deliciastuty.backend.application.domain.objects.Product;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,7 +19,7 @@ public interface ProductOutputPort {
             String name,
             BigDecimal minValue,
             BigDecimal maxValue,
-            String type,
+            ProductType type,
             Pageable pageable
     );
 }

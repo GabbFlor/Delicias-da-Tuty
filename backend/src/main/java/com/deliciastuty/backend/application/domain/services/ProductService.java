@@ -3,6 +3,7 @@ package com.deliciastuty.backend.application.domain.services;
 import com.deliciastuty.backend.application.adapters.in.DTOs.AddProductDTO;
 import com.deliciastuty.backend.application.adapters.in.DTOs.AddProductResponseDTO;
 import com.deliciastuty.backend.application.adapters.out.contracts.ProductOutputPort;
+import com.deliciastuty.backend.application.domain.enums.ProductType;
 import com.deliciastuty.backend.application.domain.exceptions.ProductNotFoundException;
 import com.deliciastuty.backend.application.domain.objects.Product;
 import com.deliciastuty.backend.application.domain.services.usesCases.ProductUseCases;
@@ -45,7 +46,7 @@ public class ProductService implements ProductUseCases {
     }
 
     @Override
-    public Page<AddProductResponseDTO> searchAllProducts(String name, BigDecimal minValue, BigDecimal maxValue, String type, Pageable pageable) {
+    public Page<AddProductResponseDTO> searchAllProducts(String name, BigDecimal minValue, BigDecimal maxValue, ProductType type, Pageable pageable) {
         Page<Product> productPage = productOutputPort.findAll(name, minValue, maxValue, type, pageable);
 
         // mapeia cada conteúdo da lista no modelo do construtor do DTO

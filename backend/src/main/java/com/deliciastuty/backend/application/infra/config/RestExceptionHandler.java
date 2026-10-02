@@ -10,6 +10,11 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
 
 @RestControllerAdvice
 public class RestExceptionHandler {
@@ -28,6 +33,38 @@ public class RestExceptionHandler {
     public ResponseEntity<RestErrorMessageDTO> handleHttpMessageNotReadable(HttpMessageNotReadableException ex) {
         return ResponseEntity.status(400).body(
                 new RestErrorMessageDTO(400, "Bad Request", "Request body is required or is malformed.")
+        );
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<RestErrorMessageDTO> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        Class<?> requiredType = ex.getRequiredType();
+        String invalidValue = String.valueOf(ex.getValue());
+
+        if (requiredType != null && requiredType.isEnum()) {
+            List<String> allowedValues = Arrays.stream(requiredType.getEnumConstants())
+                    .map(constant -> ((Enum<?>) constant).name())
+                    .toList();
+
+            return ResponseEntity.status(400).body(
+                    new RestErrorMessageDTO(
+                            400,
+                            "Invalid parameter value",
+                            Map.of(
+                                    "parameter", ex.getName(),
+                                    "invalidValue", invalidValue,
+                                    "allowedValues", allowedValues
+                            )
+                    )
+            );
+        }
+
+        return ResponseEntity.status(400).body(
+                new RestErrorMessageDTO(
+                        400,
+                        "Invalid parameter value",
+                        "Invalid value '%s' for parameter '%s'.".formatted(invalidValue, ex.getName())
+                )
         );
     }
 

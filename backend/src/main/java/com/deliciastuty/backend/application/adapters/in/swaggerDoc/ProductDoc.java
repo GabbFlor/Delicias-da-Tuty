@@ -3,6 +3,7 @@ package com.deliciastuty.backend.application.adapters.in.swaggerDoc;
 import com.deliciastuty.backend.application.adapters.in.DTOs.AddProductDTO;
 import com.deliciastuty.backend.application.adapters.in.DTOs.AddProductResponseDTO;
 import com.deliciastuty.backend.application.adapters.in.DTOs.RestErrorMessageDTO;
+import com.deliciastuty.backend.application.domain.enums.ProductType;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -29,7 +30,11 @@ public interface ProductDoc {
     @Operation(
             summary = "Adicionar novo produto",
             description = """
-                    Recebe informações de um novo produto no banco de dados.\s
+                    Recebe informações de um novo produto no banco de dados.
+                    
+                    **Tipos de produto permitidos (`type`):**
+                    * **Doces:** `SWEET_PIE`, `CAKE`, `TRUFFLE`, `ITALIAN_STRAW`, `POT_CAKE`, `BROWNIE`, `HONEY_BREAD`, `BRIGADEIRO`
+                    * **Salgados:** `SAVORY_PIE`, `EMPADA`
                     
                     **Atenção:** Requer perfil de acesso **ADMIN**.""",
             security = @SecurityRequirement(name = "bearerAuth")
@@ -83,7 +88,7 @@ public interface ProductDoc {
             @RequestParam(required = false) String name,
             @RequestParam(required = false) BigDecimal minValue,
             @RequestParam(required = false) BigDecimal maxValue,
-            @RequestParam(required = false) String type,
+            @RequestParam(required = false) ProductType type,
             @ParameterObject @PageableDefault(page = 0, size = 10, sort = "name", direction = Sort.Direction.ASC) Pageable pageable
     );
 

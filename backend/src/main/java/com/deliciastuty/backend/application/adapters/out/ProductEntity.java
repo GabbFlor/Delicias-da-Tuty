@@ -1,5 +1,6 @@
 package com.deliciastuty.backend.application.adapters.out;
 
+import com.deliciastuty.backend.application.domain.enums.ProductType;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -35,8 +36,9 @@ public class ProductEntity {
     @Column(name = "value", precision = 10, scale = 2)
     private BigDecimal value;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "type", nullable = false)
-    private String type;
+    private ProductType type;
 
     @Column(name = "amount", nullable = false)
     private Integer amount;

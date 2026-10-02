@@ -1,9 +1,11 @@
 package com.deliciastuty.backend.application.adapters.out.specs;
 
 import com.deliciastuty.backend.application.adapters.out.ProductEntity;
+import com.deliciastuty.backend.application.domain.enums.ProductType;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;
+import java.util.Locale;
 
 public class ProductSpecs {
     private ProductSpecs() {}
@@ -39,13 +41,13 @@ public class ProductSpecs {
         };
     }
 
-    public static Specification<ProductEntity> hasType(String type) {
+    public static Specification<ProductEntity> hasType(ProductType type) {
         return (root, query, cb) -> {
-            if (type == null || type.isBlank()) {
+            if (type == null) {
                 return null;
             }
 
-            return cb.like(cb.lower(root.get("type")), "%" + type.toLowerCase() + "%");
+            return cb.equal(root.get("type"), type);
         };
     }
 
