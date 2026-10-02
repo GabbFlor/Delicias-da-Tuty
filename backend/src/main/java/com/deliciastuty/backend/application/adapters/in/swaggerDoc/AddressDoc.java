@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -30,7 +31,29 @@ public interface AddressDoc {
                     
                     **Atenção:** O atributo `mainAddress` no body informa se esse é o endereço principal do usuário, se tiver algum outro endereço no banco de dados marcado como principal, ele será desmarcado (`mainAddress = false`) e esse novo virará o novo principal.\s
                     """,
-            security = @SecurityRequirement(name = "bearerAuth")
+            security = @SecurityRequirement(name = "bearerAuth"),
+            requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = AddAddressDTO.class),
+                            examples = @ExampleObject(
+                                    name = "Endereço comum",
+                                    value = """
+                                        {
+                                          "street": "Rua das Flores",
+                                          "number": "123A",
+                                          "complement": "Apto 42",
+                                          "neighborhood": "Centro",
+                                          "city": "São Paulo",
+                                          "state": "SP",
+                                          "postalCode": "01001000",
+                                          "mainAddress": true
+                                        }
+                                        """
+                            )
+                    )
+            )
+
     )
     @ApiResponse(
             responseCode = "201",

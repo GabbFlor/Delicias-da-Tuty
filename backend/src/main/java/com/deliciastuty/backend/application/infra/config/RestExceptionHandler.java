@@ -4,6 +4,7 @@ import com.deliciastuty.backend.application.adapters.in.DTOs.RestErrorMessageDTO
 import com.deliciastuty.backend.application.domain.exceptions.AddressNotFoundException;
 import com.deliciastuty.backend.application.domain.exceptions.ProductNotFoundException;
 import com.deliciastuty.backend.application.domain.exceptions.UserAlreadyExistsException;
+import tools.jackson.core.JacksonException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -11,10 +12,10 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import tools.jackson.databind.exc.InvalidFormatException;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class RestExceptionHandler {
@@ -31,6 +32,29 @@ public class RestExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<RestErrorMessageDTO> handleHttpMessageNotReadable(HttpMessageNotReadableException ex) {
+        if (ex.getCause() instanceof InvalidFormatException ife
+                && ife.getTargetType() != null
+                && ife.getTargetType().isEnum()) {
+
+            String field = ife.getPath().stream()
+                    .map(JacksonException.Reference::getPropertyName)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.joining("."));
+
+            List<String> allowedValues = Arrays.stream(ife.getTargetType().getEnumConstants())
+                    .map(constant -> ((Enum<?>) constant).name())
+                    .toList();
+
+            Map<String, Object> details = new LinkedHashMap<>();
+            details.put("field", field);
+            details.put("invalidValue", String.valueOf(ife.getValue()));
+            details.put("allowedValues", allowedValues);
+
+            return ResponseEntity.status(400).body(
+                    new RestErrorMessageDTO(400, "Invalid field value", details)
+            );
+        }
+
         return ResponseEntity.status(400).body(
                 new RestErrorMessageDTO(400, "Bad Request", "Request body is required or is malformed.")
         );
