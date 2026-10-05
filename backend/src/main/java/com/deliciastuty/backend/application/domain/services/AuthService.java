@@ -32,9 +32,10 @@ public class AuthService implements AuthUseCases {
     @Override
     public AuthResponseDTO register(RegisterUserDTO user) {
         // verifica existencia do user no banco de dados
-        var userExists = userOutputPort.findByEmailUserDetails(user.email()).isPresent();
-        if(userExists) {
-            throw new UserAlreadyExistsException("Já existe um usuário com esse email cadastrado.");
+        var existsUserWithEmail = userOutputPort.findByEmailUserDetails(user.email()).isPresent();
+        var existsUserWithCpf = userOutputPort.findByCpf(user.cpf()).isPresent();
+        if(existsUserWithEmail || existsUserWithCpf) {
+            throw new UserAlreadyExistsException("Já existe um usuário com esse email ou cpf cadastrado.");
         }
 
         UserRoles role = UserRoles.USER;

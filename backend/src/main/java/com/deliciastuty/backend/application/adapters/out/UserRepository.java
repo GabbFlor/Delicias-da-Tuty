@@ -20,6 +20,11 @@ public class UserRepository implements UserOutputPort {
     }
 
     @Override
+    public Optional<User> findByCpf(String cpf) {
+        return userJpa.findByCpf(cpf).map(userMapper::toDomain);
+    }
+
+    @Override
     public User save(User user) {
         return userMapper.toDomain(userJpa.save(userMapper.toEntity(user)));
     }

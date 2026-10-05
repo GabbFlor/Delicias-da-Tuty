@@ -8,5 +8,7 @@ import java.util.Optional;
 public interface UserOutputPort {
     Optional<UserEntity> findByEmailUserDetails(String email);
 
+    Optional<User> findByCpf(String cpf);
+
     User save(User user);
 }
