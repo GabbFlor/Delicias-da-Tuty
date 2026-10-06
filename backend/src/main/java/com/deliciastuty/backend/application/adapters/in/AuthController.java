@@ -1,13 +1,15 @@
 package com.deliciastuty.backend.application.adapters.in;
 
-import com.deliciastuty.backend.application.adapters.in.DTOs.AuthResponseDTO;
-import com.deliciastuty.backend.application.adapters.in.DTOs.LoginUserDTO;
-import com.deliciastuty.backend.application.adapters.in.DTOs.RegisterUserDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.*;
 import com.deliciastuty.backend.application.adapters.in.swaggerDoc.AuthDoc;
+import com.deliciastuty.backend.application.domain.objects.User;
 import com.deliciastuty.backend.application.domain.services.usesCases.AuthUseCases;
+import com.deliciastuty.backend.application.domain.services.usesCases.MfaUseCases;
+import dev.samstevens.totp.exceptions.QrGenerationException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -15,19 +17,35 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class AuthController implements AuthDoc {
 
-    private final AuthUseCases useCases;
+    private final AuthUseCases authUseCases;
+    private final MfaUseCases mfaUseCases;
 
     @Override
     @PostMapping("/register")
     public ResponseEntity<AuthResponseDTO> registroUsuario(@RequestBody @Valid RegisterUserDTO body) {
-        AuthResponseDTO response = useCases.register(body);
+        AuthResponseDTO response = authUseCases.register(body);
         return ResponseEntity.status(201).body(response);
     }
 
     @Override
     @PostMapping("/login")
     public ResponseEntity<AuthResponseDTO> loginUsuario(@RequestBody @Valid LoginUserDTO body) {
-        AuthResponseDTO response = useCases.login(body);
+        AuthResponseDTO response = authUseCases.login(body);
+        return ResponseEntity.status(200).body(response);
+    }
+
+    @PostMapping("/mfa/setup")
+    public ResponseEntity<MFASetupResponseDTO> ativandoMFA(@AuthenticationPrincipal(expression = "user") User user) throws QrGenerationException {
+        MFASetupResponseDTO response = mfaUseCases.startSetupMFA(user);
+        return ResponseEntity.status(200).body(response);
+    }
+
+    @PostMapping("/mfa/confirm")
+    public ResponseEntity<MFAConfirmSetupResponseDTO> confirmandoMFA(
+            @AuthenticationPrincipal(expression = "user") User user,
+            @RequestBody @Valid MFAChallengeDTO bodyDTO
+    ) {
+        MFAConfirmSetupResponseDTO response = mfaUseCases.confirmMFASetup(user, bodyDTO);
         return ResponseEntity.status(200).body(response);
     }
 }

@@ -1,16 +1,17 @@
 package com.deliciastuty.backend.application.adapters.in.swaggerDoc;
 
-import com.deliciastuty.backend.application.adapters.in.DTOs.AuthResponseDTO;
-import com.deliciastuty.backend.application.adapters.in.DTOs.LoginUserDTO;
-import com.deliciastuty.backend.application.adapters.in.DTOs.RegisterUserDTO;
-import com.deliciastuty.backend.application.adapters.in.DTOs.RestErrorMessageDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.*;
+import com.deliciastuty.backend.application.domain.objects.User;
+import dev.samstevens.totp.exceptions.QrGenerationException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.RequestBody;
 
 @Tag(name = "Autenticação")
@@ -57,4 +58,48 @@ public interface AuthDoc {
             content = @Content(mediaType = "application/json", schema = @Schema(implementation = RestErrorMessageDTO.class))
     )
     ResponseEntity<AuthResponseDTO> loginUsuario(@RequestBody @Valid LoginUserDTO body);
+
+    @Operation(
+            summary = "Solicita ativação do MFA para o usuário autenticado",
+            description = "Recebe informações do usuário via token JWT e usa essas informações para iniciar o processo de ativação do MFA",
+            security = @SecurityRequirement(name = "bearerAuth")
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "Processo iniciado com sucesos.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = MFASetupResponseDTO.class))
+    )
+    @ApiResponse(
+            responseCode = "409",
+            description = "Usuário já tem o MFA ativado.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = RestErrorMessageDTO.class))
+    )
+    ResponseEntity<MFASetupResponseDTO> ativandoMFA(@AuthenticationPrincipal(expression = "user") User user) throws QrGenerationException;
+
+    @Operation(
+            summary = "Confirma MFA para usuário autenticado",
+            description = """
+                    Verifica se o código enviado pelo usuário bate com a criptografia 
+                    do MFA, se bater retorna 6 códigos de recuperação (exibidos uma única vez) 
+                    e ativa o MFA oficialmente para o usuário.
+                    \n
+                    Esses códigos de recuperação podem ser utilizados para o usuário acessar a conta em
+                    caso de perda de celular.
+                    """,
+            security = @SecurityRequirement(name = "bearerAuth")
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "MFA ativado com sucesso.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = MFAConfirmSetupResponseDTO.class))
+    )
+    @ApiResponse(
+            responseCode = "400",
+            description = "O código MFA está incorreto.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = RestErrorMessageDTO.class))
+    )
+    public ResponseEntity<MFAConfirmSetupResponseDTO> confirmandoMFA(
+            @AuthenticationPrincipal(expression = "user") User user,
+            @RequestBody @Valid MFAChallengeDTO bodyDTO
+    );
 }

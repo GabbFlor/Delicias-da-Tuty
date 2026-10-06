@@ -23,5 +23,7 @@ public class User {
 
     private Boolean multifactorEnabled;
 
+    private String multifactorSecret;
+
     private String password;
 }

@@ -1,9 +1,7 @@
 package com.deliciastuty.backend.application.infra.config;
 
 import com.deliciastuty.backend.application.adapters.in.DTOs.RestErrorMessageDTO;
-import com.deliciastuty.backend.application.domain.exceptions.AddressNotFoundException;
-import com.deliciastuty.backend.application.domain.exceptions.ProductNotFoundException;
-import com.deliciastuty.backend.application.domain.exceptions.UserAlreadyExistsException;
+import com.deliciastuty.backend.application.domain.exceptions.*;
 import tools.jackson.core.JacksonException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -99,6 +97,13 @@ public class RestExceptionHandler {
         );
     }
 
+    @ExceptionHandler(MfaChallengeIncorrectException.class)
+    public ResponseEntity<RestErrorMessageDTO> mfaCodeIncorrect(MfaChallengeIncorrectException e) {
+        return ResponseEntity.status(400).body(
+                new RestErrorMessageDTO(400, "Bad request", e.getMessage())
+        );
+    }
+
     @ExceptionHandler(AddressNotFoundException.class)
     public ResponseEntity<RestErrorMessageDTO> addressNotFound(AddressNotFoundException e) {
         return ResponseEntity.status(404).body(
@@ -114,7 +119,14 @@ public class RestExceptionHandler {
     }
 
     @ExceptionHandler(UserAlreadyExistsException.class)
-    public ResponseEntity<RestErrorMessageDTO> exceptionUserExistente(Exception e) {
+    public ResponseEntity<RestErrorMessageDTO> exceptionUserExistente(UserAlreadyExistsException e) {
+        return ResponseEntity.status(409).body(
+                new RestErrorMessageDTO(409, "Conflict", e.getMessage())
+        );
+    }
+
+    @ExceptionHandler(MfaAlreadyActiveException.class)
+    public ResponseEntity<RestErrorMessageDTO> exceptionUserExistente(MfaAlreadyActiveException e) {
         return ResponseEntity.status(409).body(
                 new RestErrorMessageDTO(409, "Conflict", e.getMessage())
         );

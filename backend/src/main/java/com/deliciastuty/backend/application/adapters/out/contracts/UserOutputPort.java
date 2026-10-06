@@ -11,4 +11,6 @@ public interface UserOutputPort {
     Optional<User> findByCpf(String cpf);
 
     User save(User user);
+
+    Optional<User> findById(String user_id);
 }

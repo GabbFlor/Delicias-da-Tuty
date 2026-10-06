@@ -43,6 +43,9 @@ public class UserEntity {
     @Column(name = "multifactorEnabled", nullable = false)
     private Boolean multifactorEnabled;
 
+    @Column(name = "multifactorSecret")
+    private String multifactorSecret;
+
     @Column(name = "password", nullable = false, length = 255)
     private String password;
 }

@@ -20,6 +20,7 @@ public class UserMapper {
         user.setPhone(entity.getPhone());
         user.setRole(entity.getRole());
         user.setMultifactorEnabled(entity.getMultifactorEnabled());
+        user.setMultifactorSecret(entity.getMultifactorSecret());
         user.setPassword(entity.getPassword());
 
         return user;
@@ -38,6 +39,7 @@ public class UserMapper {
         entity.setPhone(domain.getPhone());
         entity.setRole(domain.getRole());
         entity.setMultifactorEnabled(domain.getMultifactorEnabled());
+        entity.setMultifactorSecret(domain.getMultifactorSecret());
         entity.setPassword(domain.getPassword());
 
         return entity;

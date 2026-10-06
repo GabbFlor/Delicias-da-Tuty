@@ -1,0 +1,145 @@
+package com.deliciastuty.backend.application.domain.services;
+
+import com.deliciastuty.backend.application.adapters.in.DTOs.MFAChallengeDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.MFAConfirmSetupResponseDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.MFASetupResponseDTO;
+import com.deliciastuty.backend.application.adapters.out.contracts.RecoveryCodeOutputPort;
+import com.deliciastuty.backend.application.adapters.out.contracts.UserOutputPort;
+import com.deliciastuty.backend.application.domain.exceptions.MfaAlreadyActiveException;
+import com.deliciastuty.backend.application.domain.exceptions.MfaChallengeIncorrectException;
+import com.deliciastuty.backend.application.domain.objects.RecoveryCode;
+import com.deliciastuty.backend.application.domain.objects.User;
+import com.deliciastuty.backend.application.domain.services.usesCases.MfaUseCases;
+import dev.samstevens.totp.code.*;
+import dev.samstevens.totp.exceptions.QrGenerationException;
+import dev.samstevens.totp.qr.QrData;
+import dev.samstevens.totp.qr.QrGenerator;
+import dev.samstevens.totp.qr.ZxingPngQrGenerator;
+import dev.samstevens.totp.secret.DefaultSecretGenerator;
+import dev.samstevens.totp.secret.SecretGenerator;
+import dev.samstevens.totp.time.SystemTimeProvider;
+import dev.samstevens.totp.time.TimeProvider;
+import dev.samstevens.totp.util.Utils;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class MfaService implements MfaUseCases {
+    // informação para geração dos recovery codes
+    private static final String ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    private static final int CODE_COUNT = 6;
+    private static final int GROUP_SIZE = 4;
+    private final SecureRandom random = new SecureRandom();
+
+    private final UserOutputPort userOutputPort;
+    private final RecoveryCodeOutputPort recoveryCodeOutputPort;
+    private final PasswordEncoder passwordEncoder;
+
+    @Override
+    public MFASetupResponseDTO startSetupMFA(User user) throws QrGenerationException {
+        // verifica se user já possui MFA ativo e rejeita com cod 409
+        User userDB = userOutputPort.findById(user.getId()).orElseThrow(() -> new UsernameNotFoundException("User was not found with this id."));
+        if(userDB.getMultifactorEnabled()) {
+            throw new MfaAlreadyActiveException("The user already activate MFA.");
+        }
+
+        // gera uma secret
+        SecretGenerator secretGenerator = new DefaultSecretGenerator();
+        String secret = secretGenerator.generate();
+
+        // todo: criptografia da secret antes de inserir no banco
+
+        // insere a secret criptografada no registro do usuário no DB
+        userDB.setMultifactorSecret(secret);
+        userOutputPort.save(userDB);
+
+        // gera o QR code e retorna para o usuário usando o DTO de resposta
+        QrData data = new QrData.Builder()
+                .label(userDB.getEmail())
+                .secret(secret)
+                .issuer("Delicias da tuty")
+                .algorithm(HashingAlgorithm.SHA1)
+                .digits(6)
+                .period(30)
+                .build();
+
+        QrGenerator generator = new ZxingPngQrGenerator();
+        byte[] imageData = generator.generate(data);
+        String qrCode = Utils.getDataUriForImage(imageData, generator.getImageMimeType());
+
+        return new MFASetupResponseDTO(qrCode);
+    }
+
+    @Override
+    @Transactional
+    public MFAConfirmSetupResponseDTO confirmMFASetup(User user, MFAChallengeDTO body) {
+        User userDB = userOutputPort.findById(user.getId()).orElseThrow(() -> new UsernameNotFoundException("User was not found with this id."));
+
+        if(userDB.getMultifactorEnabled()) {
+            throw new MfaAlreadyActiveException("The user already activate MFA.");
+        }
+
+        TimeProvider timeProvider = new SystemTimeProvider();
+        CodeGenerator codeGenerator = new DefaultCodeGenerator();
+        CodeVerifier verifier = new DefaultCodeVerifier(codeGenerator, timeProvider);
+
+        String secret = userDB.getMultifactorSecret();
+
+        boolean codeVerified = verifier.isValidCode(secret, body.code());
+
+        if (!codeVerified) {
+            throw new MfaChallengeIncorrectException("MFA challenge is incorrect.");
+        }
+
+        List<String> recoveryCodes = generateRecoveryCodes(user);
+
+        // marca como active após ter concluído o processo do MFA
+        userDB.setMultifactorEnabled(true);
+        User savedUser = userOutputPort.save(userDB);
+
+        return new MFAConfirmSetupResponseDTO(recoveryCodes);
+    }
+
+
+    private List<String> generateRecoveryCodes(User user) {
+        // deleta toda a vez que reativar MFA
+        recoveryCodeOutputPort.deleteAllByUserId(user.getId());
+
+        // um para retornar para o usuario e um para salvar no DB
+        List<String> plainCodes = new ArrayList<>();
+        List<RecoveryCode> toSave = new ArrayList<>();
+
+        for (int i = 0; i < CODE_COUNT; i++) {
+            String plain = generateRandomCode();
+            plainCodes.add(plain);
+
+            toSave.add(RecoveryCode.builder()
+                            .user(user)
+                            .codeHash(passwordEncoder.encode(plain))
+                    .build());
+        }
+
+        recoveryCodeOutputPort.saveAllRecoveryCodes(toSave, user.getId());
+        return plainCodes;
+    }
+
+    private String generateRandomCode() {
+        StringBuilder sb = new StringBuilder();
+        // 1 codigo possui 2 grupos (xxxx-xxxx), por isso GROUP_SIZE * 2
+        for (int i = 0; i < GROUP_SIZE * 2; i++) {
+            if (i == GROUP_SIZE) sb.append("-");
+
+            sb.append(ALPHABET.charAt(random.nextInt(ALPHABET.length())));
+        }
+
+        return sb.toString();
+    }
+}

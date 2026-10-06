@@ -28,4 +28,9 @@ public class UserRepository implements UserOutputPort {
     public User save(User user) {
         return userMapper.toDomain(userJpa.save(userMapper.toEntity(user)));
     }
+
+    @Override
+    public Optional<User> findById(String user_id) {
+        return userJpa.findById(user_id).map(userMapper::toDomain);
+    }
 }
