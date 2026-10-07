@@ -104,6 +104,13 @@ public class RestExceptionHandler {
         );
     }
 
+    @ExceptionHandler(MfaSetupNotStartedException.class)
+    public ResponseEntity<RestErrorMessageDTO> mfaSetupNotStarted(MfaSetupNotStartedException e) {
+        return ResponseEntity.status(400).body(
+                new RestErrorMessageDTO(400, "Bad request", e.getMessage())
+        );
+    }
+
     @ExceptionHandler(AddressNotFoundException.class)
     public ResponseEntity<RestErrorMessageDTO> addressNotFound(AddressNotFoundException e) {
         return ResponseEntity.status(404).body(

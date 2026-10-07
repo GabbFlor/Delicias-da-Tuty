@@ -7,9 +7,11 @@ import com.deliciastuty.backend.application.adapters.out.contracts.RecoveryCodeO
 import com.deliciastuty.backend.application.adapters.out.contracts.UserOutputPort;
 import com.deliciastuty.backend.application.domain.exceptions.MfaAlreadyActiveException;
 import com.deliciastuty.backend.application.domain.exceptions.MfaChallengeIncorrectException;
+import com.deliciastuty.backend.application.domain.exceptions.MfaSetupNotStartedException;
 import com.deliciastuty.backend.application.domain.objects.RecoveryCode;
 import com.deliciastuty.backend.application.domain.objects.User;
 import com.deliciastuty.backend.application.domain.services.usesCases.MfaUseCases;
+import com.deliciastuty.backend.application.infra.security.SecretCipherMFA;
 import dev.samstevens.totp.code.*;
 import dev.samstevens.totp.exceptions.QrGenerationException;
 import dev.samstevens.totp.qr.QrData;
@@ -42,6 +44,7 @@ public class MfaService implements MfaUseCases {
     private final UserOutputPort userOutputPort;
     private final RecoveryCodeOutputPort recoveryCodeOutputPort;
     private final PasswordEncoder passwordEncoder;
+    private final SecretCipherMFA secretCipherMFA;
 
     @Override
     public MFASetupResponseDTO startSetupMFA(User user) throws QrGenerationException {
@@ -53,18 +56,18 @@ public class MfaService implements MfaUseCases {
 
         // gera uma secret
         SecretGenerator secretGenerator = new DefaultSecretGenerator();
-        String secret = secretGenerator.generate();
+        String plainSecret = secretGenerator.generate();
 
-        // todo: criptografia da secret antes de inserir no banco
+        String encryptSecret = secretCipherMFA.encrypt(plainSecret);
 
         // insere a secret criptografada no registro do usuário no DB
-        userDB.setMultifactorSecret(secret);
+        userDB.setMultifactorSecret(encryptSecret);
         userOutputPort.save(userDB);
 
         // gera o QR code e retorna para o usuário usando o DTO de resposta
         QrData data = new QrData.Builder()
                 .label(userDB.getEmail())
-                .secret(secret)
+                .secret(plainSecret)
                 .issuer("Delicias da tuty")
                 .algorithm(HashingAlgorithm.SHA1)
                 .digits(6)
@@ -86,14 +89,18 @@ public class MfaService implements MfaUseCases {
         if(userDB.getMultifactorEnabled()) {
             throw new MfaAlreadyActiveException("The user already activate MFA.");
         }
+        else if (userDB.getMultifactorSecret() == null) {
+            throw new MfaSetupNotStartedException("Mfa setup was not started");
+        }
 
         TimeProvider timeProvider = new SystemTimeProvider();
         CodeGenerator codeGenerator = new DefaultCodeGenerator();
         CodeVerifier verifier = new DefaultCodeVerifier(codeGenerator, timeProvider);
 
-        String secret = userDB.getMultifactorSecret();
+        String encryptSecret = userDB.getMultifactorSecret();
+        String plainSecret = secretCipherMFA.decrypt(encryptSecret);
 
-        boolean codeVerified = verifier.isValidCode(secret, body.code());
+        boolean codeVerified = verifier.isValidCode(plainSecret, body.code());
 
         if (!codeVerified) {
             throw new MfaChallengeIncorrectException("MFA challenge is incorrect.");

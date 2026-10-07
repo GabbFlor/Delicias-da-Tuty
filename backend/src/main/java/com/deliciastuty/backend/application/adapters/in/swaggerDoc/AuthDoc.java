@@ -95,7 +95,7 @@ public interface AuthDoc {
     )
     @ApiResponse(
             responseCode = "400",
-            description = "O código MFA está incorreto.",
+            description = "O código MFA está incorreto ou o usuário não iniciou o processo de setup do MFA.",
             content = @Content(mediaType = "application/json", schema = @Schema(implementation = RestErrorMessageDTO.class))
     )
     public ResponseEntity<MFAConfirmSetupResponseDTO> confirmandoMFA(
