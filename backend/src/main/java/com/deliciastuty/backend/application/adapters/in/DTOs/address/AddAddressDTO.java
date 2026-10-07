@@ -1,4 +1,4 @@
-package com.deliciastuty.backend.application.adapters.in.DTOs;
+package com.deliciastuty.backend.application.adapters.in.DTOs.address;
 
 import com.deliciastuty.backend.application.domain.enums.BrazilianState;
 import jakarta.validation.constraints.NotBlank;

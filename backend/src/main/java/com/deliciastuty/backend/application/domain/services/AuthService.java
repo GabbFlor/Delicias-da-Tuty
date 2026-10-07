@@ -1,6 +1,6 @@
 package com.deliciastuty.backend.application.domain.services;
 
-import com.deliciastuty.backend.application.adapters.in.DTOs.*;
+import com.deliciastuty.backend.application.adapters.in.DTOs.auth.*;
 import com.deliciastuty.backend.application.adapters.out.contracts.UserOutputPort;
 import com.deliciastuty.backend.application.domain.enums.UserRoles;
 import com.deliciastuty.backend.application.domain.exceptions.UserAlreadyExistsException;
@@ -77,7 +77,7 @@ public class AuthService implements AuthUseCases {
         if (user.getMultifactorEnabled()) {
             String mfaToken = tokenService.generateMfaToken(user);
 
-            return new MfaRequiredResponseDTO(
+            return new MFARequiredResponseDTO(
                     true,
                     mfaToken,
                     (expiresInMfaToken * 60),

@@ -1,7 +1,7 @@
 package com.deliciastuty.backend.application.domain.services;
 
-import com.deliciastuty.backend.application.adapters.in.DTOs.AddProductDTO;
-import com.deliciastuty.backend.application.adapters.in.DTOs.AddProductResponseDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.product.AddProductDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.product.AddProductResponseDTO;
 import com.deliciastuty.backend.application.adapters.out.contracts.ProductOutputPort;
 import com.deliciastuty.backend.application.domain.enums.ProductType;
 import com.deliciastuty.backend.application.domain.exceptions.ProductNotFoundException;
@@ -13,7 +13,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor

@@ -1,6 +1,7 @@
 package com.deliciastuty.backend.application.adapters.in.swaggerDoc;
 
 import com.deliciastuty.backend.application.adapters.in.DTOs.*;
+import com.deliciastuty.backend.application.adapters.in.DTOs.auth.*;
 import com.deliciastuty.backend.application.domain.objects.User;
 import dev.samstevens.totp.exceptions.QrGenerationException;
 import io.swagger.v3.oas.annotations.Operation;
@@ -50,7 +51,7 @@ public interface AuthDoc {
     @ApiResponse(
             responseCode = "202",
             description = "Usuário reconhecido, porém precisa passar pela 2° etapa de autenticação para entrar na conta.",
-            content = @Content(mediaType = "application/json", schema = @Schema(implementation = MfaRequiredResponseDTO.class))
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = MFARequiredResponseDTO.class))
     )
     @ApiResponse(
             responseCode = "400",
@@ -126,5 +127,5 @@ public interface AuthDoc {
             description = "O código MFA está incorreto ou o token é inválido ou expirado.",
             content = @Content(mediaType = "application/json", schema = @Schema(implementation = RestErrorMessageDTO.class))
     )
-    ResponseEntity<AuthResponseDTO> mfaChallenge(@RequestBody @Valid MfaChallengeDTO body);
+    ResponseEntity<AuthResponseDTO> mfaChallenge(@RequestBody @Valid MFAChallengeDTO body);
 }

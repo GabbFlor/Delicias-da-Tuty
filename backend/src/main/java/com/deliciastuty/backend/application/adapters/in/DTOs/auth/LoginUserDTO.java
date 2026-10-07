@@ -1,4 +1,4 @@
-package com.deliciastuty.backend.application.adapters.in.DTOs;
+package com.deliciastuty.backend.application.adapters.in.DTOs.auth;
 
 import jakarta.validation.constraints.NotBlank;
 

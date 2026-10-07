@@ -1,7 +1,7 @@
 package com.deliciastuty.backend.application.domain.services.usesCases;
 
-import com.deliciastuty.backend.application.adapters.in.DTOs.AddAddressDTO;
-import com.deliciastuty.backend.application.adapters.in.DTOs.AddAddressResponseDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.address.AddAddressDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.address.AddAddressResponseDTO;
 import com.deliciastuty.backend.application.domain.objects.User;
 
 import java.util.List;

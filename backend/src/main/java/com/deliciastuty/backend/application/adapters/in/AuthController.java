@@ -1,6 +1,6 @@
 package com.deliciastuty.backend.application.adapters.in;
 
-import com.deliciastuty.backend.application.adapters.in.DTOs.*;
+import com.deliciastuty.backend.application.adapters.in.DTOs.auth.*;
 import com.deliciastuty.backend.application.adapters.in.swaggerDoc.AuthDoc;
 import com.deliciastuty.backend.application.domain.objects.User;
 import com.deliciastuty.backend.application.domain.services.usesCases.AuthUseCases;
@@ -42,7 +42,7 @@ public class AuthController implements AuthDoc {
 
         return switch (result) {
             case AuthResponseDTO auth -> ResponseEntity.status(200).body(result);
-            case MfaRequiredResponseDTO mfa -> ResponseEntity.status(202).body(result);
+            case MFARequiredResponseDTO mfa -> ResponseEntity.status(202).body(result);
         };
     }
 
@@ -62,7 +62,7 @@ public class AuthController implements AuthDoc {
     }
 
     @PostMapping("/login/mfa/challenge")
-    public ResponseEntity<AuthResponseDTO> mfaChallenge(@RequestBody @Valid MfaChallengeDTO body) {
+    public ResponseEntity<AuthResponseDTO> mfaChallenge(@RequestBody @Valid MFAChallengeDTO body) {
         AuthResponseDTO response = mfaUseCases.mfaChallenge(body);
         return ResponseEntity.status(200).body(response);
     }

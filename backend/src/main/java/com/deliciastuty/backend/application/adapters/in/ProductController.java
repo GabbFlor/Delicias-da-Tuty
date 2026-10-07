@@ -1,7 +1,7 @@
 package com.deliciastuty.backend.application.adapters.in;
 
-import com.deliciastuty.backend.application.adapters.in.DTOs.AddProductDTO;
-import com.deliciastuty.backend.application.adapters.in.DTOs.AddProductResponseDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.product.AddProductDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.product.AddProductResponseDTO;
 import com.deliciastuty.backend.application.adapters.in.swaggerDoc.ProductDoc;
 import com.deliciastuty.backend.application.domain.enums.ProductType;
 import com.deliciastuty.backend.application.domain.services.usesCases.ProductUseCases;

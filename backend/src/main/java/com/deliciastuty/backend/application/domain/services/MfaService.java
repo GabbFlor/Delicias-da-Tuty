@@ -1,6 +1,6 @@
 package com.deliciastuty.backend.application.domain.services;
 
-import com.deliciastuty.backend.application.adapters.in.DTOs.*;
+import com.deliciastuty.backend.application.adapters.in.DTOs.auth.*;
 import com.deliciastuty.backend.application.adapters.out.contracts.RecoveryCodeOutputPort;
 import com.deliciastuty.backend.application.adapters.out.contracts.UserOutputPort;
 import com.deliciastuty.backend.application.domain.exceptions.MfaAlreadyActiveException;
@@ -120,7 +120,7 @@ public class MfaService implements MfaUseCases {
     }
 
     @Override
-    public AuthResponseDTO mfaChallenge(MfaChallengeDTO body) {
+    public AuthResponseDTO mfaChallenge(MFAChallengeDTO body) {
         String email = tokenService.validateMfaToken(body.mfaToken());
         if(email.isBlank()) {
             throw new MfaChallengeIncorrectException("Invalid MFA token or code.");

@@ -1,6 +1,6 @@
 package com.deliciastuty.backend.application.domain.services.usesCases;
 
-import com.deliciastuty.backend.application.adapters.in.DTOs.*;
+import com.deliciastuty.backend.application.adapters.in.DTOs.auth.*;
 import com.deliciastuty.backend.application.domain.objects.User;
 import dev.samstevens.totp.exceptions.QrGenerationException;
 
@@ -9,5 +9,5 @@ public interface MfaUseCases {
 
     MFAConfirmSetupResponseDTO confirmMFASetup(User user, MFAChallengeConfirmDTO body);
 
-    AuthResponseDTO mfaChallenge(MfaChallengeDTO body);
+    AuthResponseDTO mfaChallenge(MFAChallengeDTO body);
 }

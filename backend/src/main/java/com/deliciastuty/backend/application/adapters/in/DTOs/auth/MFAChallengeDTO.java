@@ -1,9 +1,9 @@
-package com.deliciastuty.backend.application.adapters.in.DTOs;
+package com.deliciastuty.backend.application.adapters.in.DTOs.auth;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 
-public record MfaChallengeDTO(
+public record MFAChallengeDTO(
         @NotBlank(message = "mfaToken cannot be null")
         String mfaToken,
 

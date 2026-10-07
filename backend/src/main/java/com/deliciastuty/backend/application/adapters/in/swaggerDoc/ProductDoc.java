@@ -1,7 +1,7 @@
 package com.deliciastuty.backend.application.adapters.in.swaggerDoc;
 
-import com.deliciastuty.backend.application.adapters.in.DTOs.AddProductDTO;
-import com.deliciastuty.backend.application.adapters.in.DTOs.AddProductResponseDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.product.AddProductDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.product.AddProductResponseDTO;
 import com.deliciastuty.backend.application.adapters.in.DTOs.RestErrorMessageDTO;
 import com.deliciastuty.backend.application.domain.enums.ProductType;
 import io.swagger.v3.oas.annotations.Operation;

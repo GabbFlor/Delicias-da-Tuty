@@ -1,9 +1,9 @@
 package com.deliciastuty.backend.application.domain.services.usesCases;
 
-import com.deliciastuty.backend.application.adapters.in.DTOs.AuthResponseDTO;
-import com.deliciastuty.backend.application.adapters.in.DTOs.LoginResult;
-import com.deliciastuty.backend.application.adapters.in.DTOs.LoginUserDTO;
-import com.deliciastuty.backend.application.adapters.in.DTOs.RegisterUserDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.auth.AuthResponseDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.auth.LoginResult;
+import com.deliciastuty.backend.application.adapters.in.DTOs.auth.LoginUserDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.auth.RegisterUserDTO;
 
 import java.net.URI;
 

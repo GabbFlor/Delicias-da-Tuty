@@ -1,8 +1,8 @@
-package com.deliciastuty.backend.application.adapters.in.DTOs;
+package com.deliciastuty.backend.application.adapters.in.DTOs.auth;
 
 import java.net.URI;
 
-public record MfaRequiredResponseDTO(
+public record MFARequiredResponseDTO(
         boolean mfaRequired,
         String mfaToken,
         Long expires_in,

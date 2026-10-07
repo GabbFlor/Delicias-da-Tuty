@@ -1,7 +1,7 @@
 package com.deliciastuty.backend.application.domain.services;
 
-import com.deliciastuty.backend.application.adapters.in.DTOs.AddAddressDTO;
-import com.deliciastuty.backend.application.adapters.in.DTOs.AddAddressResponseDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.address.AddAddressDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.address.AddAddressResponseDTO;
 import com.deliciastuty.backend.application.adapters.out.contracts.AddressOutputPort;
 import com.deliciastuty.backend.application.domain.exceptions.AddressNotFoundException;
 import com.deliciastuty.backend.application.domain.objects.Address;

@@ -1,7 +1,7 @@
 package com.deliciastuty.backend.application.adapters.in;
 
-import com.deliciastuty.backend.application.adapters.in.DTOs.AddAddressDTO;
-import com.deliciastuty.backend.application.adapters.in.DTOs.AddAddressResponseDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.address.AddAddressDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.address.AddAddressResponseDTO;
 import com.deliciastuty.backend.application.adapters.in.swaggerDoc.AddressDoc;
 import com.deliciastuty.backend.application.domain.objects.User;
 import com.deliciastuty.backend.application.domain.services.usesCases.AddressUseCases;

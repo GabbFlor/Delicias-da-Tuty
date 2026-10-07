@@ -1,4 +1,4 @@
-package com.deliciastuty.backend.application.adapters.in.DTOs;
+package com.deliciastuty.backend.application.adapters.in.DTOs.product;
 
 import com.deliciastuty.backend.application.domain.enums.ProductType;
 import jakarta.validation.constraints.*;
