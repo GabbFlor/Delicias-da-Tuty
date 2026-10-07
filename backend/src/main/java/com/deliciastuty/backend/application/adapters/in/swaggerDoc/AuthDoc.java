@@ -128,4 +128,21 @@ public interface AuthDoc {
             content = @Content(mediaType = "application/json", schema = @Schema(implementation = RestErrorMessageDTO.class))
     )
     ResponseEntity<AuthResponseDTO> mfaChallenge(@RequestBody @Valid MFAChallengeDTO body);
+
+    @Operation(
+            summary = "Recuperação de conta com MFA ativo",
+            description = """
+                    Deve ser utilizado pelo usuário quando o MFA está ativo, porém ele perdeu o celular ou o dispotivo em que ele poderia ver o código
+                    requisitado no endpoint ```/login/mfa/challenge```.
+                    \n
+                    Recebe um dos recovery codes retornados uma única vez no end-point ```/mfa/confirm``` e o token de MFA retornado pela rota de login
+                    (1° etapa de autenticação).
+                    \n\n
+                    **Atenção:**\n
+                    Importante deixar claro para o usuário que esses recovery codes são de **uso único**, então após usado uma vez, não é possível 
+                    utilizar o mesmo código novamente. Caso o usuário precise usar novamente o endpoint, deve usar um dos 5 códigos restantes ou 
+                    desativar e reativar o MFA para receber novos códigos. Por isso esse endpoint é tratado como um **"método de recuperação de conta"**.
+                    """
+    )
+    ResponseEntity<AuthResponseDTO> useRecoveryToken(@RequestBody @Valid MFARecoveryDTO body);
 }

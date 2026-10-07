@@ -72,7 +72,7 @@ public class AuthController implements AuthDoc {
         return ResponseEntity.status(200).body(response);
     }
 
-//    @Override
+    @Override
     @PostMapping("/mfa/recovery")
     public ResponseEntity<AuthResponseDTO> useRecoveryToken(@RequestBody @Valid MFARecoveryDTO body) {
         AuthResponseDTO response = recoveryCodeUseCases.loginWithRecoveryCode(body);
