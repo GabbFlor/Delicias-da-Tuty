@@ -5,6 +5,7 @@ import com.deliciastuty.backend.application.adapters.in.swaggerDoc.AuthDoc;
 import com.deliciastuty.backend.application.domain.objects.User;
 import com.deliciastuty.backend.application.domain.services.usesCases.AuthUseCases;
 import com.deliciastuty.backend.application.domain.services.usesCases.MfaUseCases;
+import com.deliciastuty.backend.application.domain.services.usesCases.RecoveryCodeUseCases;
 import dev.samstevens.totp.exceptions.QrGenerationException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,7 @@ public class AuthController implements AuthDoc {
 
     private final AuthUseCases authUseCases;
     private final MfaUseCases mfaUseCases;
+    private final RecoveryCodeUseCases recoveryCodeUseCases;
 
     @Override
     @PostMapping("/register")
@@ -46,12 +48,14 @@ public class AuthController implements AuthDoc {
         };
     }
 
+    @Override
     @PostMapping("/mfa/setup")
     public ResponseEntity<MFASetupResponseDTO> ativandoMFA(@AuthenticationPrincipal(expression = "user") User user) throws QrGenerationException {
         MFASetupResponseDTO response = mfaUseCases.startSetupMFA(user);
         return ResponseEntity.status(200).body(response);
     }
 
+    @Override
     @PostMapping("/mfa/confirm")
     public ResponseEntity<MFAConfirmSetupResponseDTO> confirmandoMFA(
             @AuthenticationPrincipal(expression = "user") User user,
@@ -61,9 +65,17 @@ public class AuthController implements AuthDoc {
         return ResponseEntity.status(200).body(response);
     }
 
+    @Override
     @PostMapping("/login/mfa/challenge")
     public ResponseEntity<AuthResponseDTO> mfaChallenge(@RequestBody @Valid MFAChallengeDTO body) {
         AuthResponseDTO response = mfaUseCases.mfaChallenge(body);
+        return ResponseEntity.status(200).body(response);
+    }
+
+//    @Override
+    @PostMapping("/mfa/recovery")
+    public ResponseEntity<AuthResponseDTO> useRecoveryToken(@RequestBody @Valid MFARecoveryDTO body) {
+        AuthResponseDTO response = recoveryCodeUseCases.loginWithRecoveryCode(body);
         return ResponseEntity.status(200).body(response);
     }
 }

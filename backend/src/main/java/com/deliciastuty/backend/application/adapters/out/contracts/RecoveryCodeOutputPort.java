@@ -8,4 +8,8 @@ public interface RecoveryCodeOutputPort {
     void deleteAllByUserId(String userId);
 
     void saveAllRecoveryCodes(List<RecoveryCode> codes, String userId);
+
+    List<RecoveryCode> listUnusedRecoveryCodes(String user_id);
+
+    void save(RecoveryCode code);
 }

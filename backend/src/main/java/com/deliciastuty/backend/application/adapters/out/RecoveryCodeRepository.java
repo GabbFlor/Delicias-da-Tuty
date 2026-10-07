@@ -28,4 +28,17 @@ public class RecoveryCodeRepository implements RecoveryCodeOutputPort {
 
         recoveryCodeJpa.saveAll(entities);
     }
+
+    @Override
+    public List<RecoveryCode> listUnusedRecoveryCodes(String user_id) {
+        return recoveryCodeJpa.findByUserIdAndUsedAtIsNull(user_id)
+                .stream()
+                .map(recoveryCodeMapper::toDomain)
+                .toList();
+    }
+
+    @Override
+    public void save(RecoveryCode code) {
+        recoveryCodeJpa.save(recoveryCodeMapper.toEntity(code));
+    }
 }
