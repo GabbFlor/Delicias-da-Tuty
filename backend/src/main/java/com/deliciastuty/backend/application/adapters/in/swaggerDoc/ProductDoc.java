@@ -66,8 +66,7 @@ public interface ProductDoc {
 
     @Operation(
             summary = "Busca produtos com filtros e paginação",
-            description = "Retorna somente produtos ativos no banco de dados, podendo ser filtrados por nome, valor mínimo e máximo, e pelo tipo.",
-            security = @SecurityRequirement(name = "bearerAuth")
+            description = "Retorna somente produtos ativos no banco de dados, podendo ser filtrados por nome, valor mínimo e máximo, e pelo tipo."
     )
     @ApiResponse(
             responseCode = "200",
@@ -94,8 +93,7 @@ public interface ProductDoc {
 
     @Operation(
             summary = "Busca um único produto",
-            description = "Retorna um único produto filtrando-o por seu id.",
-            security = @SecurityRequirement(name = "bearerAuth")
+            description = "Retorna um único produto filtrando-o por seu id."
     )
     @ApiResponse(
             responseCode = "200",

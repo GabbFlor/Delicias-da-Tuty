@@ -45,7 +45,8 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.GET, "/v1/address/*").hasAnyRole("USER", "ADMIN")
 
                         .requestMatchers(HttpMethod.POST, "/v1/product").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/v1/product/*").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/v1/product").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/v1/product/*").permitAll()
 
                         //documentacao do swagger
                         .requestMatchers(
