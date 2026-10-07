@@ -6,5 +6,5 @@ public record AuthResponseDTO(
         String token,
         Long expires_in,
         UserRoles role
-) {
+) implements LoginResult {
 }

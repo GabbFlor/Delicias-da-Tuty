@@ -1,11 +1,12 @@
 package com.deliciastuty.backend.application.domain.services.usesCases;
 
 import com.deliciastuty.backend.application.adapters.in.DTOs.AuthResponseDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.LoginResult;
 import com.deliciastuty.backend.application.adapters.in.DTOs.LoginUserDTO;
 import com.deliciastuty.backend.application.adapters.in.DTOs.RegisterUserDTO;
 
 public interface AuthUseCases {
     AuthResponseDTO register(RegisterUserDTO user);
 
-    AuthResponseDTO login(LoginUserDTO loginInfo);
+    LoginResult login(LoginUserDTO loginInfo);
 }

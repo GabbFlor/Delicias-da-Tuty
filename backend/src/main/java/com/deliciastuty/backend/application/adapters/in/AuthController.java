@@ -29,9 +29,13 @@ public class AuthController implements AuthDoc {
 
     @Override
     @PostMapping("/login")
-    public ResponseEntity<AuthResponseDTO> loginUsuario(@RequestBody @Valid LoginUserDTO body) {
-        AuthResponseDTO response = authUseCases.login(body);
-        return ResponseEntity.status(200).body(response);
+    public ResponseEntity<?> loginUsuario(@RequestBody @Valid LoginUserDTO body) {
+        LoginResult result = authUseCases.login(body);
+
+        return switch (result) {
+            case AuthResponseDTO auth -> ResponseEntity.status(200).body(result);
+            case MfaRequiredResponseDTO mfa -> ResponseEntity.status(202).body(result);
+        };
     }
 
     @PostMapping("/mfa/setup")

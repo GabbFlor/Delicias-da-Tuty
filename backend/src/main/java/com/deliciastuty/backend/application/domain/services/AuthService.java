@@ -1,6 +1,7 @@
 package com.deliciastuty.backend.application.domain.services;
 
 import com.deliciastuty.backend.application.adapters.in.DTOs.AuthResponseDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.LoginResult;
 import com.deliciastuty.backend.application.adapters.in.DTOs.LoginUserDTO;
 import com.deliciastuty.backend.application.adapters.in.DTOs.RegisterUserDTO;
 import com.deliciastuty.backend.application.adapters.out.contracts.UserOutputPort;
@@ -60,7 +61,7 @@ public class AuthService implements AuthUseCases {
     }
 
     @Override
-    public AuthResponseDTO login(LoginUserDTO loginInfo) {
+    public LoginResult login(LoginUserDTO loginInfo) {
         var usernamePassword = new UsernamePasswordAuthenticationToken(loginInfo.email(), loginInfo.password());
 
         var auth = authenticationManager.authenticate(usernamePassword);
@@ -70,6 +71,10 @@ public class AuthService implements AuthUseCases {
         // evita nullpointer exception
         assert userDetails != null;
         User user = userDetails.getUser();
+
+        if (user.getMultifactorEnabled()) {
+            // retorna o DTO de MFA
+        }
 
         var token = tokenService.generateToken(user);
 

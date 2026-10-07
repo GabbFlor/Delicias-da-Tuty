@@ -57,7 +57,7 @@ public interface AuthDoc {
             description = "Email ou senha incorretos.",
             content = @Content(mediaType = "application/json", schema = @Schema(implementation = RestErrorMessageDTO.class))
     )
-    ResponseEntity<AuthResponseDTO> loginUsuario(@RequestBody @Valid LoginUserDTO body);
+    ResponseEntity<?> loginUsuario(@RequestBody @Valid LoginUserDTO body);
 
     @Operation(
             summary = "Solicita ativação do MFA para o usuário autenticado",
