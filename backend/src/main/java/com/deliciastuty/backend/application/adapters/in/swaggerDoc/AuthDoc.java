@@ -105,6 +105,6 @@ public interface AuthDoc {
     )
     public ResponseEntity<MFAConfirmSetupResponseDTO> confirmandoMFA(
             @AuthenticationPrincipal(expression = "user") User user,
-            @RequestBody @Valid MFAChallengeDTO bodyDTO
+            @RequestBody @Valid MFAChallengeConfirmDTO bodyDTO
     );
 }

@@ -55,9 +55,15 @@ public class AuthController implements AuthDoc {
     @PostMapping("/mfa/confirm")
     public ResponseEntity<MFAConfirmSetupResponseDTO> confirmandoMFA(
             @AuthenticationPrincipal(expression = "user") User user,
-            @RequestBody @Valid MFAChallengeDTO bodyDTO
+            @RequestBody @Valid MFAChallengeConfirmDTO bodyDTO
     ) {
         MFAConfirmSetupResponseDTO response = mfaUseCases.confirmMFASetup(user, bodyDTO);
+        return ResponseEntity.status(200).body(response);
+    }
+
+    @PostMapping("/login/mfa/challenge")
+    public ResponseEntity<AuthResponseDTO> mfaChallenge(@RequestBody @Valid MfaChallengeDTO body) {
+        AuthResponseDTO response = mfaUseCases.mfaChallenge(body);
         return ResponseEntity.status(200).body(response);
     }
 }

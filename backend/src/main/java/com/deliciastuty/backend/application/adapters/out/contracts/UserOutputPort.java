@@ -13,4 +13,6 @@ public interface UserOutputPort {
     User save(User user);
 
     Optional<User> findById(String user_id);
+
+    Optional<User> findByEmail(String email);
 }

@@ -1,8 +1,6 @@
 package com.deliciastuty.backend.application.domain.services;
 
-import com.deliciastuty.backend.application.adapters.in.DTOs.MFAChallengeDTO;
-import com.deliciastuty.backend.application.adapters.in.DTOs.MFAConfirmSetupResponseDTO;
-import com.deliciastuty.backend.application.adapters.in.DTOs.MFASetupResponseDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.*;
 import com.deliciastuty.backend.application.adapters.out.contracts.RecoveryCodeOutputPort;
 import com.deliciastuty.backend.application.adapters.out.contracts.UserOutputPort;
 import com.deliciastuty.backend.application.domain.exceptions.MfaAlreadyActiveException;
@@ -12,6 +10,7 @@ import com.deliciastuty.backend.application.domain.objects.RecoveryCode;
 import com.deliciastuty.backend.application.domain.objects.User;
 import com.deliciastuty.backend.application.domain.services.usesCases.MfaUseCases;
 import com.deliciastuty.backend.application.infra.security.SecretCipherMFA;
+import com.deliciastuty.backend.application.infra.security.TokenService;
 import dev.samstevens.totp.code.*;
 import dev.samstevens.totp.exceptions.QrGenerationException;
 import dev.samstevens.totp.qr.QrData;
@@ -23,6 +22,7 @@ import dev.samstevens.totp.time.SystemTimeProvider;
 import dev.samstevens.totp.time.TimeProvider;
 import dev.samstevens.totp.util.Utils;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -45,6 +45,10 @@ public class MfaService implements MfaUseCases {
     private final RecoveryCodeOutputPort recoveryCodeOutputPort;
     private final PasswordEncoder passwordEncoder;
     private final SecretCipherMFA secretCipherMFA;
+    private final TokenService tokenService;
+
+    @Value("${JWT_EXPIRES_IN}")
+    private Long expiresInJWT;
 
     @Override
     public MFASetupResponseDTO startSetupMFA(User user) throws QrGenerationException {
@@ -83,7 +87,7 @@ public class MfaService implements MfaUseCases {
 
     @Override
     @Transactional
-    public MFAConfirmSetupResponseDTO confirmMFASetup(User user, MFAChallengeDTO body) {
+    public MFAConfirmSetupResponseDTO confirmMFASetup(User user, MFAChallengeConfirmDTO body) {
         User userDB = userOutputPort.findById(user.getId()).orElseThrow(() -> new UsernameNotFoundException("User was not found with this id."));
 
         if(userDB.getMultifactorEnabled()) {
@@ -113,6 +117,34 @@ public class MfaService implements MfaUseCases {
         User savedUser = userOutputPort.save(userDB);
 
         return new MFAConfirmSetupResponseDTO(recoveryCodes);
+    }
+
+    @Override
+    public AuthResponseDTO mfaChallenge(MfaChallengeDTO body) {
+        String email = tokenService.validateMfaToken(body.mfaToken());
+        if(email.isBlank()) {
+            throw new MfaChallengeIncorrectException("Invalid MFA token or code.");
+        }
+
+        User user = userOutputPort.findByEmail(email).orElseThrow(() ->
+                new MfaChallengeIncorrectException("Invalid MFA token or code.")
+        );
+
+        if(!user.getMultifactorEnabled() || user.getMultifactorSecret() == null) {
+            throw new MfaChallengeIncorrectException("Invalid MFA token or code.");
+        }
+
+        TimeProvider timeProvider = new SystemTimeProvider();
+        CodeGenerator codeGenerator = new DefaultCodeGenerator();
+        CodeVerifier verifier = new DefaultCodeVerifier(codeGenerator, timeProvider);
+
+        String plainSecret = secretCipherMFA.decrypt(user.getMultifactorSecret());
+        if(!verifier.isValidCode(plainSecret, body.code())) {
+            throw new MfaChallengeIncorrectException("Invalid MFA token or code.");
+        }
+
+        String token = tokenService.generateToken(user);
+        return new AuthResponseDTO(token, (expiresInJWT * 60 * 60), user.getRole());
     }
 
 

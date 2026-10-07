@@ -33,4 +33,9 @@ public class UserRepository implements UserOutputPort {
     public Optional<User> findById(String user_id) {
         return userJpa.findById(user_id).map(userMapper::toDomain);
     }
+
+    @Override
+    public Optional<User> findByEmail(String email) {
+        return userJpa.findByEmail(email).map(userMapper::toDomain);
+    }
 }
