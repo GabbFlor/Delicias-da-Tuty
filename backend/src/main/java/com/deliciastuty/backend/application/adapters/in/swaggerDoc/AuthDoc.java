@@ -39,7 +39,7 @@ public interface AuthDoc {
     ResponseEntity<AuthResponseDTO> registroUsuario(@RequestBody @Valid RegisterUserDTO body);
 
     @Operation(
-            summary = "Autentica um usuário",
+            summary = "1° etapa de login, autenticação com email e senha",
             description = "Recebe informações de login verifica a autenticidade no banco de dados, retornando junto seu nível e token de acesso"
     )
     @ApiResponse(
@@ -49,7 +49,7 @@ public interface AuthDoc {
     )
     @ApiResponse(
             responseCode = "202",
-            description = "Usuário reconhecido, porém precisa passar pela autenticação de 2 fatores para entrar na conta.",
+            description = "Usuário reconhecido, porém precisa passar pela 2° etapa de autenticação para entrar na conta.",
             content = @Content(mediaType = "application/json", schema = @Schema(implementation = MfaRequiredResponseDTO.class))
     )
     @ApiResponse(
@@ -107,4 +107,24 @@ public interface AuthDoc {
             @AuthenticationPrincipal(expression = "user") User user,
             @RequestBody @Valid MFAChallengeConfirmDTO bodyDTO
     );
+
+    @Operation(
+            summary = "2° etapa de login, desafio MFA",
+            description = """
+                    Recebe um token (retornado do endpoint ```/auth/login```) e o código que o usuário recebeu no aplicativo de autenticador
+                    (google authenticator, microsoft authenticator...), verifica a validade do código comparando com a chave criptografada no banco.
+                    Se o código e o token forem válidos, retorna o JWT de acesso para o usuário utilizar nas outras requisições, se não, retorna erro.
+                    """
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "Desafio de MFA concluído com sucesso.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = AuthResponseDTO.class))
+    )
+    @ApiResponse(
+            responseCode = "400",
+            description = "O código MFA está incorreto ou o token é inválido ou expirado.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = RestErrorMessageDTO.class))
+    )
+    ResponseEntity<AuthResponseDTO> mfaChallenge(@RequestBody @Valid MfaChallengeDTO body);
 }
