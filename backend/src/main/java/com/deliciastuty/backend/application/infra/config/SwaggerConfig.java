@@ -2,10 +2,12 @@ package com.deliciastuty.backend.application.infra.config;
 
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Paths;
 import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.tags.Tag;
+import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -13,6 +15,20 @@ import java.util.List;
 
 @Configuration
 public class SwaggerConfig {
+
+    private static final List<String> ENDPOINT_ORDER = List.of(
+            "/v1/auth/register",
+            "/v1/auth/login",
+            "/v1/auth/login/mfa/challenge",
+            "/v1/auth/mfa/setup",
+            "/v1/auth/mfa/confirm",
+
+            "/v1/product",
+            "/v1/product/{id}",
+
+            "/v1/address",
+            "/v1/address/{id}"
+    );
 
     @Bean
     public OpenAPI customOpenAPI() {
@@ -32,5 +48,23 @@ public class SwaggerConfig {
                                 .type(SecurityScheme.Type.HTTP)
                                 .scheme("bearer")
                                 .bearerFormat("JWT")));
+    }
+
+    @Bean
+    public OpenApiCustomizer sortEndpointsCustomizer() {
+        return openApi -> {
+            Paths paths = openApi.getPaths();
+            if (paths == null) return;
+
+            Paths sortedPaths = new Paths();
+
+            ENDPOINT_ORDER.stream()
+                    .filter(paths::containsKey)
+                    .forEach(path -> sortedPaths.addPathItem(path, paths.remove(path)));
+
+            paths.forEach(sortedPaths::addPathItem);
+
+            openApi.setPaths(sortedPaths);
+        };
     }
 }
