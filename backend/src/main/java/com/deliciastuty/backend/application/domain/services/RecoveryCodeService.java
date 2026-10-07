@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -41,12 +42,8 @@ public class RecoveryCodeService implements RecoveryCodeUseCases {
                 new MfaChallengeIncorrectException("Invalid MFA token or recovery code.")
         );
 
-        List<RecoveryCode> avaible = recoveryCodeOutputPort.listUnusedRecoveryCodes(user.getId());
-
-        RecoveryCode match = avaible.stream()
-                .filter(rc -> passwordEncoder.matches(body.recoveryCode(), rc.getCodeHash()))
-                .findFirst()
-                .orElseThrow(() -> new MfaChallengeIncorrectException("Invalid MFA token or recovery code."));
+        var match = verifyRecoveryCodeMatches(body.recoveryCode(), user).orElseThrow(() ->
+                new MfaChallengeIncorrectException("Invalid MFA token or recovery code."));
 
         // marca o recovery code como "usado" (uso unico)
         match.setUsedAt(Instant.now());
@@ -54,5 +51,11 @@ public class RecoveryCodeService implements RecoveryCodeUseCases {
 
         String token = tokenService.generateToken(user);
         return new AuthResponseDTO(token, (expiresIn * 60 * 60), user.getRole());
+    }
+
+    public Optional<RecoveryCode> verifyRecoveryCodeMatches(String recoveryCode, User user) {
+        return recoveryCodeOutputPort.listUnusedRecoveryCodes(user.getId()).stream()
+                .filter(rc -> passwordEncoder.matches(recoveryCode, rc.getCodeHash()))
+                .findFirst();
     }
 }

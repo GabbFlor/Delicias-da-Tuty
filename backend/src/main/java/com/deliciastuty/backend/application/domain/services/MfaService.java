@@ -5,6 +5,7 @@ import com.deliciastuty.backend.application.adapters.out.contracts.RecoveryCodeO
 import com.deliciastuty.backend.application.adapters.out.contracts.UserOutputPort;
 import com.deliciastuty.backend.application.domain.exceptions.MfaAlreadyActiveException;
 import com.deliciastuty.backend.application.domain.exceptions.MfaChallengeIncorrectException;
+import com.deliciastuty.backend.application.domain.exceptions.MfaNotActiveException;
 import com.deliciastuty.backend.application.domain.exceptions.MfaSetupNotStartedException;
 import com.deliciastuty.backend.application.domain.objects.RecoveryCode;
 import com.deliciastuty.backend.application.domain.objects.User;
@@ -21,6 +22,7 @@ import dev.samstevens.totp.secret.SecretGenerator;
 import dev.samstevens.totp.time.SystemTimeProvider;
 import dev.samstevens.totp.time.TimeProvider;
 import dev.samstevens.totp.util.Utils;
+import jakarta.el.EvaluationListener;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -46,6 +48,7 @@ public class MfaService implements MfaUseCases {
     private final PasswordEncoder passwordEncoder;
     private final SecretCipherMFA secretCipherMFA;
     private final TokenService tokenService;
+    private final RecoveryCodeService recoveryCodeService;
 
     @Value("${JWT_EXPIRES_IN}")
     private Long expiresInJWT;
@@ -97,14 +100,7 @@ public class MfaService implements MfaUseCases {
             throw new MfaSetupNotStartedException("Mfa setup was not started");
         }
 
-        TimeProvider timeProvider = new SystemTimeProvider();
-        CodeGenerator codeGenerator = new DefaultCodeGenerator();
-        CodeVerifier verifier = new DefaultCodeVerifier(codeGenerator, timeProvider);
-
-        String encryptSecret = userDB.getMultifactorSecret();
-        String plainSecret = secretCipherMFA.decrypt(encryptSecret);
-
-        boolean codeVerified = verifier.isValidCode(plainSecret, body.code());
+        boolean codeVerified = verifyTotpCode(userDB, body.code());
 
         if (!codeVerified) {
             throw new MfaChallengeIncorrectException("MFA challenge is incorrect.");
@@ -134,17 +130,36 @@ public class MfaService implements MfaUseCases {
             throw new MfaChallengeIncorrectException("Invalid MFA token or code.");
         }
 
-        TimeProvider timeProvider = new SystemTimeProvider();
-        CodeGenerator codeGenerator = new DefaultCodeGenerator();
-        CodeVerifier verifier = new DefaultCodeVerifier(codeGenerator, timeProvider);
-
-        String plainSecret = secretCipherMFA.decrypt(user.getMultifactorSecret());
-        if(!verifier.isValidCode(plainSecret, body.code())) {
+        if (!verifyTotpCode(user, body.code())) {
             throw new MfaChallengeIncorrectException("Invalid MFA token or code.");
         }
 
         String token = tokenService.generateToken(user);
         return new AuthResponseDTO(token, (expiresInJWT * 60 * 60), user.getRole());
+    }
+
+    @Override
+    @Transactional
+    public void disableMFA(MFADisableDTO body, User user) {
+        User userDB = userOutputPort.findByEmail(user.getEmail()).orElseThrow(() ->
+            new MfaChallengeIncorrectException("Invalid code or recovery code."));
+
+        // verifica validade do code ou do recovery code
+        boolean valid = (body.code() != null)
+                ? verifyTotpCode(userDB, body.code())
+                : recoveryCodeService.verifyRecoveryCodeMatches(body.recoveryCode(), userDB).isPresent();
+
+        if(!valid) {
+            throw new MfaChallengeIncorrectException("Invalid code or recovery code.");
+        }
+
+        // deleta todos os recovery codes do usuario no banco de dados
+        recoveryCodeOutputPort.deleteAllByUserId(userDB.getId());
+
+        // marca os campos da tabelas de user relacionados ao MFA como desativados e salva no banco
+        userDB.setMultifactorEnabled(false);
+        userDB.setMultifactorSecret(null);
+        userOutputPort.save(userDB);
     }
 
 
@@ -180,5 +195,19 @@ public class MfaService implements MfaUseCases {
         }
 
         return sb.toString();
+    }
+
+    private boolean verifyTotpCode(User user, String code) {
+        TimeProvider timeProvider = new SystemTimeProvider();
+        CodeGenerator codeGenerator = new DefaultCodeGenerator();
+        CodeVerifier verifier = new DefaultCodeVerifier(codeGenerator, timeProvider);
+
+        String plainSecret = secretCipherMFA.decrypt(user.getMultifactorSecret());
+
+        if(!verifier.isValidCode(plainSecret, code)) {
+            throw new MfaChallengeIncorrectException("Invalid code or recovery code.");
+        }
+
+        return true;
     }
 }

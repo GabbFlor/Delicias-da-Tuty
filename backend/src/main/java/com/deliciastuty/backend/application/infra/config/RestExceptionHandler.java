@@ -104,6 +104,13 @@ public class RestExceptionHandler {
         );
     }
 
+    @ExceptionHandler(MfaNotActiveException.class)
+    public ResponseEntity<RestErrorMessageDTO> mfaIsNotActive(MfaNotActiveException e) {
+        return ResponseEntity.status(409).body(
+                new RestErrorMessageDTO(409, "Bad request", e.getMessage())
+        );
+    }
+
     @ExceptionHandler(MfaSetupNotStartedException.class)
     public ResponseEntity<RestErrorMessageDTO> mfaSetupNotStarted(MfaSetupNotStartedException e) {
         return ResponseEntity.status(400).body(

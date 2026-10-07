@@ -10,4 +10,6 @@ public interface MfaUseCases {
     MFAConfirmSetupResponseDTO confirmMFASetup(User user, MFAChallengeConfirmDTO body);
 
     AuthResponseDTO mfaChallenge(MFAChallengeDTO body);
+
+    void disableMFA(MFADisableDTO body, User user);
 }

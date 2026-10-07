@@ -144,5 +144,40 @@ public interface AuthDoc {
                     desativar e reativar o MFA para receber novos códigos. Por isso esse endpoint é tratado como um **"método de recuperação de conta"**.
                     """
     )
+    @ApiResponse(
+            responseCode = "200",
+            description = "O recovery code foi reconhecido e consequentemente desabilitado com sucesso.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = AuthResponseDTO.class))
+    )
+    @ApiResponse(
+            responseCode = "400",
+            description = "O recovery code já foi utilizado ou não foi encontrado no banco de dados.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = AuthResponseDTO.class))
+    )
     ResponseEntity<AuthResponseDTO> useRecoveryToken(@RequestBody @Valid MFARecoveryDTO body);
+
+    @Operation(
+            summary = "Desativação de MFA",
+            description = """
+                    Aqui deve ser enviado ou o code TOTP (google authenticator, microsoft authenticator...) ou um recovery code 
+                    (apenas um dos dois, se não retorna erro 400), a aplicação vai receber um desses dois e vai verificar se ele é 
+                    válido no banco de dados, se for válido vai fazer o processo de desabilitar o MFA (deletar todos os recovery codes 
+                    e a secret de MFA do usuário).
+                    """,
+            security = @SecurityRequirement(name = "bearerAuth")
+    )
+    @ApiResponse(
+            responseCode = "204",
+            description = "O MFA foi desabilitado com sucesso.",
+            content = @Content(mediaType = "application/json")
+    )
+    @ApiResponse(
+            responseCode = "400",
+            description = "Recovery code ou code TOTP inválido.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = AuthResponseDTO.class))
+    )
+    public ResponseEntity<Void> disableMfa(
+            @AuthenticationPrincipal(expression = "user") User user,
+            @RequestBody @Valid MFADisableDTO body
+    );
 }

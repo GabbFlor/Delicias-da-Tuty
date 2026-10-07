@@ -78,4 +78,14 @@ public class AuthController implements AuthDoc {
         AuthResponseDTO response = recoveryCodeUseCases.loginWithRecoveryCode(body);
         return ResponseEntity.status(200).body(response);
     }
+
+    @Override
+    @PostMapping("/mfa/disable")
+    public ResponseEntity<Void> disableMfa(
+            @AuthenticationPrincipal(expression = "user") User user,
+            @RequestBody @Valid MFADisableDTO body
+    ) {
+        mfaUseCases.disableMFA(body, user);
+        return ResponseEntity.status(204).build();
+    }
 }
