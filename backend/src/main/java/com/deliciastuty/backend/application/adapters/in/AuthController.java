@@ -11,6 +11,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import java.net.URI;
 
 @RestController
 @RequestMapping("/v1/auth")
@@ -30,7 +33,12 @@ public class AuthController implements AuthDoc {
     @Override
     @PostMapping("/login")
     public ResponseEntity<?> loginUsuario(@RequestBody @Valid LoginUserDTO body) {
-        LoginResult result = authUseCases.login(body);
+        URI mfaChallengeLocation = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/mfa/challenge")
+                .build()
+                .toUri();
+
+        LoginResult result = authUseCases.login(body, mfaChallengeLocation);
 
         return switch (result) {
             case AuthResponseDTO auth -> ResponseEntity.status(200).body(result);

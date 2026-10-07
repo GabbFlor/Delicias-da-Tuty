@@ -48,6 +48,11 @@ public interface AuthDoc {
             content = @Content(mediaType = "application/json", schema = @Schema(implementation = AuthResponseDTO.class))
     )
     @ApiResponse(
+            responseCode = "202",
+            description = "Usuário reconhecido, porém precisa passar pela autenticação de 2 fatores para entrar na conta.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = MfaRequiredResponseDTO.class))
+    )
+    @ApiResponse(
             responseCode = "400",
             description = "Algum parâmetro do body foi enviado de forma incorreta",
             content = @Content(mediaType = "application/json", schema = @Schema(implementation = RestErrorMessageDTO.class))

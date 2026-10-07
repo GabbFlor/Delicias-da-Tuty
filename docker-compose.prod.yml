@@ -35,6 +35,8 @@ services:
       - CORS_ALLOWED_ORIGIN=${CORS_ALLOWED_ORIGIN}
       - MFA_ENCRYPTION_KEY=${MFA_ENCRYPTION_KEY}
       - MFA_ENCRYPTION_SALT=${MFA_ENCRYPTION_SALT}
+      - MFA_TOKEN_SECRET=${MFA_TOKEN_SECRET}
+      - MFA_TOKEN_EXPIRES_IN=${MFA_TOKEN_EXPIRES_IN}
     depends_on:
       mysql:
         condition: service_healthy

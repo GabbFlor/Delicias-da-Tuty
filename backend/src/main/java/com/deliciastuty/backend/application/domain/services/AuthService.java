@@ -1,9 +1,6 @@
 package com.deliciastuty.backend.application.domain.services;
 
-import com.deliciastuty.backend.application.adapters.in.DTOs.AuthResponseDTO;
-import com.deliciastuty.backend.application.adapters.in.DTOs.LoginResult;
-import com.deliciastuty.backend.application.adapters.in.DTOs.LoginUserDTO;
-import com.deliciastuty.backend.application.adapters.in.DTOs.RegisterUserDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.*;
 import com.deliciastuty.backend.application.adapters.out.contracts.UserOutputPort;
 import com.deliciastuty.backend.application.domain.enums.UserRoles;
 import com.deliciastuty.backend.application.domain.exceptions.UserAlreadyExistsException;
@@ -18,12 +15,17 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.net.URI;
+
 @Service
 @RequiredArgsConstructor
 public class AuthService implements AuthUseCases {
 
     @Value("${JWT_EXPIRES_IN}")
     private Long expiresIn;
+
+    @Value("${MFA_TOKEN_EXPIRES_IN}")
+    private Long expiresInMfaToken;
 
     private final AuthenticationManager authenticationManager;
     private final TokenService tokenService;
@@ -61,7 +63,7 @@ public class AuthService implements AuthUseCases {
     }
 
     @Override
-    public LoginResult login(LoginUserDTO loginInfo) {
+    public LoginResult login(LoginUserDTO loginInfo, URI mfaChallengeUri) {
         var usernamePassword = new UsernamePasswordAuthenticationToken(loginInfo.email(), loginInfo.password());
 
         var auth = authenticationManager.authenticate(usernamePassword);
@@ -73,7 +75,14 @@ public class AuthService implements AuthUseCases {
         User user = userDetails.getUser();
 
         if (user.getMultifactorEnabled()) {
-            // retorna o DTO de MFA
+            String mfaToken = tokenService.generateMfaToken(user);
+
+            return new MfaRequiredResponseDTO(
+                    true,
+                    mfaToken,
+                    (expiresInMfaToken * 60),
+                    mfaChallengeUri
+            );
         }
 
         var token = tokenService.generateToken(user);

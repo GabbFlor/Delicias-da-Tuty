@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 
 @Service
 public class TokenService {
@@ -19,6 +20,12 @@ public class TokenService {
 
     @Value("${JWT_EXPIRES_IN}")
     private Long expiresIn;
+
+    @Value("${MFA_TOKEN_SECRET}")
+    private String secretMfaToken;
+
+    @Value("${MFA_TOKEN_EXPIRES_IN}")
+    private Long expiresInMfaToken;
 
     public String generateToken(User user) {
         try {
@@ -32,7 +39,7 @@ public class TokenService {
 
             return token;
         } catch (JWTCreationException e) {
-            throw new RuntimeException("Erro ao criar token de autenticacao: " + e.getMessage());
+            throw new RuntimeException("Error during create JWT auth: " + e.getMessage());
         }
     }
 
@@ -42,6 +49,32 @@ public class TokenService {
 
             return JWT.require(algorithm)
                     .withIssuer("auth")
+                    .build()
+                    .verify(token)
+                    .getSubject();
+        } catch (JWTVerificationException e) {
+            return "";
+        }
+    }
+
+    public String generateMfaToken(User user) {
+        try {
+            return JWT.create()
+                    .withIssuer("auth-mfa")
+                    .withSubject(user.getEmail())
+                    .withClaim("type", "MFA_PENDING")
+                    .withExpiresAt(Instant.now().plus(expiresInMfaToken, ChronoUnit.MINUTES))
+                    .sign(Algorithm.HMAC256(secretMfaToken));
+        } catch (JWTCreationException e) {
+            throw new RuntimeException("Error during create MFA token: " + e.getMessage());
+        }
+    }
+
+    public String validateMfaToken(String token) {
+        try {
+            return JWT.require(Algorithm.HMAC256(secretMfaToken))
+                    .withIssuer("auth-mfa")
+                    .withClaim("type", "MFA_PENDING")
                     .build()
                     .verify(token)
                     .getSubject();
