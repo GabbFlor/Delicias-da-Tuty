@@ -1,4 +1,4 @@
-package com.deliciastuty.backend.application.domain.services.usesCases;
+package com.deliciastuty.backend.application.domain.ports.in;
 
 import com.deliciastuty.backend.application.adapters.in.DTOs.address.AddAddressDTO;
 import com.deliciastuty.backend.application.adapters.in.DTOs.address.AddAddressResponseDTO;

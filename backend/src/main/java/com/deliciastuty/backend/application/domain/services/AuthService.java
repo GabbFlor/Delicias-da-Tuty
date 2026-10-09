@@ -1,11 +1,11 @@
 package com.deliciastuty.backend.application.domain.services;
 
 import com.deliciastuty.backend.application.adapters.in.DTOs.auth.*;
-import com.deliciastuty.backend.application.adapters.out.contracts.UserOutputPort;
+import com.deliciastuty.backend.application.domain.ports.out.UserOutputPort;
 import com.deliciastuty.backend.application.domain.enums.UserRoles;
 import com.deliciastuty.backend.application.domain.exceptions.UserAlreadyExistsException;
 import com.deliciastuty.backend.application.domain.objects.User;
-import com.deliciastuty.backend.application.domain.services.usesCases.AuthUseCases;
+import com.deliciastuty.backend.application.domain.ports.in.AuthUseCases;
 import com.deliciastuty.backend.application.infra.security.TokenService;
 import com.deliciastuty.backend.application.infra.security.UserDetailsImpl;
 import lombok.RequiredArgsConstructor;

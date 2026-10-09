@@ -1,7 +1,7 @@
 package com.deliciastuty.backend.application.adapters.out.mysql;
 
-import com.deliciastuty.backend.application.adapters.out.contracts.RecoveryCodeOutputPort;
-import com.deliciastuty.backend.application.adapters.out.mappers.RecoveryCodeMapper;
+import com.deliciastuty.backend.application.domain.ports.out.RecoveryCodeOutputPort;
+import com.deliciastuty.backend.application.adapters.out.mysql.mappers.RecoveryCodeMapper;
 import com.deliciastuty.backend.application.domain.objects.RecoveryCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

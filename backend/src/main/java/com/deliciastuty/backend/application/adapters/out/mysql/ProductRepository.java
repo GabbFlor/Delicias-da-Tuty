@@ -1,8 +1,8 @@
 package com.deliciastuty.backend.application.adapters.out.mysql;
 
-import com.deliciastuty.backend.application.adapters.out.contracts.ProductOutputPort;
-import com.deliciastuty.backend.application.adapters.out.mappers.ProductMapper;
-import com.deliciastuty.backend.application.adapters.out.specs.ProductSpecs;
+import com.deliciastuty.backend.application.domain.ports.out.ProductOutputPort;
+import com.deliciastuty.backend.application.adapters.out.mysql.mappers.ProductMapper;
+import com.deliciastuty.backend.application.adapters.out.mysql.specs.ProductSpecs;
 import com.deliciastuty.backend.application.domain.enums.ProductType;
 import com.deliciastuty.backend.application.domain.objects.Product;
 import lombok.RequiredArgsConstructor;

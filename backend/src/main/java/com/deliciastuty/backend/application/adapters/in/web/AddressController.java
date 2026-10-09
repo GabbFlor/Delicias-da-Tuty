@@ -4,7 +4,7 @@ import com.deliciastuty.backend.application.adapters.in.DTOs.address.AddAddressD
 import com.deliciastuty.backend.application.adapters.in.DTOs.address.AddAddressResponseDTO;
 import com.deliciastuty.backend.application.adapters.in.swaggerDoc.AddressDoc;
 import com.deliciastuty.backend.application.domain.objects.User;
-import com.deliciastuty.backend.application.domain.services.usesCases.AddressUseCases;
+import com.deliciastuty.backend.application.domain.ports.in.AddressUseCases;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

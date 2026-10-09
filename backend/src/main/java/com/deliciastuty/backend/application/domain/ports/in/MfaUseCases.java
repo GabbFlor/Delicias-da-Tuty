@@ -1,4 +1,4 @@
-package com.deliciastuty.backend.application.domain.services.usesCases;
+package com.deliciastuty.backend.application.domain.ports.in;
 
 import com.deliciastuty.backend.application.adapters.in.DTOs.auth.*;
 import com.deliciastuty.backend.application.domain.objects.User;

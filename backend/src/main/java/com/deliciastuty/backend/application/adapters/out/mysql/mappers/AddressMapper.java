@@ -1,4 +1,4 @@
-package com.deliciastuty.backend.application.adapters.out.mappers;
+package com.deliciastuty.backend.application.adapters.out.mysql.mappers;
 
 import com.deliciastuty.backend.application.adapters.out.mysql.AddressEntity;
 import com.deliciastuty.backend.application.domain.objects.Address;

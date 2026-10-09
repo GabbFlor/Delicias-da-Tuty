@@ -1,7 +1,7 @@
 package com.deliciastuty.backend.application.domain.services;
 
 import com.deliciastuty.backend.application.adapters.out.mysql.UserEntity;
-import com.deliciastuty.backend.application.adapters.out.contracts.UserOutputPort;
+import com.deliciastuty.backend.application.domain.ports.out.UserOutputPort;
 import com.deliciastuty.backend.application.domain.objects.User;
 import com.deliciastuty.backend.application.infra.security.UserDetailsImpl;
 import lombok.RequiredArgsConstructor;

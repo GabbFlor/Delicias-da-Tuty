@@ -1,4 +1,4 @@
-package com.deliciastuty.backend.application.adapters.out.specs;
+package com.deliciastuty.backend.application.adapters.out.mysql.specs;
 
 import com.deliciastuty.backend.application.adapters.out.mysql.ProductEntity;
 import com.deliciastuty.backend.application.domain.enums.ProductType;

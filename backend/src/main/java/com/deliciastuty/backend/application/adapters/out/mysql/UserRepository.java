@@ -1,7 +1,7 @@
 package com.deliciastuty.backend.application.adapters.out.mysql;
 
-import com.deliciastuty.backend.application.adapters.out.contracts.UserOutputPort;
-import com.deliciastuty.backend.application.adapters.out.mappers.UserMapper;
+import com.deliciastuty.backend.application.domain.ports.out.UserOutputPort;
+import com.deliciastuty.backend.application.adapters.out.mysql.mappers.UserMapper;
 import com.deliciastuty.backend.application.domain.objects.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

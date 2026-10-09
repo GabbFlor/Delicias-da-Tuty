@@ -2,12 +2,12 @@ package com.deliciastuty.backend.application.domain.services;
 
 import com.deliciastuty.backend.application.adapters.in.DTOs.auth.AuthResponseDTO;
 import com.deliciastuty.backend.application.adapters.in.DTOs.auth.MFARecoveryDTO;
-import com.deliciastuty.backend.application.adapters.out.contracts.RecoveryCodeOutputPort;
-import com.deliciastuty.backend.application.adapters.out.contracts.UserOutputPort;
+import com.deliciastuty.backend.application.domain.ports.out.RecoveryCodeOutputPort;
+import com.deliciastuty.backend.application.domain.ports.out.UserOutputPort;
 import com.deliciastuty.backend.application.domain.exceptions.MfaChallengeIncorrectException;
 import com.deliciastuty.backend.application.domain.objects.RecoveryCode;
 import com.deliciastuty.backend.application.domain.objects.User;
-import com.deliciastuty.backend.application.domain.services.usesCases.RecoveryCodeUseCases;
+import com.deliciastuty.backend.application.domain.ports.in.RecoveryCodeUseCases;
 import com.deliciastuty.backend.application.infra.security.TokenService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -15,7 +15,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.Optional;
 
 @Service

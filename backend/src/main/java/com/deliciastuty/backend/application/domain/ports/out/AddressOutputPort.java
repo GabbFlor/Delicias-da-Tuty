@@ -1,4 +1,4 @@
-package com.deliciastuty.backend.application.adapters.out.contracts;
+package com.deliciastuty.backend.application.domain.ports.out;
 
 import com.deliciastuty.backend.application.domain.objects.Address;
 

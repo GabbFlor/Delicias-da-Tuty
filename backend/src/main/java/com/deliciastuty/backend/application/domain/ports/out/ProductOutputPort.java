@@ -1,4 +1,4 @@
-package com.deliciastuty.backend.application.adapters.out.contracts;
+package com.deliciastuty.backend.application.domain.ports.out;
 
 import com.deliciastuty.backend.application.domain.enums.ProductType;
 import com.deliciastuty.backend.application.domain.objects.Product;
@@ -7,7 +7,6 @@ import org.springframework.data.domain.Pageable;
 
 
 import java.math.BigDecimal;
-import java.util.List;
 import java.util.Optional;
 
 public interface ProductOutputPort {

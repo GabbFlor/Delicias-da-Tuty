@@ -4,7 +4,7 @@ import com.deliciastuty.backend.application.adapters.in.DTOs.product.AddProductD
 import com.deliciastuty.backend.application.adapters.in.DTOs.product.AddProductResponseDTO;
 import com.deliciastuty.backend.application.adapters.in.swaggerDoc.ProductDoc;
 import com.deliciastuty.backend.application.domain.enums.ProductType;
-import com.deliciastuty.backend.application.domain.services.usesCases.ProductUseCases;
+import com.deliciastuty.backend.application.domain.ports.in.ProductUseCases;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

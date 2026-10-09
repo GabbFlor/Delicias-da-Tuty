@@ -2,11 +2,11 @@ package com.deliciastuty.backend.application.domain.services;
 
 import com.deliciastuty.backend.application.adapters.in.DTOs.product.AddProductDTO;
 import com.deliciastuty.backend.application.adapters.in.DTOs.product.AddProductResponseDTO;
-import com.deliciastuty.backend.application.adapters.out.contracts.ProductOutputPort;
+import com.deliciastuty.backend.application.domain.ports.out.ProductOutputPort;
 import com.deliciastuty.backend.application.domain.enums.ProductType;
 import com.deliciastuty.backend.application.domain.exceptions.ProductNotFoundException;
 import com.deliciastuty.backend.application.domain.objects.Product;
-import com.deliciastuty.backend.application.domain.services.usesCases.ProductUseCases;
+import com.deliciastuty.backend.application.domain.ports.in.ProductUseCases;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

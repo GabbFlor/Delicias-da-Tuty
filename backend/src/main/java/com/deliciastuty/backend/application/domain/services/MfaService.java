@@ -1,15 +1,14 @@
 package com.deliciastuty.backend.application.domain.services;
 
 import com.deliciastuty.backend.application.adapters.in.DTOs.auth.*;
-import com.deliciastuty.backend.application.adapters.out.contracts.RecoveryCodeOutputPort;
-import com.deliciastuty.backend.application.adapters.out.contracts.UserOutputPort;
+import com.deliciastuty.backend.application.domain.ports.out.RecoveryCodeOutputPort;
+import com.deliciastuty.backend.application.domain.ports.out.UserOutputPort;
 import com.deliciastuty.backend.application.domain.exceptions.MfaAlreadyActiveException;
 import com.deliciastuty.backend.application.domain.exceptions.MfaChallengeIncorrectException;
-import com.deliciastuty.backend.application.domain.exceptions.MfaNotActiveException;
 import com.deliciastuty.backend.application.domain.exceptions.MfaSetupNotStartedException;
 import com.deliciastuty.backend.application.domain.objects.RecoveryCode;
 import com.deliciastuty.backend.application.domain.objects.User;
-import com.deliciastuty.backend.application.domain.services.usesCases.MfaUseCases;
+import com.deliciastuty.backend.application.domain.ports.in.MfaUseCases;
 import com.deliciastuty.backend.application.infra.security.SecretCipherMFA;
 import com.deliciastuty.backend.application.infra.security.TokenService;
 import dev.samstevens.totp.code.*;
@@ -22,7 +21,6 @@ import dev.samstevens.totp.secret.SecretGenerator;
 import dev.samstevens.totp.time.SystemTimeProvider;
 import dev.samstevens.totp.time.TimeProvider;
 import dev.samstevens.totp.util.Utils;
-import jakarta.el.EvaluationListener;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
