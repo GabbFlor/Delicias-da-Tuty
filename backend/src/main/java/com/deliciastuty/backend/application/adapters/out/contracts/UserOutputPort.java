@@ -1,6 +1,6 @@
 package com.deliciastuty.backend.application.adapters.out.contracts;
 
-import com.deliciastuty.backend.application.adapters.out.UserEntity;
+import com.deliciastuty.backend.application.adapters.out.mysql.UserEntity;
 import com.deliciastuty.backend.application.domain.objects.User;
 
 import java.util.Optional;

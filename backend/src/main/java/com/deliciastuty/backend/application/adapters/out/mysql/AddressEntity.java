@@ -1,4 +1,4 @@
-package com.deliciastuty.backend.application.adapters.out;
+package com.deliciastuty.backend.application.adapters.out.mysql;
 
 import com.deliciastuty.backend.application.domain.enums.BrazilianState;
 import jakarta.persistence.*;

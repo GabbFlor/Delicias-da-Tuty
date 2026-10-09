@@ -1,11 +1,10 @@
 package com.deliciastuty.backend.application.adapters.out.specs;
 
-import com.deliciastuty.backend.application.adapters.out.ProductEntity;
+import com.deliciastuty.backend.application.adapters.out.mysql.ProductEntity;
 import com.deliciastuty.backend.application.domain.enums.ProductType;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;
-import java.util.Locale;
 
 public class ProductSpecs {
     private ProductSpecs() {}

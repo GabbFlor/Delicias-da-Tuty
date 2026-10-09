@@ -1,4 +1,4 @@
-package com.deliciastuty.backend.application.adapters.out;
+package com.deliciastuty.backend.application.adapters.out.mysql;
 
 import com.deliciastuty.backend.application.adapters.out.contracts.ProductOutputPort;
 import com.deliciastuty.backend.application.adapters.out.mappers.ProductMapper;
@@ -13,7 +13,6 @@ import org.springframework.stereotype.Component;
 
 
 import java.math.BigDecimal;
-import java.util.List;
 import java.util.Optional;
 
 @Component

@@ -1,6 +1,6 @@
 package com.deliciastuty.backend.application.infra.security;
 
-import com.deliciastuty.backend.application.adapters.out.UserJpa;
+import com.deliciastuty.backend.application.adapters.out.mysql.UserJpa;
 import com.deliciastuty.backend.application.domain.services.CustomUserDetailService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

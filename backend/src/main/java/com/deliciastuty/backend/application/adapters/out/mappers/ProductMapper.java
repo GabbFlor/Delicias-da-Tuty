@@ -1,8 +1,7 @@
 package com.deliciastuty.backend.application.adapters.out.mappers;
 
-import com.deliciastuty.backend.application.adapters.out.ProductEntity;
+import com.deliciastuty.backend.application.adapters.out.mysql.ProductEntity;
 import com.deliciastuty.backend.application.domain.objects.Product;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component

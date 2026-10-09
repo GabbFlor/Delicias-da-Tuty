@@ -1,6 +1,5 @@
-package com.deliciastuty.backend.application.adapters.out;
+package com.deliciastuty.backend.application.adapters.out.mysql;
 
-import com.deliciastuty.backend.application.domain.objects.User;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;

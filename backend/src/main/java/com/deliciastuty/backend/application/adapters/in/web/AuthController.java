@@ -1,4 +1,4 @@
-package com.deliciastuty.backend.application.adapters.in;
+package com.deliciastuty.backend.application.adapters.in.web;
 
 import com.deliciastuty.backend.application.adapters.in.DTOs.auth.*;
 import com.deliciastuty.backend.application.adapters.in.swaggerDoc.AuthDoc;

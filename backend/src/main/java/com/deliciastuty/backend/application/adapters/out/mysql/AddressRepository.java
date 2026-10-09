@@ -1,4 +1,4 @@
-package com.deliciastuty.backend.application.adapters.out;
+package com.deliciastuty.backend.application.adapters.out.mysql;
 
 import com.deliciastuty.backend.application.adapters.out.contracts.AddressOutputPort;
 import com.deliciastuty.backend.application.adapters.out.mappers.AddressMapper;
