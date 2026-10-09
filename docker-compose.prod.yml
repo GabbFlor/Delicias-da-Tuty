@@ -37,8 +37,13 @@ services:
       - MFA_ENCRYPTION_SALT=${MFA_ENCRYPTION_SALT}
       - MFA_TOKEN_SECRET=${MFA_TOKEN_SECRET}
       - MFA_TOKEN_EXPIRES_IN=${MFA_TOKEN_EXPIRES_IN}
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=6379
+      - SPRING_DATA_REDIS_PASSWORD=${REDIS_PASSWORD}
     depends_on:
       mysql:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     networks:
       - delicias-da-tuty
@@ -74,9 +79,30 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  redis:
+    image: redis:7-alpine
+    container_name: DT-redis
+    volumes:
+      - redis_data:/data
+    networks:
+      - delicias-da-tuty
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD}"]
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 volumes:
   mysql_data:
   maven_cache:
+  redis_data:
 
 networks:
   delicias-da-tuty:
