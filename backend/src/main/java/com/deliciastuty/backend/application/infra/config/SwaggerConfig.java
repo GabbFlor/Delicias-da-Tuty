@@ -6,6 +6,7 @@ import io.swagger.v3.oas.models.Paths;
 import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import io.swagger.v3.oas.models.servers.Server;
 import io.swagger.v3.oas.models.tags.Tag;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
@@ -33,6 +34,10 @@ public class SwaggerConfig {
     @Bean
     public OpenAPI customOpenAPI() {
         return new OpenAPI()
+                .servers(List.of(
+                        new Server().url("https://deliciasdatuty.com.br/api").description("Servidor de produção (HTTPS)"),
+                        new Server().url("http://localhost/api").description("Servidor de desenvolvimento (HTTP)")
+                ))
                 .info(new Info()
                         .title("Delicias da Tuty - API backend")
                         .version("1.0.0")
