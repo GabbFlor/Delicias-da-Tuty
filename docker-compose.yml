@@ -42,11 +42,23 @@ services:
       - SPRING_DATASOURCE_USERNAME=${MYSQL_USER}
       - SPRING_DATASOURCE_PASSWORD=${MYSQL_PASSWORD}
       - SPRING_DEVTOOLS_RESTART_ENABLED=true
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN}
+      - CORS_ALLOWED_ORIGIN=${CORS_ALLOWED_ORIGIN}
+      - MFA_ENCRYPTION_KEY=${MFA_ENCRYPTION_KEY}
+      - MFA_ENCRYPTION_SALT=${MFA_ENCRYPTION_SALT}
+      - MFA_TOKEN_SECRET=${MFA_TOKEN_SECRET}
+      - MFA_TOKEN_EXPIRES_IN=${MFA_TOKEN_EXPIRES_IN}
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=6379
+      - SPRING_DATA_REDIS_PASSWORD=${REDIS_PASSWORD}
     volumes:
       - ./backend:/app
       - maven_cache:/root/.m2
     depends_on:
       mysql:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     networks:
       - delicias-da-tuty
@@ -83,9 +95,30 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  redis:
+    image: redis:7-alpine
+    container_name: DT-redis
+    volumes:
+      - redis_data:/data
+    networks:
+      - delicias-da-tuty
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD}"]
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 volumes:
   mysql_data:
   maven_cache:
+  redis_data:
 
 networks:
   delicias-da-tuty:
