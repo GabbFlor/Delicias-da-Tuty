@@ -42,7 +42,13 @@ public interface AuthDoc {
 
     @Operation(
             summary = "1° etapa de login, autenticação com email e senha",
-            description = "Recebe informações de login verifica a autenticidade no banco de dados, retornando junto seu nível e token de acesso"
+            description = """
+                    Recebe informações de login verifica a autenticidade no banco de dados, retornando junto seu nível e token de acesso
+                    
+                    **Atenção**: \n
+                    O login é limitado a 10 tentativas, e após atingir esse limite é necessário esperar 10 minutos para tentar novamente 
+                    (a contagem de tentativas é reiniciada após um login bem sucedido).
+                    """
     )
     @ApiResponse(
             responseCode = "200",
@@ -53,6 +59,11 @@ public interface AuthDoc {
             responseCode = "202",
             description = "Usuário reconhecido, porém precisa passar pela 2° etapa de autenticação para entrar na conta.",
             content = @Content(mediaType = "application/json", schema = @Schema(implementation = MFARequiredResponseDTO.class))
+    )
+    @ApiResponse(
+            responseCode = "429",
+            description = "Muitas tentativas, aguarde o tempo indicado no body de resposta e tente novamente.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = RestErrorMessageDTO.class))
     )
     @ApiResponse(
             responseCode = "400",
@@ -92,6 +103,10 @@ public interface AuthDoc {
                     \n
                     Esses códigos de recuperação podem ser utilizados para o usuário acessar a conta em
                     caso de perda de celular.
+                    
+                    **Atenção**: \n
+                    A confirmação de MFA é limitada a 5 tentativas, e após atingir esse limite é necessário esperar 15 
+                    minutos para tentar novamente (a contagem de tentativas é reiniciada após um login bem sucedido).
                     """,
             security = @SecurityRequirement(name = "bearerAuth")
     )
@@ -99,6 +114,11 @@ public interface AuthDoc {
             responseCode = "200",
             description = "MFA ativado com sucesso.",
             content = @Content(mediaType = "application/json", schema = @Schema(implementation = MFAConfirmSetupResponseDTO.class))
+    )
+    @ApiResponse(
+            responseCode = "429",
+            description = "Muitas tentativas, aguarde o tempo indicado no body de resposta e tente novamente.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = RestErrorMessageDTO.class))
     )
     @ApiResponse(
             responseCode = "400",
@@ -117,12 +137,21 @@ public interface AuthDoc {
                     Recebe um token (retornado do endpoint ```/auth/login```) e o código que o usuário recebeu no aplicativo de autenticador
                     (google authenticator, microsoft authenticator...), verifica a validade do código comparando com a chave criptografada no banco.
                     Se o código e o token forem válidos, retorna o JWT de acesso para o usuário utilizar nas outras requisições, se não, retorna erro.
+                    
+                    **Atenção**: \n
+                    O desafio de MFA é limitado a 5 tentativas, e após atingir esse limite é necessário esperar 15 
+                    minutos para tentar novamente (a contagem de tentativas é reiniciada após um login bem sucedido).
                     """
     )
     @ApiResponse(
             responseCode = "200",
             description = "Desafio de MFA concluído com sucesso.",
             content = @Content(mediaType = "application/json", schema = @Schema(implementation = AuthResponseDTO.class))
+    )
+    @ApiResponse(
+            responseCode = "429",
+            description = "Muitas tentativas, aguarde o tempo indicado no body de resposta e tente novamente.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = RestErrorMessageDTO.class))
     )
     @ApiResponse(
             responseCode = "400",
@@ -144,15 +173,24 @@ public interface AuthDoc {
                     (1° etapa de autenticação).
                     \n\n
                     **Atenção:**\n
-                    Importante deixar claro para o usuário que esses recovery codes são de **uso único**, então após usado uma vez, não é possível 
+                    - Importante deixar claro para o usuário que esses recovery codes são de **uso único**, então após usado uma vez, não é possível 
                     utilizar o mesmo código novamente. Caso o usuário precise usar novamente o endpoint, deve usar um dos 5 códigos restantes ou 
-                    desativar e reativar o MFA para receber novos códigos. Por isso esse endpoint é tratado como um **"método de recuperação de conta"**.
+                    desativar e reativar o MFA para receber novos códigos. Por isso esse endpoint é tratado como um **"método de recuperação de conta"**;;
+                    
+                    - A recuperação por recovery code usa o mesmo contador de rate limiter do que os end-points de MFA, portanto é limitada a 5 tentativas, 
+                    e após atingir esse limite é necessário esperar 15 minutos para tentar novamente (a contagem de tentativas é reiniciada após um login 
+                    bem sucedido).
                     """
     )
     @ApiResponse(
             responseCode = "200",
             description = "O recovery code foi reconhecido e consequentemente desabilitado com sucesso.",
             content = @Content(mediaType = "application/json", schema = @Schema(implementation = AuthResponseDTO.class))
+    )
+    @ApiResponse(
+            responseCode = "429",
+            description = "Muitas tentativas, aguarde o tempo indicado no body de resposta e tente novamente.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = RestErrorMessageDTO.class))
     )
     @ApiResponse(
             responseCode = "400",
@@ -171,6 +209,10 @@ public interface AuthDoc {
                     (apenas um dos dois, se não retorna erro 400), a aplicação vai receber um desses dois e vai verificar se ele é 
                     válido no banco de dados, se for válido vai fazer o processo de desabilitar o MFA (deletar todos os recovery codes 
                     e a secret de MFA do usuário).
+                    
+                    **Atenção**: \n
+                    O processo de desativação de MFA é limitado a 5 tentativas, e após atingir esse limite é necessário esperar 15 
+                    minutos para tentar novamente (a contagem de tentativas é reiniciada após um login bem sucedido).
                     """,
             security = @SecurityRequirement(name = "bearerAuth")
     )
@@ -178,6 +220,11 @@ public interface AuthDoc {
             responseCode = "204",
             description = "O MFA foi desabilitado com sucesso.",
             content = @Content(mediaType = "application/json")
+    )
+    @ApiResponse(
+            responseCode = "429",
+            description = "Muitas tentativas, aguarde o tempo indicado no body de resposta e tente novamente.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = RestErrorMessageDTO.class))
     )
     @ApiResponse(
             responseCode = "400",
