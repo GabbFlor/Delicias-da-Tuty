@@ -10,5 +10,5 @@ import java.net.URI;
 public interface AuthUseCases {
     AuthResponseDTO register(RegisterUserDTO user);
 
-    LoginResult login(LoginUserDTO loginInfo, URI mfaChallengeUri);
+    LoginResult login(LoginUserDTO loginInfo, URI mfaChallengeUri, String senderIp);
 }

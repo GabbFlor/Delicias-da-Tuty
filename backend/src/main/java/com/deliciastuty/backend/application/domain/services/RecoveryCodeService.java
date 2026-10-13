@@ -2,6 +2,8 @@ package com.deliciastuty.backend.application.domain.services;
 
 import com.deliciastuty.backend.application.adapters.in.DTOs.auth.AuthResponseDTO;
 import com.deliciastuty.backend.application.adapters.in.DTOs.auth.MFARecoveryDTO;
+import com.deliciastuty.backend.application.adapters.out.redis.RateLimiter;
+import com.deliciastuty.backend.application.domain.enums.RateLimitPolicy;
 import com.deliciastuty.backend.application.domain.ports.out.RecoveryCodeOutputPort;
 import com.deliciastuty.backend.application.domain.ports.out.UserOutputPort;
 import com.deliciastuty.backend.application.domain.exceptions.MfaChallengeIncorrectException;
@@ -25,12 +27,13 @@ public class RecoveryCodeService implements RecoveryCodeUseCases {
     private final TokenService tokenService;
     private final UserOutputPort userOutputPort;
     private final PasswordEncoder passwordEncoder;
+    private final RateLimiter rateLimiter;
 
     @Value("${JWT_EXPIRES_IN}")
     private Long expiresIn;
 
     @Override
-    public AuthResponseDTO loginWithRecoveryCode(MFARecoveryDTO body) {
+    public AuthResponseDTO loginWithRecoveryCode(MFARecoveryDTO body, String senderIp) {
         // primeiro verifica se o tokenMFA enviado é válido
         String email = tokenService.validateMfaToken(body.mfaToken());
         if(email.isBlank()) {
@@ -41,12 +44,20 @@ public class RecoveryCodeService implements RecoveryCodeUseCases {
                 new MfaChallengeIncorrectException("Invalid MFA token or recovery code.")
         );
 
-        var match = verifyRecoveryCodeMatches(body.recoveryCode(), user).orElseThrow(() ->
-                new MfaChallengeIncorrectException("Invalid MFA token or recovery code."));
+        rateLimiter.assertNotBlock(RateLimitPolicy.MFA_ATTEMPT, user.getId());
+
+        Optional<RecoveryCode> match = verifyRecoveryCodeMatches(body.recoveryCode(), user);
+        if (match.isEmpty()) {
+            rateLimiter.recordFailure(RateLimitPolicy.MFA_ATTEMPT, user.getId());
+            throw new MfaChallengeIncorrectException("Invalid MFA token or recovery code.");
+        }
+
+        rateLimiter.recordSuccess(RateLimitPolicy.MFA_ATTEMPT, user.getId());
 
         // marca o recovery code como "usado" (uso unico)
-        match.setUsedAt(Instant.now());
-        recoveryCodeOutputPort.save(match);
+        RecoveryCode code = match.get();
+        code.setUsedAt(Instant.now());
+        recoveryCodeOutputPort.save(code);
 
         String token = tokenService.generateToken(user);
         return new AuthResponseDTO(token, (expiresIn * 60 * 60), user.getRole());

@@ -92,8 +92,8 @@ public class RestExceptionHandler {
 
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<RestErrorMessageDTO> badCredentialsException(BadCredentialsException e) {
-        return ResponseEntity.status(401).body(
-                new RestErrorMessageDTO(401, "Bad credentials", "Incorrect email or password.")
+        return ResponseEntity.status(400).body(
+                new RestErrorMessageDTO(400, "Bad credentials", "Incorrect email or password.")
         );
     }
 
@@ -143,6 +143,13 @@ public class RestExceptionHandler {
     public ResponseEntity<RestErrorMessageDTO> exceptionUserExistente(MfaAlreadyActiveException e) {
         return ResponseEntity.status(409).body(
                 new RestErrorMessageDTO(409, "Conflict", e.getMessage())
+        );
+    }
+
+    @ExceptionHandler(TooManyAttemptsException.class)
+    public ResponseEntity<RestErrorMessageDTO> tooManyAttemptsException(TooManyAttemptsException e) {
+        return ResponseEntity.status(429).body(
+                new RestErrorMessageDTO(429, "Too many requests", e.getMessage())
         );
     }
 

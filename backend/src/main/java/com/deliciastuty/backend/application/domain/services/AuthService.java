@@ -1,6 +1,8 @@
 package com.deliciastuty.backend.application.domain.services;
 
 import com.deliciastuty.backend.application.adapters.in.DTOs.auth.*;
+import com.deliciastuty.backend.application.adapters.out.redis.RateLimiter;
+import com.deliciastuty.backend.application.domain.enums.RateLimitPolicy;
 import com.deliciastuty.backend.application.domain.ports.out.UserOutputPort;
 import com.deliciastuty.backend.application.domain.enums.UserRoles;
 import com.deliciastuty.backend.application.domain.exceptions.UserAlreadyExistsException;
@@ -11,7 +13,9 @@ import com.deliciastuty.backend.application.infra.security.UserDetailsImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -31,6 +35,7 @@ public class AuthService implements AuthUseCases {
     private final TokenService tokenService;
     private final PasswordEncoder passwordEncoder;
     private final UserOutputPort userOutputPort;
+    private final RateLimiter rateLimiter;
 
     @Override
     public AuthResponseDTO register(RegisterUserDTO user) {
@@ -63,10 +68,26 @@ public class AuthService implements AuthUseCases {
     }
 
     @Override
-    public LoginResult login(LoginUserDTO loginInfo, URI mfaChallengeUri) {
+    public LoginResult login(LoginUserDTO loginInfo, URI mfaChallengeUri, String senderIp) {
+        String ipKey = RateLimiter.loginKey(loginInfo.email(), senderIp);
+        String emailKey = RateLimiter.emailKey(loginInfo.email());
+
+        rateLimiter.assertNotBlock(RateLimitPolicy.LOGIN_ATTEMPT, ipKey);
+        rateLimiter.assertNotBlock(RateLimitPolicy.LOGIN_ATTEMPT_GLOBAL, emailKey);
+
         var usernamePassword = new UsernamePasswordAuthenticationToken(loginInfo.email(), loginInfo.password());
 
-        var auth = authenticationManager.authenticate(usernamePassword);
+        Authentication auth;
+        try {
+            auth = authenticationManager.authenticate(usernamePassword);
+        } catch (BadCredentialsException e) {
+            rateLimiter.recordFailure(RateLimitPolicy.LOGIN_ATTEMPT, ipKey);
+            rateLimiter.recordFailure(RateLimitPolicy.LOGIN_ATTEMPT_GLOBAL, emailKey);
+
+            throw e;
+        }
+
+        rateLimiter.recordSuccess(RateLimitPolicy.LOGIN_ATTEMPT, ipKey);
 
         UserDetailsImpl userDetails =  (UserDetailsImpl) auth.getPrincipal();
 

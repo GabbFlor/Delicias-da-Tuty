@@ -4,5 +4,5 @@ import com.deliciastuty.backend.application.adapters.in.DTOs.auth.AuthResponseDT
 import com.deliciastuty.backend.application.adapters.in.DTOs.auth.MFARecoveryDTO;
 
 public interface RecoveryCodeUseCases {
-    AuthResponseDTO loginWithRecoveryCode(MFARecoveryDTO body);
+    AuthResponseDTO loginWithRecoveryCode(MFARecoveryDTO body, String senderIp);
 }

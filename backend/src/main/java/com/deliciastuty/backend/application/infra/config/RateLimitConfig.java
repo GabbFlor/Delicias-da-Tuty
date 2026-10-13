@@ -23,9 +23,9 @@ public class RateLimitConfig {
 //    destroyMethod = "shutdown" evita de deixar conexões órfãs quando o a API reiniciar
     @Bean(destroyMethod = "shutdown")
     RedisClient redisClient(
-            @Value("${spring.data.redis.host:redis}") String host,
-            @Value("${spring.data.redis.port:6379}") int port,
-            @Value("${spring.data.redis.password:}") String password
+            @Value("${SPRING_DATA_REDIS_HOST}") String host,
+            @Value("${SPRING_DATA_REDIS_PORT}") int port,
+            @Value("${SPRING_DATA_REDIS_PASSWORD}") String password
     ) {
         RedisURI.Builder uri = RedisURI.builder().withHost(host).withPort(port).withPassword(password);
         return RedisClient.create(uri.build());

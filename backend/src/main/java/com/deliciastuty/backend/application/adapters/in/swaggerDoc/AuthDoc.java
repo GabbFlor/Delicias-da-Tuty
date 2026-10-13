@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -63,7 +64,7 @@ public interface AuthDoc {
             description = "Email ou senha incorretos.",
             content = @Content(mediaType = "application/json", schema = @Schema(implementation = RestErrorMessageDTO.class))
     )
-    ResponseEntity<?> loginUsuario(@RequestBody @Valid LoginUserDTO body);
+    ResponseEntity<?> loginUsuario(@RequestBody @Valid LoginUserDTO body, HttpServletRequest request);
 
     @Operation(
             summary = "Solicita ativação do MFA para o usuário autenticado",
@@ -106,7 +107,8 @@ public interface AuthDoc {
     )
     public ResponseEntity<MFAConfirmSetupResponseDTO> confirmandoMFA(
             @AuthenticationPrincipal(expression = "user") User user,
-            @RequestBody @Valid MFAChallengeConfirmDTO bodyDTO
+            @RequestBody @Valid MFAChallengeConfirmDTO bodyDTO,
+            HttpServletRequest request
     );
 
     @Operation(
@@ -127,7 +129,10 @@ public interface AuthDoc {
             description = "O código MFA está incorreto ou o token é inválido ou expirado.",
             content = @Content(mediaType = "application/json", schema = @Schema(implementation = RestErrorMessageDTO.class))
     )
-    ResponseEntity<AuthResponseDTO> mfaChallenge(@RequestBody @Valid MFAChallengeDTO body);
+    ResponseEntity<AuthResponseDTO> mfaChallenge(
+            @RequestBody @Valid MFAChallengeDTO body,
+            HttpServletRequest request
+    );
 
     @Operation(
             summary = "Recuperação de conta com MFA ativo",
@@ -154,7 +159,10 @@ public interface AuthDoc {
             description = "O recovery code já foi utilizado ou não foi encontrado no banco de dados.",
             content = @Content(mediaType = "application/json", schema = @Schema(implementation = AuthResponseDTO.class))
     )
-    ResponseEntity<AuthResponseDTO> useRecoveryToken(@RequestBody @Valid MFARecoveryDTO body);
+    ResponseEntity<AuthResponseDTO> useRecoveryToken(
+            @RequestBody @Valid MFARecoveryDTO body,
+            HttpServletRequest request
+    );
 
     @Operation(
             summary = "Desativação de MFA",
@@ -178,6 +186,7 @@ public interface AuthDoc {
     )
     public ResponseEntity<Void> disableMfa(
             @AuthenticationPrincipal(expression = "user") User user,
-            @RequestBody @Valid MFADisableDTO body
+            @RequestBody @Valid MFADisableDTO body,
+            HttpServletRequest request
     );
 }

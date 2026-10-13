@@ -7,6 +7,7 @@ import com.deliciastuty.backend.application.domain.ports.in.AuthUseCases;
 import com.deliciastuty.backend.application.domain.ports.in.MfaUseCases;
 import com.deliciastuty.backend.application.domain.ports.in.RecoveryCodeUseCases;
 import dev.samstevens.totp.exceptions.QrGenerationException;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -34,13 +35,18 @@ public class AuthController implements AuthDoc {
 
     @Override
     @PostMapping("/login")
-    public ResponseEntity<?> loginUsuario(@RequestBody @Valid LoginUserDTO body) {
+    public ResponseEntity<?> loginUsuario(
+            @RequestBody @Valid LoginUserDTO body,
+            HttpServletRequest request
+    ) {
         URI mfaChallengeLocation = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/mfa/challenge")
                 .build()
                 .toUri();
 
-        LoginResult result = authUseCases.login(body, mfaChallengeLocation);
+        String senderIp = request.getRemoteAddr();
+
+        LoginResult result = authUseCases.login(body, mfaChallengeLocation, senderIp);
 
         return switch (result) {
             case AuthResponseDTO auth -> ResponseEntity.status(200).body(result);
@@ -59,23 +65,30 @@ public class AuthController implements AuthDoc {
     @PostMapping("/mfa/confirm")
     public ResponseEntity<MFAConfirmSetupResponseDTO> confirmandoMFA(
             @AuthenticationPrincipal(expression = "user") User user,
-            @RequestBody @Valid MFAChallengeConfirmDTO bodyDTO
+            @RequestBody @Valid MFAChallengeConfirmDTO bodyDTO,
+            HttpServletRequest request
     ) {
-        MFAConfirmSetupResponseDTO response = mfaUseCases.confirmMFASetup(user, bodyDTO);
+        MFAConfirmSetupResponseDTO response = mfaUseCases.confirmMFASetup(user, bodyDTO, request.getRemoteAddr());
         return ResponseEntity.status(200).body(response);
     }
 
     @Override
     @PostMapping("/login/mfa/challenge")
-    public ResponseEntity<AuthResponseDTO> mfaChallenge(@RequestBody @Valid MFAChallengeDTO body) {
-        AuthResponseDTO response = mfaUseCases.mfaChallenge(body);
+    public ResponseEntity<AuthResponseDTO> mfaChallenge(
+            @RequestBody @Valid MFAChallengeDTO body,
+            HttpServletRequest request
+    ) {
+        AuthResponseDTO response = mfaUseCases.mfaChallenge(body, request.getRemoteAddr());
         return ResponseEntity.status(200).body(response);
     }
 
     @Override
     @PostMapping("/mfa/recovery")
-    public ResponseEntity<AuthResponseDTO> useRecoveryToken(@RequestBody @Valid MFARecoveryDTO body) {
-        AuthResponseDTO response = recoveryCodeUseCases.loginWithRecoveryCode(body);
+    public ResponseEntity<AuthResponseDTO> useRecoveryToken(
+            @RequestBody @Valid MFARecoveryDTO body,
+            HttpServletRequest request
+    ) {
+        AuthResponseDTO response = recoveryCodeUseCases.loginWithRecoveryCode(body, request.getRemoteAddr());
         return ResponseEntity.status(200).body(response);
     }
 
@@ -83,9 +96,10 @@ public class AuthController implements AuthDoc {
     @PostMapping("/mfa/disable")
     public ResponseEntity<Void> disableMfa(
             @AuthenticationPrincipal(expression = "user") User user,
-            @RequestBody @Valid MFADisableDTO body
+            @RequestBody @Valid MFADisableDTO body,
+            HttpServletRequest request
     ) {
-        mfaUseCases.disableMFA(body, user);
+        mfaUseCases.disableMFA(body, user, request.getRemoteAddr());
         return ResponseEntity.status(204).build();
     }
 }

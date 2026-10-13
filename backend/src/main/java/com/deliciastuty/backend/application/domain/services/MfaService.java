@@ -1,6 +1,8 @@
 package com.deliciastuty.backend.application.domain.services;
 
 import com.deliciastuty.backend.application.adapters.in.DTOs.auth.*;
+import com.deliciastuty.backend.application.adapters.out.redis.RateLimiter;
+import com.deliciastuty.backend.application.domain.enums.RateLimitPolicy;
 import com.deliciastuty.backend.application.domain.ports.out.RecoveryCodeOutputPort;
 import com.deliciastuty.backend.application.domain.ports.out.UserOutputPort;
 import com.deliciastuty.backend.application.domain.exceptions.MfaAlreadyActiveException;
@@ -47,6 +49,7 @@ public class MfaService implements MfaUseCases {
     private final SecretCipherMFA secretCipherMFA;
     private final TokenService tokenService;
     private final RecoveryCodeService recoveryCodeService;
+    private final RateLimiter rateLimiter;
 
     @Value("${JWT_EXPIRES_IN}")
     private Long expiresInJWT;
@@ -88,7 +91,9 @@ public class MfaService implements MfaUseCases {
 
     @Override
     @Transactional
-    public MFAConfirmSetupResponseDTO confirmMFASetup(User user, MFAChallengeConfirmDTO body) {
+    public MFAConfirmSetupResponseDTO confirmMFASetup(User user, MFAChallengeConfirmDTO body, String senderIp) {
+        rateLimiter.assertNotBlock(RateLimitPolicy.MFA_ATTEMPT, user.getId());
+
         User userDB = userOutputPort.findById(user.getId()).orElseThrow(() -> new UsernameNotFoundException("User was not found with this id."));
 
         if(userDB.getMultifactorEnabled()) {
@@ -101,8 +106,11 @@ public class MfaService implements MfaUseCases {
         boolean codeVerified = verifyTotpCode(userDB, body.code());
 
         if (!codeVerified) {
+            rateLimiter.recordFailure(RateLimitPolicy.MFA_ATTEMPT, user.getId());
             throw new MfaChallengeIncorrectException("MFA challenge is incorrect.");
         }
+
+        rateLimiter.recordSuccess(RateLimitPolicy.MFA_ATTEMPT, user.getId());
 
         List<String> recoveryCodes = generateRecoveryCodes(user);
 
@@ -114,33 +122,40 @@ public class MfaService implements MfaUseCases {
     }
 
     @Override
-    public AuthResponseDTO mfaChallenge(MFAChallengeDTO body) {
+    public AuthResponseDTO mfaChallenge(MFAChallengeDTO body, String senderIp) {
         String email = tokenService.validateMfaToken(body.mfaToken());
         if(email.isBlank()) {
-            throw new MfaChallengeIncorrectException("Invalid MFA token or code.");
+            throw new MfaChallengeIncorrectException("Invalid code or recovery code.");
         }
 
         User user = userOutputPort.findByEmail(email).orElseThrow(() ->
-                new MfaChallengeIncorrectException("Invalid MFA token or code.")
+                new MfaChallengeIncorrectException("Invalid code or recovery code.")
         );
 
+        rateLimiter.assertNotBlock(RateLimitPolicy.MFA_ATTEMPT, user.getId());
+
         if(!user.getMultifactorEnabled() || user.getMultifactorSecret() == null) {
-            throw new MfaChallengeIncorrectException("Invalid MFA token or code.");
+            throw new MfaChallengeIncorrectException("Invalid code or recovery code.");
         }
 
-        if (!verifyTotpCode(user, body.code())) {
-            throw new MfaChallengeIncorrectException("Invalid MFA token or code.");
-        }
+        verifyTotpCode(user, body.code());
 
+        rateLimiter.recordSuccess(RateLimitPolicy.MFA_ATTEMPT, user.getId());
         String token = tokenService.generateToken(user);
         return new AuthResponseDTO(token, (expiresInJWT * 60 * 60), user.getRole());
     }
 
     @Override
     @Transactional
-    public void disableMFA(MFADisableDTO body, User user) {
+    public void disableMFA(MFADisableDTO body, User user, String senderIp) {
         User userDB = userOutputPort.findByEmail(user.getEmail()).orElseThrow(() ->
             new MfaChallengeIncorrectException("Invalid code or recovery code."));
+
+        rateLimiter.assertNotBlock(RateLimitPolicy.MFA_ATTEMPT, userDB.getId());
+
+        if(!userDB.getMultifactorEnabled() || userDB.getMultifactorSecret() == null) {
+            throw new MfaChallengeIncorrectException("Invalid code or recovery code.");
+        }
 
         // verifica validade do code ou do recovery code
         boolean valid = (body.code() != null)
@@ -148,8 +163,12 @@ public class MfaService implements MfaUseCases {
                 : recoveryCodeService.verifyRecoveryCodeMatches(body.recoveryCode(), userDB).isPresent();
 
         if(!valid) {
+            rateLimiter.recordFailure(RateLimitPolicy.MFA_ATTEMPT, userDB.getId());
+
             throw new MfaChallengeIncorrectException("Invalid code or recovery code.");
         }
+
+        rateLimiter.recordSuccess(RateLimitPolicy.MFA_ATTEMPT, userDB.getId());
 
         // deleta todos os recovery codes do usuario no banco de dados
         recoveryCodeOutputPort.deleteAllByUserId(userDB.getId());
@@ -203,6 +222,7 @@ public class MfaService implements MfaUseCases {
         String plainSecret = secretCipherMFA.decrypt(user.getMultifactorSecret());
 
         if(!verifier.isValidCode(plainSecret, code)) {
+            rateLimiter.recordFailure(RateLimitPolicy.MFA_ATTEMPT, user.getId());
             throw new MfaChallengeIncorrectException("Invalid code or recovery code.");
         }
 

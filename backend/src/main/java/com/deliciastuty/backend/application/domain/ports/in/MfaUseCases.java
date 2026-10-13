@@ -7,9 +7,9 @@ import dev.samstevens.totp.exceptions.QrGenerationException;
 public interface MfaUseCases {
     MFASetupResponseDTO startSetupMFA(User user) throws QrGenerationException;
 
-    MFAConfirmSetupResponseDTO confirmMFASetup(User user, MFAChallengeConfirmDTO body);
+    MFAConfirmSetupResponseDTO confirmMFASetup(User user, MFAChallengeConfirmDTO body, String senderIp);
 
-    AuthResponseDTO mfaChallenge(MFAChallengeDTO body);
+    AuthResponseDTO mfaChallenge(MFAChallengeDTO body, String senderIp);
 
-    void disableMFA(MFADisableDTO body, User user);
+    void disableMFA(MFADisableDTO body, User user, String senderIp);
 }
