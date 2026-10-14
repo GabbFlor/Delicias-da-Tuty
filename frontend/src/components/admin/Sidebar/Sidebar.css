@@ -1,0 +1,59 @@
+.admin-sidebar {
+  width: 240px;
+  background: var(--rosa);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.admin-sidebar-logo {
+  width: 100%;
+  max-width: 190px;
+}
+
+.admin-sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Aparência de botão (estado normal) */
+.admin-sidebar-link {
+  display: block;
+  color: white;
+  text-decoration: none;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.12);
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+
+/* Quando o mouse passa por cima */
+.admin-sidebar-link:hover {
+  background: var(--rosa-claro);
+  color: var(--rosa);
+  transform: translateX(4px);
+}
+
+/* Quando o botão é clicado (segurando) */
+.admin-sidebar-link:active {
+  transform: scale(0.97);
+}
+
+/* Quando navega pelo teclado (Tab) */
+.admin-sidebar-link:focus-visible {
+  outline: none;
+  border-color: white;
+}
+
+/* Página atual */
+.admin-sidebar-link.ativo {
+  background: white;
+  color: var(--rosa);
+  font-weight: 700;
+}
