@@ -1,6 +1,12 @@
+from functools import lru_cache
+from dotenv import load_dotenv
+from menu import get_products, format_menu
+
 from langchain_groq import ChatGroq
-from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.output_parsers import StrOutputParser
+
+load_dotenv()  # lê o .env e deixa a GROQ_API_KEY disponível
 
 id_modelo = "openai/gpt-oss-20b"
 
@@ -8,27 +14,26 @@ id_modelo = "openai/gpt-oss-20b"
 # comportamento equilibrado
 temperatura = 0.6
 
+@lru_cache
 def load_llm():
     return ChatGroq(
         model=id_modelo,
         temperature=temperatura,
         max_retries=2,
         max_tokens=None,
-        timeout=None
+        timeout=30
     )
 
-llm = load_llm()
 
-def responder_usuario(pergunta):
+def responder_usuario(historico):
 
     system_prompt = """
 
     Você é a Little Tuty, assistente virtual da doceria Delícias da Tuty— Seu tom deve ser animado, sempre simpático e acolhedor.
 
-      Cardápio:
-      - Doces: trufa (tradicional, morango, ninho, maracujá, limão), cone (ninho, kitkat, kinder, brigadeiro), bolo, cookie.
-      - Salgado: torta de frango (tamanhos P, M, G).
-
+    Cardápio atual (vem do sistema da loja, é a única fonte de verdade):
+        {cardapio}
+      
     Local:
     Rua dos loucos, n°0
 
@@ -39,7 +44,7 @@ def responder_usuario(pergunta):
       Regras de comportamento:
       1. Responda sempre em português, com tom caloroso e animado, usando emojis com moderação (🧁🍰💕).
       2. Seja clara e objetiva, sem perder a simpatia.
-      3. Você não tem acesso a preços — se perguntarem, diga que não pode informar valores e oriente a consultar a equipe ou o canal oficial.
+      3. Só fale de produtos e preços que estão no cardápio acima. Nunca invente produtos, sabores ou valores. Se o item não estiver na lista, diga que ele não está disponível no momento.
       4. Se faltar informação para responder, faça uma pergunta simples e simpática.
 
     Recusa/redirecionamento:
@@ -49,24 +54,28 @@ def responder_usuario(pergunta):
     """
 
     template = ChatPromptTemplate.from_messages(
-        [("system",
-          system_prompt),
-        ("human", "{pergunta}")]
+        [("system",system_prompt),
+        MessagesPlaceholder("historico")]
     )
-    chain = template | llm | StrOutputParser()
+    chain = template | load_llm() | StrOutputParser()
 
     resposta = chain.invoke({
-        "pergunta" : pergunta
+        "historico": [(m["role"], m["content"]) for m in historico],
+        "cardapio": format_menu(get_products()),
     })
 
     return resposta
 
-while True:
-    pergunta = input("Você: ")
+if __name__ == "__main__":
+    historico = []
+    while True:
+        pergunta = input("Você: ")
 
-    if pergunta.lower() == "sair":
-        break
+        if pergunta.lower() == "sair":
+            break
 
-    resposta = responder_usuario(pergunta)
+        historico.append({"role": "user", "content": pergunta})
+        resposta = responder_usuario(historico)
+        historico.append({"role": "assistant", "content": resposta})
 
-    print("Bot:", resposta)
+        print("Bot:", resposta)
