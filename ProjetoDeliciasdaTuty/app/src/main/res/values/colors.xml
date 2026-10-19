@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="rosa_header">#F9E9E9</color>
+    <color name="rosa_queridinhos">#F9E9E9</color>
+    <color name="rosa_texto">#A77483</color>
+    <color name="rosa_footer">#F4696C</color>
+    <color name="rosaFooter">#B8696C</color>
+</resources>
