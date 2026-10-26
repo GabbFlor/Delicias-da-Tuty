@@ -15,16 +15,15 @@ import java.time.LocalTime;
 @Setter
 @Builder
 
-@Data
 @Entity
 @Table(
         name = "orders",
         indexes = {
                 // indice para a pagina de pedidos do cliente
-                @Index(name = "idx_user_date_time", columnList = "user_id, date, time"),
+                @Index(name = "idx_orders_user_date_time", columnList = "user_id, date DESC, time DESC"),
 
                 // indice para a pagina de admin de pedidos
-                @Index(name = "idx_status_date_time", columnList = "status, date, time")
+                @Index(name = "idx_orders_status_date_time", columnList = "status, date DESC, time DESC")
         }
 )
 public class OrderEntity {
