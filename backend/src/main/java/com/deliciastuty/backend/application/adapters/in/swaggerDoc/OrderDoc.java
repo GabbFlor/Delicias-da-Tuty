@@ -31,6 +31,11 @@ public interface OrderDoc {
                     Após ter enviado a request, a quantidade de cada produto solicitado será subtraída no banco de dados, e retornará o link para o usuário efetuar o pagamento.\s
                     
                     Caso o usuário não efetue o pagamento por qualquer motivo, a operação será cancelada e o estoque de produtos voltará a ser marcado como disponível no banco de dados.
+                    
+                    ***Explicando sobre o body:***
+                    - Os objetos dentro do array "data" são os produtos que fazem parte do pedido, apenas é necessário informar o id do produto e a quantidade que o cliente quer;
+                    - O campo "deliveryType" aceita apenas `DELIVERY` ou `PICKUP`;
+                    - Quando "deliveryType" for igual a `DELIVERY`, é obrigatório que o usuário já tenha algum endereço cadastrado e também é obrigatório que ele informe o id desse endereço, se não retornará código 422.
                     """,
             security = @SecurityRequirement(name = "bearerAuth")
 
