@@ -6,4 +6,6 @@ import java.util.List;
 
 public interface OrderItemsOutputPort {
     List<OrderItems> saveAll(List<OrderItems> orderItems);
+
+    List<OrderItems> findAllByOrderId(String order_id);
 }

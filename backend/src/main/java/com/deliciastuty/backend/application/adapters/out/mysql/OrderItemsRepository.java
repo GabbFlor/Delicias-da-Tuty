@@ -25,4 +25,12 @@ public class OrderItemsRepository implements OrderItemsOutputPort {
                 .map(orderItensMapper::toDomain)
                 .toList();
     }
+
+    @Override
+    public List<OrderItems> findAllByOrderId(String order_id) {
+        return orderItensJpa.findAllByOrderId(order_id)
+                .stream()
+                .map(orderItensMapper::toDomain)
+                .toList();
+    }
 }

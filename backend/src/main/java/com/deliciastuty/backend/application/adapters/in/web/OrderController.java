@@ -2,6 +2,7 @@ package com.deliciastuty.backend.application.adapters.in.web;
 
 import com.deliciastuty.backend.application.adapters.in.DTOs.order.CreateOrderDTO;
 import com.deliciastuty.backend.application.adapters.in.DTOs.order.CreateOrderResponseDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.order.GetOrderResponseDTO;
 import com.deliciastuty.backend.application.adapters.in.swaggerDoc.OrderDoc;
 import com.deliciastuty.backend.application.domain.objects.User;
 import com.deliciastuty.backend.application.domain.ports.in.OrderUseCases;
@@ -28,5 +29,15 @@ public class OrderController implements OrderDoc {
 
         // mudar para "created" depois
         return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
+    @Override
+    @GetMapping("/{id}")
+    public ResponseEntity<GetOrderResponseDTO> searchOrderById(
+            @PathVariable("id") String id,
+            @AuthenticationPrincipal(expression = "user") User user
+    ) {
+        GetOrderResponseDTO response = orderUseCases.getOneOrder(id, user);
+        return ResponseEntity.status(200).body(response);
     }
 }

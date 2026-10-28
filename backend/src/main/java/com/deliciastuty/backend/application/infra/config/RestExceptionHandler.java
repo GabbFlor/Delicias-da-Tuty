@@ -132,6 +132,13 @@ public class RestExceptionHandler {
         );
     }
 
+    @ExceptionHandler(OrderNotFoundException.class)
+    public ResponseEntity<RestErrorMessageDTO> orderNotFound(OrderNotFoundException e) {
+        return ResponseEntity.status(404).body(
+                new RestErrorMessageDTO(404, "Not found", e.getMessage())
+        );
+    }
+
     @ExceptionHandler(UserAlreadyExistsException.class)
     public ResponseEntity<RestErrorMessageDTO> exceptionUserExistente(UserAlreadyExistsException e) {
         return ResponseEntity.status(409).body(

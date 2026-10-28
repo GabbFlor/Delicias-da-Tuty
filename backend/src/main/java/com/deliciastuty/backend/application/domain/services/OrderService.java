@@ -1,15 +1,11 @@
 package com.deliciastuty.backend.application.domain.services;
 
 import com.deliciastuty.backend.application.adapters.in.DTOs.address.AddAddressResponseDTO;
-import com.deliciastuty.backend.application.adapters.in.DTOs.order.CreateOrderDTO;
-import com.deliciastuty.backend.application.adapters.in.DTOs.order.CreateOrderResponseDTO;
-import com.deliciastuty.backend.application.adapters.in.DTOs.order.OrderTemplate;
+import com.deliciastuty.backend.application.adapters.in.DTOs.order.*;
 import com.deliciastuty.backend.application.domain.enums.DeliveryType;
 import com.deliciastuty.backend.application.domain.enums.StatusOrder;
-import com.deliciastuty.backend.application.domain.exceptions.AddressNotFoundException;
-import com.deliciastuty.backend.application.domain.exceptions.AddressRequiredException;
-import com.deliciastuty.backend.application.domain.exceptions.InsufficientStockException;
-import com.deliciastuty.backend.application.domain.exceptions.ProductNotFoundException;
+import com.deliciastuty.backend.application.domain.enums.UserRoles;
+import com.deliciastuty.backend.application.domain.exceptions.*;
 import com.deliciastuty.backend.application.domain.objects.*;
 import com.deliciastuty.backend.application.domain.ports.in.OrderUseCases;
 import com.deliciastuty.backend.application.domain.ports.out.AddressOutputPort;
@@ -112,6 +108,42 @@ public class OrderService implements OrderUseCases {
                 new AddAddressResponseDTO(orderDB.getAddress()),
                 orderDB.getDate(),
                 orderDB.getTime()
+        );
+    }
+
+    @Override
+    public GetOrderResponseDTO getOneOrder(String id, User user) {
+        Order order = (user.getRole() == UserRoles.USER)
+                ? orderOutputPort.findByIdAndUser(id, user.getId()).orElseThrow(() -> new OrderNotFoundException(id))
+                : orderOutputPort.findById(id).orElseThrow(() -> new OrderNotFoundException(id));
+
+        AddAddressResponseDTO addressDTO = (order.getAddress() != null)
+                ? new AddAddressResponseDTO(order.getAddress())
+                : null;
+
+        // mapeia a lista de itens
+        List<OrderItems> orderItemsList = orderItemsOutputPort.findAllByOrderId(order.getId());
+
+        List<ItemsOrderTemplate> itemsDTO = orderItemsList.stream()
+                .map(item -> new ItemsOrderTemplate(
+                        item.getProduct().getId(),
+                        item.getProduct().getName(),
+                        item.getProduct().getType(),
+                        item.getUnitValue(),
+                        item.getAmount()
+                ))
+                .toList();
+
+        return new GetOrderResponseDTO(
+                order.getId(),
+                order.getStatus(),
+                order.getDeliveryType(),
+                order.getTotalValue(),
+                order.getPaymentUrl(),
+                order.getDate(),
+                order.getTime(),
+                addressDTO,
+                itemsDTO
         );
     }
 }
