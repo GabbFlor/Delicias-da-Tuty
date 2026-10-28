@@ -12,6 +12,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import java.net.URI;
 
 @RestController
 @RequestMapping("/v1/order")
@@ -27,8 +30,12 @@ public class OrderController implements OrderDoc {
             ) {
         CreateOrderResponseDTO response = orderUseCases.createOrder(bodyDTO, user);
 
-        // mudar para "created" depois
-        return ResponseEntity.status(HttpStatus.OK).body(response);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequestUri()
+                .path("/{id}")
+                .buildAndExpand(response.orderId())
+                .toUri();
+
+        return ResponseEntity.created(location).body(response);
     }
 
     @Override
