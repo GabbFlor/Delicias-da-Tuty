@@ -1,5 +1,6 @@
 package com.deliciastuty.backend.application.adapters.out.mysql;
 
+import com.deliciastuty.backend.application.domain.exceptions.ProductNotFoundException;
 import com.deliciastuty.backend.application.domain.ports.out.ProductOutputPort;
 import com.deliciastuty.backend.application.adapters.out.mysql.mappers.ProductMapper;
 import com.deliciastuty.backend.application.adapters.out.mysql.specs.ProductSpecs;
@@ -44,6 +45,17 @@ public class ProductRepository implements ProductOutputPort {
         Page<ProductEntity> productPage = productJpa.findAll(spec, pageable);
 
         return productPage.map(productMapper::toDomain);
+    }
+
+    @Override
+    public void subtractProduct(String product_id, int amount) {
+        Product product = productMapper.toDomain(productJpa.findById(product_id).orElseThrow(() ->
+                new ProductNotFoundException("The produch with this id: '" + product_id + "' was no found.")
+        ));
+
+        product.setAmount(product.getAmount() - amount);
+
+        productJpa.save(productMapper.toEntity(product));
     }
 
 

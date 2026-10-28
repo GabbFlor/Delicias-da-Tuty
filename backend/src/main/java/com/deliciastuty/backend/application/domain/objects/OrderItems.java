@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @Builder
-public class OrderItens {
+public class OrderItems {
     private String id;
 
     private Order order;

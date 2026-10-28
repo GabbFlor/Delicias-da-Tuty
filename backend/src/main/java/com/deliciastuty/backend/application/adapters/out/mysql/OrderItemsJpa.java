@@ -2,5 +2,5 @@ package com.deliciastuty.backend.application.adapters.out.mysql;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface OrderItensJpa extends JpaRepository<OrderItensEntity, String> {
+public interface OrderItemsJpa extends JpaRepository<OrderItemsEntity, String> {
 }

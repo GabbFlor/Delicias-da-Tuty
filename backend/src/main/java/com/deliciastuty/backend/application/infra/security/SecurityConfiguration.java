@@ -50,6 +50,9 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.GET, "/v1/product").permitAll()
                         .requestMatchers(HttpMethod.GET, "/v1/product/*").permitAll()
 
+                        .requestMatchers(HttpMethod.POST, "/v1/order").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/v1/order/*").hasAnyRole("USER", "ADMIN")
+
                         //documentacao do swagger
                         .requestMatchers(
                                 "/swagger-ui/**",

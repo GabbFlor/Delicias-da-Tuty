@@ -146,6 +146,20 @@ public class RestExceptionHandler {
         );
     }
 
+    @ExceptionHandler(InsufficientStockException.class)
+    public ResponseEntity<RestErrorMessageDTO> exceptionInsufficientStock(InsufficientStockException e) {
+        return ResponseEntity.status(422).body(
+                new RestErrorMessageDTO(422, "Unprocessable entity", e.getMessage())
+        );
+    }
+
+    @ExceptionHandler(AddressRequiredException.class)
+    public ResponseEntity<RestErrorMessageDTO> userHasNoAddressRegistered(AddressRequiredException e) {
+        return ResponseEntity.status(422).body(
+                new RestErrorMessageDTO(422, "Unprocessable entity", e.getMessage())
+        );
+    }
+
     @ExceptionHandler(TooManyAttemptsException.class)
     public ResponseEntity<RestErrorMessageDTO> tooManyAttemptsException(TooManyAttemptsException e) {
         return ResponseEntity.status(429).body(

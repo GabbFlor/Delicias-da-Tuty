@@ -1,6 +1,9 @@
 package com.deliciastuty.backend.application.domain.enums;
 
 public enum StatusOrder {
+    PENDING_PAYMENT,
     PREPARING,
-    DELIVERING
+    DELIVERING,
+    FINISHED,
+    CANCELLED
 }

@@ -1,6 +1,7 @@
 package com.deliciastuty.backend.application.adapters.out.mysql;
 
 
+import com.deliciastuty.backend.application.domain.enums.DeliveryType;
 import com.deliciastuty.backend.application.domain.enums.StatusOrder;
 import jakarta.persistence.*;
 import lombok.*;
@@ -41,9 +42,20 @@ public class OrderEntity {
     @Column(name = "status", nullable = false)
     private StatusOrder status;
 
+    @Column(name = "payment_url", length = 512)
+    private String paymentUrl;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "deliveryType", nullable = true)
+    private DeliveryType deliveryType;
+
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "address_id", nullable = false)
+    @JoinColumn(name = "address_id", nullable = true)
     private AddressEntity address;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = true)
+    private UserEntity user;
 
     @Column(name = "totalValue", precision = 10, scale = 2)
     private BigDecimal totalValue;

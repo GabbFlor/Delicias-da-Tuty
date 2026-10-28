@@ -43,5 +43,14 @@ public class AddressRepository implements AddressOutputPort {
                 .toList();
     }
 
+    @Override
+    public Boolean userHasAddress(String user_id) {
+        List<Address> userAddresses = addressJpa.findAllByUserId(user_id).stream().map(addressMapper::toDomain).toList();
+
+        // se nao estiver vazio = true
+        // se tiver vazio = false
+        return !userAddresses.isEmpty();
+    }
+
 
 }

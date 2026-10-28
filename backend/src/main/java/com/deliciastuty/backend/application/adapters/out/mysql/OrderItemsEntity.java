@@ -23,7 +23,7 @@ import java.math.BigDecimal;
                 @Index(name = "idx_order_items_product_id", columnList = "product_id")
         }
 )
-public class OrderItensEntity {
+public class OrderItemsEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
