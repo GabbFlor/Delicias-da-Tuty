@@ -5,6 +5,7 @@ import com.deliciastuty.backend.application.adapters.in.DTOs.address.AddAddressD
 import com.deliciastuty.backend.application.adapters.in.DTOs.address.AddAddressResponseDTO;
 import com.deliciastuty.backend.application.adapters.in.DTOs.order.CreateOrderDTO;
 import com.deliciastuty.backend.application.adapters.in.DTOs.order.CreateOrderResponseDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.order.GetOrderResponseDTO;
 import com.deliciastuty.backend.application.domain.objects.User;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.headers.Header;
@@ -17,6 +18,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 
 @Tag(name = "Pedidos")
@@ -55,6 +57,35 @@ public interface OrderDoc {
     )
     ResponseEntity<CreateOrderResponseDTO> createNewOrder(
             @RequestBody @Valid CreateOrderDTO bodyDTO,
+            @AuthenticationPrincipal(expression = "user") User user
+    );
+
+    @Operation(
+            summary = "Buscar um pedido pelo id",
+            description = """
+                    End-point que pode ser usado tanto pelo usuário quanto pelo administrador para buscar informações sobre um pedido específico. Ele retorna:
+                    
+                    - Informações sobre o pedido em si (id, status, valor...);
+                    - Lista de produtos do pedido (valor de cada um no ***momento da compra***, quantidade e mais algumas informações).
+                    
+                    ***Importante:***
+                    Caso o usuário que está requisitando seja um `ADMIN`, ele poderá ver qualquer pedido (independente de qual usuário seja o dono do pedido). Porém, caso o usuário seja do tipo `USER`, só poderá encontrar um pedido se ele for o dono (caso o pedido exista mas não for dele, retornará 404)
+                    """,
+            security = @SecurityRequirement(name = "bearerAuth")
+
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "O pedido foi encontrado com sucesso.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = GetOrderResponseDTO.class))
+    )
+    @ApiResponse(
+            responseCode = "404",
+            description = "O pedido não foi econtrado, ou o usuário é do tipo `USER` e não é dono do pedido.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = RestErrorMessageDTO.class))
+    )
+    public ResponseEntity<GetOrderResponseDTO> searchOrderById(
+            @PathVariable("id") String id,
             @AuthenticationPrincipal(expression = "user") User user
     );
 }

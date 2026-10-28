@@ -28,7 +28,10 @@ public class SwaggerConfig {
             "/v1/product/{id}",
 
             "/v1/address",
-            "/v1/address/{id}"
+            "/v1/address/{id}",
+
+            "/v1/order",
+            "/v1/order/{id}"
     );
 
     @Bean
@@ -46,7 +49,8 @@ public class SwaggerConfig {
                 .tags(List.of(
                         new Tag().name("Autenticação").description("Endpoints para login e cadastro de usuários."),
                         new Tag().name("Produtos").description("Endpoints para gerenciar e consultar produtos"),
-                        new Tag().name("Endereços").description("Endpoints para gerenciar e consultar endereços de usuários individualmente.")
+                        new Tag().name("Endereços").description("Endpoints para gerenciar e consultar endereços de usuários individualmente."),
+                        new Tag().name("Pedidos").description("Endpoints para criar e gerenciar pedidos de um ou mais itens do cardápio.")
                 ))
                 .components(new Components()
                         .addSecuritySchemes("bearerAuth", new SecurityScheme()
