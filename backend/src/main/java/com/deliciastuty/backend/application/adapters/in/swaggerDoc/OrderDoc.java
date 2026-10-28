@@ -52,7 +52,12 @@ public interface OrderDoc {
     )
     @ApiResponse(
             responseCode = "422",
-            description = "Algum produto foi solicitado com uma quantidade maior do que a que tem em estoque.",
+            description = """
+                    Esse código HTTP é retornado em 2 ocasiões:
+                    
+                    - Algum produto foi solicitado com uma quantidade maior do que a que tem em estoque.
+                    - O usuário marcou o "Delivery Type" do pedido como "DELIVERY" e ainda não adicionou nenhum endereço na API (pode ser usado para informa-lo que precisa adicionar).
+                    """,
             content = @Content(mediaType = "application/json", schema = @Schema(implementation = RestErrorMessageDTO.class))
     )
     ResponseEntity<CreateOrderResponseDTO> createNewOrder(
