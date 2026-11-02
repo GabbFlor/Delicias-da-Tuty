@@ -1,8 +1,18 @@
-from fastapi import FastAPI
+import logging
+
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from schemas import ChatIn, ChatOut
 from sessions import get_history, save_message
+from app import responder_usuario
+
+# mostra no terminal: data/hora, nível (INFO, ERROR...) e a mensagem
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
+logger = logging.getLogger("little_tuty")
 
 app = FastAPI(title="Little Tuty - Chatbot API")
 
@@ -15,11 +25,6 @@ app.add_middleware(
 )
 
 
-# IA FALSA: só devolve o que recebeu. Sai daqui na Etapa 6.
-def get_ai_reply(history: list) -> str:
-    return f"[mock] Você disse: {history[-1]['content']}"
-
-
 @app.get("/")
 def home():
     return {"status": "API no ar"}
@@ -30,7 +35,15 @@ def chat(body: ChatIn):
     history = get_history(body.session_id)
     history.append({"role": "user", "content": body.message})
 
-    reply = get_ai_reply(history)
+    try:
+        reply = responder_usuario(history)
+    except Exception:
+        # registra o erro completo no terminal (com o "traceback")
+        logger.exception("Falha ao gerar resposta da IA (sessão %s)", body.session_id)
+        raise HTTPException(
+            status_code=502,
+            detail="A Little Tuty está indisponível no momento. Tente de novo em instantes. 💕",
+        )
 
     # get_history devolve uma cópia, então salvamos as duas mensagens aqui
     save_message(body.session_id, "user", body.message)
