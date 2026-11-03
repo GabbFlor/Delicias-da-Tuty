@@ -57,4 +57,14 @@ public class ProductController implements ProductDoc {
         AddProductResponseDTO response = productUseCases.findProductById(id);
         return ResponseEntity.status(200).body(response);
     }
+
+    @Override
+    @PutMapping("/{id}")
+    public ResponseEntity<AddProductResponseDTO> editProductById(
+            @PathVariable("id") String id,
+            @RequestBody @Valid AddProductDTO bodyDTO
+    ) {
+        AddProductResponseDTO response = productUseCases.editProduct(id, bodyDTO);
+        return ResponseEntity.status(200).body(response);
+    }
 }

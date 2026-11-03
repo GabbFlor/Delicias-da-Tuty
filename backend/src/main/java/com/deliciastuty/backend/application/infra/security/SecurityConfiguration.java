@@ -49,6 +49,7 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.POST, "/v1/product").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/v1/product").permitAll()
                         .requestMatchers(HttpMethod.GET, "/v1/product/*").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/v1/product/*").hasRole("ADMIN")
 
                         .requestMatchers(HttpMethod.POST, "/v1/order").hasAnyRole("USER", "ADMIN")
                         .requestMatchers(HttpMethod.GET, "/v1/order/*").hasAnyRole("USER", "ADMIN")
