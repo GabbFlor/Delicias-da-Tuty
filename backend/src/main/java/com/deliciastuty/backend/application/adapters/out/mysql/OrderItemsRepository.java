@@ -11,13 +11,22 @@ import java.util.List;
 @Component
 @RequiredArgsConstructor
 public class OrderItemsRepository implements OrderItemsOutputPort {
+    private final OrderJpa orderJpa;
     private final OrderItemsJpa orderItensJpa;
     private final OrderItemsMapper orderItensMapper;
 
     @Override
     public List<OrderItems> saveAll(List<OrderItems> orderItems) {
         List<OrderItemsEntity> orderItemsList = orderItems.stream()
-                .map(orderItensMapper::toEntity)
+                .map(item -> {
+                    OrderItemsEntity entity = orderItensMapper.toEntity(item);
+
+                    // fazendo o mapeamento manualmente para evitar erro por inconsistencia da PK
+                    OrderEntity managedOrder = orderJpa.getReferenceById(item.getOrder().getId());
+                    entity.setOrder(managedOrder);
+
+                    return entity;
+                })
                 .toList();
 
         return orderItensJpa.saveAll(orderItemsList)

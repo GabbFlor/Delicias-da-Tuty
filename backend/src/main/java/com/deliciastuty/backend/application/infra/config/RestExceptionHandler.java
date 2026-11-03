@@ -174,6 +174,15 @@ public class RestExceptionHandler {
         );
     }
 
+    @ExceptionHandler(PaymentGatewayException.class)
+    public ResponseEntity<RestErrorMessageDTO> paymentLinkError(PaymentGatewayException e) {
+        System.err.println(e.toString());
+
+        return ResponseEntity.status(500).body(
+                new RestErrorMessageDTO(500, "Internal server error", e.getMessage())
+        );
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<RestErrorMessageDTO> exceptionGenerica(Exception e) {
         System.err.println(e.toString());

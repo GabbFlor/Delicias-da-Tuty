@@ -29,7 +29,7 @@ import java.time.LocalTime;
 )
 public class OrderEntity {
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "id", length = 36, nullable = false)
     private String id;
 
     @Column(name = "date", nullable = false)
