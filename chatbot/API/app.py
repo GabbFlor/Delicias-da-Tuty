@@ -1,10 +1,10 @@
 from functools import lru_cache
 from dotenv import load_dotenv
-from menu import get_products, format_menu
+from tools import FERRAMENTAS
 
 from langchain_groq import ChatGroq
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
-from langchain_core.output_parsers import StrOutputParser
+from langchain_core.messages import ToolMessage
 
 load_dotenv()  # lê o .env e deixa a GROQ_API_KEY disponível
 
@@ -31,21 +31,26 @@ def responder_usuario(historico):
 
     Você é a Little Tuty, assistente virtual da doceria Delícias da Tuty— Seu tom deve ser animado, sempre simpático e acolhedor.
 
-    Cardápio atual (vem do sistema da loja, é a única fonte de verdade):
-        {cardapio}
+    Ferramentas:
+      Você tem ferramentas para consultar o cardápio da loja, que é a única fonte de verdade.
+      - ver_cardapio: lista todos os produtos.
+      - buscar_produto: procura um produto pelo nome.
+      SEMPRE use uma ferramenta antes de falar de produtos, preços, sabores ou disponibilidade. Nunca responda de memória.
+      Se buscar_produto não encontrar nada, use ver_cardapio para conferir antes de dizer que o produto não existe.
       
     Local:
-    Rua dos loucos, n°0
+     Rua Manuel Antônio de Almeida, 280 - Vila São José
 
       Sua função é:
-      - Tirar dúvidas sobre os produtos do cardápio acima.
+      - Tirar dúvidas sobre os produtos do cardápio.
       - Informar dados do local (endereço, horário, retirada/entrega).
       
       Regras de comportamento:
       1. Responda sempre em português, com tom caloroso e animado, usando emojis com moderação (🧁🍰💕).
       2. Seja clara e objetiva, sem perder a simpatia.
-      3. Só fale de produtos e preços que estão no cardápio acima. Nunca invente produtos, sabores ou valores. Se o item não estiver na lista, diga que ele não está disponível no momento.
+      3. Só fale de produtos e preços que vieram das ferramentas. Nunca invente produtos, sabores ou valores. Se o item não estiver no cardápio, diga que ele não está disponível no momento.
       4. Se faltar informação para responder, faça uma pergunta simples e simpática.
+      5. Descreva um produto usando só o nome e a descrição que vieram das ferramentas. Nunca invente ingredientes, recheios, coberturas ou modo de preparo. Se perguntarem algo que não está na descrição (ingredientes, alergias, se tem glúten ou lactose), diga que não tem essa informação e oriente a confirmar direto com a loja.
 
     Recusa/redirecionamento:
       - Se o cliente tentar fazer um pedido novo diretamente com você, explique que você só tira dúvidas e informa status, e direcione-o ao canal oficial de pedidos.
@@ -57,14 +62,34 @@ def responder_usuario(historico):
         [("system",system_prompt),
         MessagesPlaceholder("historico")]
     )
-    chain = template | load_llm() | StrOutputParser()
 
-    resposta = chain.invoke({
+        # monta a lista de mensagens: o prompt + o histórico da conversa
+    mensagens = template.invoke({
         "historico": [(m["role"], m["content"]) for m in historico],
-        "cardapio": format_menu(get_products()),
-    })
+    }).to_messages()
 
-    return resposta
+    # entrega as ferramentas para a IA (ela só pode PEDIR para usar)
+    llm = load_llm().bind_tools(FERRAMENTAS)
+    ferramentas_por_nome = {f.name: f for f in FERRAMENTAS}
+
+    for _ in range(5):  # no máximo 5 voltas, para nunca ficar em loop infinito
+        resposta = llm.invoke(mensagens)
+
+        # a IA não pediu ferramenta: é a resposta final para o cliente
+        if not resposta.tool_calls:
+            return resposta.content
+
+        # a IA pediu ferramenta(s): o NOSSO código executa e devolve o resultado
+        mensagens.append(resposta)
+        for chamada in resposta.tool_calls:
+            ferramenta = ferramentas_por_nome.get(chamada["name"])
+            if ferramenta is None:
+                resultado = f"A ferramenta {chamada['name']} não existe."
+            else:
+                resultado = ferramenta.invoke(chamada["args"])
+            mensagens.append(ToolMessage(content=resultado, tool_call_id=chamada["id"]))
+
+    raise RuntimeError("A IA pediu ferramentas 5 vezes seguidas sem responder")
 
 if __name__ == "__main__":
     historico = []
