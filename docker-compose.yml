@@ -52,6 +52,7 @@ services:
       - SPRING_DATA_REDIS_HOST=redis
       - SPRING_DATA_REDIS_PORT=6379
       - SPRING_DATA_REDIS_PASSWORD=${REDIS_PASSWORD}
+      - INFINITE_PAY_API_KEY=${INFINITE_PAY_API_KEY}
     volumes:
       - ./backend:/app
       - maven_cache:/root/.m2
