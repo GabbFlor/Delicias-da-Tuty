@@ -111,4 +111,24 @@ public interface ProductDoc {
             content = @Content(mediaType = "application/json")
     )
     ResponseEntity<AddProductResponseDTO> searchProductById(@PathVariable("id") String id);
+
+    @Operation(
+            summary = "Edita um produto",
+            description = "Edita um produto inteiramente no banco de dados utilizando seu id como referência.",
+            security = @SecurityRequirement(name = "bearerAuth")
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "Produto editado com sucesso.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = AddProductResponseDTO.class))
+    )
+    @ApiResponse(
+            responseCode = "404",
+            description = "Produto não encontrado com o id informado.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = RestErrorMessageDTO.class))
+    )
+    ResponseEntity<AddProductResponseDTO> editProductById(
+            @PathVariable("id") String id,
+            @RequestBody @Valid AddProductDTO bodyDTO
+    );
 }
