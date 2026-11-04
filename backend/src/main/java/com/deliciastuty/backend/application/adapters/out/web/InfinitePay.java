@@ -23,11 +23,19 @@ public class InfinitePay implements InfinitePayOutputPort {
     @Value("${INFINITE_PAY_API_KEY}")
     private String infinite_pay_api_key;
 
+    @Value("${INFINITE_PAY_BASE_URL}")
+    private String infinite_pay_base_url;
+
+    @Value("${MIN_TO_EXPIRE_PAYMENT}")
+    private Integer min_to_expire_payment;
+
+    @Value("${INFINITE_PAY_REDIRECT_URL}")
+    private String infinite_pay_redirect_url;
+
+    @Value("${INFINITE_PAY_WEBHOOK_URL}")
+    private String infinite_pay_webhook_url;
+
     private final RestClient.Builder restClientBuilder;
-
-    // todo: mudar o link do infinite pay de String para variavel de ambiente
-    private final String infinite_pay_base_url = "https://api.checkout.infinitepay.io";
-
 
     @Override
     public String createPaymentLink(String order_nsu, List<PaymentItemParam> productList, User user, DeliveryType deliveryType, Address address) {
