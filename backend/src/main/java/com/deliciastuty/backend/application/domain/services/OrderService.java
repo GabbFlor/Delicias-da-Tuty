@@ -92,7 +92,7 @@ public class OrderService implements OrderUseCases {
         } catch (Exception e) {
             System.out.println("=== ERRO AO GERAR LINK DE PAGAMENTO ===");
             System.out.println("Mensagem: " + e.getMessage());
-            e.printStackTrace(); // <--- Isso vai dar o print completo da linha exata onde deu ruim
+            e.printStackTrace();
             System.out.println("========================================");
 
             throw new PaymentGatewayException("Error during create a payment link.");
@@ -125,7 +125,7 @@ public class OrderService implements OrderUseCases {
                 orderDB.getTotalValue(),
                 orderDB.getPaymentUrl(),
                 orderDB.getDeliveryType(),
-                new AddAddressResponseDTO(orderDB.getAddress()),
+                orderDB.getAddress() != null ? new AddAddressResponseDTO(orderDB.getAddress()) : null,
                 orderDB.getDate(),
                 orderDB.getTime()
         );

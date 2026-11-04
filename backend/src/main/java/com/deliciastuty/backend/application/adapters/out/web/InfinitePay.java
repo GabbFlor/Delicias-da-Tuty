@@ -13,6 +13,7 @@ import org.springframework.web.client.RestClient;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -45,32 +46,34 @@ public class InfinitePay implements InfinitePayOutputPort {
                 "phone_number", user.getPhone()
         );
 
-        var addressPayload = Map.of(
-                "cep", address.getPostalCode(),
-                "street", address.getStreet(),
-                "number", address.getNumber(),
-                "neighborhood", address.getNeighborhood(),
-                "city", address.getCity(),
-                "state", address.getState(),
-                "complement", address.getComplement()
-        );
+        Map<String, Object> addressPayload = null;
+        if (deliveryType == DeliveryType.DELIVERY && address != null) {
+            addressPayload = new HashMap<>();
+            addressPayload.put("cep", address.getPostalCode());
+            addressPayload.put("street", address.getStreet());
+            addressPayload.put("number", address.getNumber());
+            addressPayload.put("neighborhood", address.getNeighborhood());
+            addressPayload.put("city", address.getCity());
+            addressPayload.put("state", address.getState() != null ? address.getState().name() : null);
+            addressPayload.put("complement", address.getComplement());
+        }
 
         var optionsPayload = Map.of(
                 "require_delivery_address", deliveryType == DeliveryType.DELIVERY,
                 "single_payment", true,
-                "valid_until", OffsetDateTime.now(ZoneId.of("America/Sao_Paulo")).plusMinutes(15).toString(),
+                "valid_until", OffsetDateTime.now(ZoneId.of("America/Sao_Paulo")).plusMinutes(min_to_expire_payment).toString(),
                 "payment_methods_enabled", List.of("credit_card", "pix")
         );
 
-        var payload = Map.of(
-                "order_nsu", order_nsu,
-                "redirect_url", "https://youtube.com",
-                "items", productList,
-                "customer", costumerPayload,
-                "address", deliveryType == DeliveryType.DELIVERY ? addressPayload : null,
-                "options", optionsPayload
-                // todo = adicionar a chave relacionada ao webhook com "url" e "events"
-        );
+        // O payload principal precisa aceitar a chave "address" como null se não for entrega
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("order_nsu", order_nsu);
+        payload.put("redirect_url", infinite_pay_redirect_url);
+        payload.put("items", productList);
+        payload.put("customer", costumerPayload);
+        payload.put("address", addressPayload);
+        payload.put("options", optionsPayload);
+        // TODO: adicionar a chave relacionada ao webhook com "url" e "events"
 
         var response = restClientBuilder.build()
                 .post()
