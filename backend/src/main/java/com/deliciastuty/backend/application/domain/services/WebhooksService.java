@@ -30,6 +30,7 @@ public class WebhooksService implements WebhooksUseCases {
                 paymentUseCases.cancelledPayment(order);
                 break;
             case "refunded":
+                paymentUseCases.refundedPayment(order);
                 break;
             default:
                 throw new UnprocessableWebhookException("metod is not valid");

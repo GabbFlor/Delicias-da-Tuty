@@ -65,6 +65,28 @@ public class PaymentService implements PaymentUseCases {
         orderOutputPort.save(order);
     }
 
+    @Override
+    @Transactional
+    public void refundedPayment(Order order) {
+        StatusOrder currentStatus = order.getStatus();
+
+        // garantindo indepondencia
+        if (currentStatus == StatusOrder.REFUNDED || currentStatus == StatusOrder.CANCELLED) return;
+
+        // estorno com recontagem do estoque (se ainda nao saiu da cozinha)
+        if (currentStatus == StatusOrder.PENDING_PAYMENT || currentStatus == StatusOrder.PREPARING) {
+            List<OrderItems> items = orderItemsOutputPort.findAllByOrderId(order.getId());
+
+            for (OrderItems item : items) {
+                productOutputPort.addProduct(item.getProduct().getId(), item.getAmount());
+            }
+        }
+
+        // se tiver saido da cozinha, nao retorna estoque
+        order.setStatus(StatusOrder.REFUNDED);
+        orderOutputPort.save(order);
+    }
+
     private BigDecimal centsToBigDecimal(Integer cents) {
         if (cents == null) {
             return BigDecimal.ZERO;

@@ -5,5 +5,6 @@ public enum StatusOrder {
     PREPARING,
     DELIVERING,
     FINISHED,
-    CANCELLED
+    CANCELLED,
+    REFUNDED
 }

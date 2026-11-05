@@ -6,4 +6,6 @@ public interface PaymentUseCases {
     void successfullyPayment(Order order, Integer grossValueCents, Integer netValueCents, String receiptUrl);
 
     void cancelledPayment(Order order);
+
+    void refundedPayment(Order order);
 }
