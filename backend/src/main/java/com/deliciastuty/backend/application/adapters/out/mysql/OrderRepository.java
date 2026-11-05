@@ -7,6 +7,8 @@ import com.deliciastuty.backend.application.domain.ports.out.OrderOutputPort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -28,6 +30,14 @@ public class OrderRepository implements OrderOutputPort {
     @Override
     public Optional<Order> findById(String id) {
         return orderJpa.findById(id).map(orderMapper::toDomain);
+    }
+
+    @Override
+    public List<Order> findExpiredOrders(LocalDateTime threshold) {
+        return orderJpa.findExpiredPendingOrder(threshold)
+                .stream()
+                .map(orderMapper::toDomain)
+                .toList();
     }
 
 
