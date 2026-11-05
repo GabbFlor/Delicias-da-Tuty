@@ -65,6 +65,11 @@ public class InfinitePay implements InfinitePayOutputPort {
                 "payment_methods_enabled", List.of("credit_card", "pix")
         );
 
+        var webhookPayload = Map.of(
+                "url", infinite_pay_webhook_url,
+                "events", List.of("paid", "refunded", "canceled")
+        );
+
         // O payload principal precisa aceitar a chave "address" como null se não for entrega
         Map<String, Object> payload = new HashMap<>();
         payload.put("order_nsu", order_nsu);
@@ -73,17 +78,30 @@ public class InfinitePay implements InfinitePayOutputPort {
         payload.put("customer", costumerPayload);
         payload.put("address", addressPayload);
         payload.put("options", optionsPayload);
-        // TODO: adicionar a chave relacionada ao webhook com "url" e "events"
+        payload.put("webhook", webhookPayload);
 
-        var response = restClientBuilder.build()
-                .post()
-                .uri(infinite_pay_base_url + "/links")
-                .header("X-Api-Key", infinite_pay_api_key)
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(payload)
-                .retrieve()
-                .body(Map.class);
+        try {
+            var response = restClientBuilder.build()
+                    .post()
+                    .uri(infinite_pay_base_url + "/links")
+                    .header("X-Api-Key", infinite_pay_api_key)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(payload)
+                    .retrieve()
+                    .body(Map.class);
 
-        return response != null ? (String) response.get("url") : null;
+            return response != null ? (String) response.get("url") : null;
+        } catch (org.springframework.web.client.RestClientResponseException e) {
+            System.out.println("=== ERRO DA API (HTTP STATUS) ===");
+            System.out.println("Status HTTP: " + e.getStatusCode());
+            System.out.println("Body: " + e.getResponseBodyAsString());
+            throw e;
+        } catch (org.springframework.web.client.ResourceAccessException e) {
+            System.out.println("=== ERRO DE REDE / I/O ===");
+            System.out.println("Mensagem: " + e.getMessage());
+            System.out.println("Causa raiz: " + (e.getCause() != null ? e.getCause().getMessage() : "Sem causa interna"));
+            e.printStackTrace();
+            throw e;
+        }
     }
 }

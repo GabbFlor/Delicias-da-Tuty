@@ -87,16 +87,7 @@ public class OrderService implements OrderUseCases {
         totalValue = totalValue.setScale(2, RoundingMode.HALF_UP);
 
         String paymentUrl;
-        try {
-            paymentUrl = infinitePayOutputPort.createPaymentLink(orderId, paymentItemParamsList, user, body.deliveryType(), userAddress);
-        } catch (Exception e) {
-            System.out.println("=== ERRO AO GERAR LINK DE PAGAMENTO ===");
-            System.out.println("Mensagem: " + e.getMessage());
-            e.printStackTrace();
-            System.out.println("========================================");
-
-            throw new PaymentGatewayException("Error during create a payment link.");
-        }
+        paymentUrl = infinitePayOutputPort.createPaymentLink(orderId, paymentItemParamsList, user, body.deliveryType(), userAddress);
 
         Order orderDB = orderOutputPort.save(
                 Order.builder()

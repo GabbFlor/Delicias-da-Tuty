@@ -167,6 +167,13 @@ public class RestExceptionHandler {
         );
     }
 
+    @ExceptionHandler(UnprocessableWebhookException.class)
+    public ResponseEntity<RestErrorMessageDTO> unprocessableWebhook(UnprocessableWebhookException e) {
+        return ResponseEntity.status(422).body(
+                new RestErrorMessageDTO(422, "Unprocessable entity", e.getMessage())
+        );
+    }
+
     @ExceptionHandler(TooManyAttemptsException.class)
     public ResponseEntity<RestErrorMessageDTO> tooManyAttemptsException(TooManyAttemptsException e) {
         return ResponseEntity.status(429).body(

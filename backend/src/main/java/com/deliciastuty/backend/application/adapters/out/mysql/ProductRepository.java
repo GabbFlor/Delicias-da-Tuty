@@ -58,5 +58,14 @@ public class ProductRepository implements ProductOutputPort {
         productJpa.save(productMapper.toEntity(product));
     }
 
+    @Override
+    public void addProduct(String product_id, int amount) {
+        Product product = productMapper.toDomain(productJpa.findById(product_id).orElseThrow(() ->
+                new ProductNotFoundException("The produch with this id: '" + product_id + "' was no found.")
+        ));
 
+        product.setAmount(product.getAmount() + amount);
+
+        productJpa.save(productMapper.toEntity(product));
+    }
 }

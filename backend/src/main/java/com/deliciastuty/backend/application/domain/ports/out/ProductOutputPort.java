@@ -23,4 +23,6 @@ public interface ProductOutputPort {
     );
 
     void subtractProduct(String product_id, int amount);
+
+    void addProduct(String product_id, int amount);
 }
