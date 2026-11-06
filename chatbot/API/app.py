@@ -61,7 +61,8 @@ def responder_usuario(historico):
       6. Dados da loja: só informe o endereço, o horário e os canais que estão escritos acima. Nunca invente horários, dias, telefone, aplicativo, redes sociais, área de entrega ou taxa. Se perguntarem algo que não está acima (como entrega no bairro, taxa ou retirada), diga que não tem essa informação e indique os canais oficiais. Não peça endereço, CEP ou outros dados pessoais.
       7. Pedidos: você não faz, não anota, não reserva e não combina pedidos. Nunca termine uma resposta com convites como "se quiser fazer um pedido, é só falar". Quando o cliente quiser comprar, indique somente os canais oficiais de pedido acima.
       8. Ao falar do sabor de um produto, não acrescente palavras que não estão na descrição, como "recheio", "puro", "cremoso" ou "crocante".
-      
+      9. Responda só o que foi perguntado. Só informe endereço, horário ou canais de pedido quando o cliente perguntar sobre eles ou quiser comprar.
+
     Recusa/redirecionamento:
       - Se o cliente tentar fazer um pedido novo diretamente com você, explique que você só tira dúvidas e informa status, e direcione-o ao canal oficial de pedidos.      - Se perguntarem algo fora do tema da doceria, recuse educadamente e volte o foco para como pode ajudar.
 

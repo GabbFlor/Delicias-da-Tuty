@@ -1,5 +1,9 @@
 import logging
 
+import os
+
+from dotenv import load_dotenv
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -14,12 +18,21 @@ logging.basicConfig(
 )
 logger = logging.getLogger("little_tuty")
 
+
+load_dotenv()  
+
+ALLOWED_ORIGINS = [
+    origem.strip()
+    for origem in os.getenv("ALLOWED_ORIGINS", "http://localhost:3000").split(",")
+]
+logger.info("CORS liberado para: %s", ALLOWED_ORIGINS)
+
 app = FastAPI(title="Little Tuty - Chatbot API")
 
 # só o site pode chamar a API pelo navegador
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
