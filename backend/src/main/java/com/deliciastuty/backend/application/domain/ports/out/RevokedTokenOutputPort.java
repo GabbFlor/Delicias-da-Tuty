@@ -8,4 +8,6 @@ public interface RevokedTokenOutputPort {
     RevokedToken save (RevokedToken revokedToken);
 
     Optional<RevokedToken> findByToken(String hashedToken);
+
+    Integer cleanOldRevokeTokens();
 }

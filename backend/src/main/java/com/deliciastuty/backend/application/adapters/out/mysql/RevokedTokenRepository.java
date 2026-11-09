@@ -5,7 +5,10 @@ import com.deliciastuty.backend.application.domain.objects.RevokedToken;
 import com.deliciastuty.backend.application.domain.ports.out.RevokedTokenOutputPort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -22,5 +25,11 @@ public class RevokedTokenRepository implements RevokedTokenOutputPort {
     @Override
     public Optional<RevokedToken> findByToken(String hashedToken) {
         return revokedTokenJpa.findById(hashedToken).map(revokedTokenMapper::toDomain);
+    }
+
+    @Override
+    @Transactional
+    public Integer cleanOldRevokeTokens() {
+        return revokedTokenJpa.deleteAllExpiredTokens(Instant.now());
     }
 }
