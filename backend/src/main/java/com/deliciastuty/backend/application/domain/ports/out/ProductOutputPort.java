@@ -21,4 +21,8 @@ public interface ProductOutputPort {
             ProductType type,
             Pageable pageable
     );
+
+    void subtractProduct(String product_id, int amount);
+
+    void addProduct(String product_id, int amount);
 }

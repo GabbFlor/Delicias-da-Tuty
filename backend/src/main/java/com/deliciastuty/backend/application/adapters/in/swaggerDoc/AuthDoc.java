@@ -5,6 +5,7 @@ import com.deliciastuty.backend.application.adapters.in.DTOs.auth.*;
 import com.deliciastuty.backend.application.domain.objects.User;
 import dev.samstevens.totp.exceptions.QrGenerationException;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -15,6 +16,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 @Tag(name = "Autenticação")
 public interface AuthDoc {
@@ -76,6 +78,24 @@ public interface AuthDoc {
             content = @Content(mediaType = "application/json", schema = @Schema(implementation = RestErrorMessageDTO.class))
     )
     ResponseEntity<?> loginUsuario(@RequestBody @Valid LoginUserDTO body, HttpServletRequest request);
+
+    @Operation(
+            summary = "End point de logout do usuário",
+            description = """
+                    Recebe o token do usuário e coloca ele em uma "black_list" para revogar a sua sessão, desta forma, após um logout
+                    ninguém poderia usar o token do usuário para se passar por ele, já que o token estaria na black list
+                    
+                    ***Importante:*** \n
+                    Não é necessário enviar nada, apenas o próprio token no header de autenticação como todos os outros endpoints já basta.
+                    """,
+            security = @SecurityRequirement(name = "bearerAuth")
+
+    )
+    @ApiResponse(
+            responseCode = "204",
+            description = "Token revogado com sucesso e movido para a black list."
+    )
+    public ResponseEntity<Void> logoutUser(@Parameter(hidden = true) @RequestHeader("Authorization") String authHeader);
 
     @Operation(
             summary = "Solicita ativação do MFA para o usuário autenticado",

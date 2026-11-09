@@ -132,6 +132,13 @@ public class RestExceptionHandler {
         );
     }
 
+    @ExceptionHandler(OrderNotFoundException.class)
+    public ResponseEntity<RestErrorMessageDTO> orderNotFound(OrderNotFoundException e) {
+        return ResponseEntity.status(404).body(
+                new RestErrorMessageDTO(404, "Not found", e.getMessage())
+        );
+    }
+
     @ExceptionHandler(UserAlreadyExistsException.class)
     public ResponseEntity<RestErrorMessageDTO> exceptionUserExistente(UserAlreadyExistsException e) {
         return ResponseEntity.status(409).body(
@@ -146,10 +153,40 @@ public class RestExceptionHandler {
         );
     }
 
+    @ExceptionHandler(InsufficientStockException.class)
+    public ResponseEntity<RestErrorMessageDTO> exceptionInsufficientStock(InsufficientStockException e) {
+        return ResponseEntity.status(422).body(
+                new RestErrorMessageDTO(422, "Unprocessable entity", e.getMessage())
+        );
+    }
+
+    @ExceptionHandler(AddressRequiredException.class)
+    public ResponseEntity<RestErrorMessageDTO> userHasNoAddressRegistered(AddressRequiredException e) {
+        return ResponseEntity.status(422).body(
+                new RestErrorMessageDTO(422, "Unprocessable entity", e.getMessage())
+        );
+    }
+
+    @ExceptionHandler(UnprocessableWebhookException.class)
+    public ResponseEntity<RestErrorMessageDTO> unprocessableWebhook(UnprocessableWebhookException e) {
+        return ResponseEntity.status(422).body(
+                new RestErrorMessageDTO(422, "Unprocessable entity", e.getMessage())
+        );
+    }
+
     @ExceptionHandler(TooManyAttemptsException.class)
     public ResponseEntity<RestErrorMessageDTO> tooManyAttemptsException(TooManyAttemptsException e) {
         return ResponseEntity.status(429).body(
                 new RestErrorMessageDTO(429, "Too many requests", e.getMessage())
+        );
+    }
+
+    @ExceptionHandler(PaymentGatewayException.class)
+    public ResponseEntity<RestErrorMessageDTO> paymentLinkError(PaymentGatewayException e) {
+        System.err.println(e.toString());
+
+        return ResponseEntity.status(500).body(
+                new RestErrorMessageDTO(500, "Internal server error", e.getMessage())
         );
     }
 

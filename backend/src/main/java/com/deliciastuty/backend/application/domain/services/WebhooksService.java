@@ -1,0 +1,39 @@
+package com.deliciastuty.backend.application.domain.services;
+
+import com.deliciastuty.backend.application.adapters.in.DTOs.webhooks.AddPaymentWebhookDTO;
+import com.deliciastuty.backend.application.domain.exceptions.UnprocessableWebhookException;
+import com.deliciastuty.backend.application.domain.objects.Order;
+import com.deliciastuty.backend.application.domain.ports.in.PaymentUseCases;
+import com.deliciastuty.backend.application.domain.ports.in.WebhooksUseCases;
+import com.deliciastuty.backend.application.domain.ports.out.OrderOutputPort;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+public class WebhooksService implements WebhooksUseCases {
+    private final OrderOutputPort orderOutputPort;
+    private final PaymentUseCases paymentUseCases;
+
+
+    @Override
+    public void processPayment(AddPaymentWebhookDTO bodyDTO) {
+        // verifica validade de "order_nsu"
+        Order order = orderOutputPort.findById(bodyDTO.orderNsu()).orElseThrow(() ->
+                new UnprocessableWebhookException("order_nsu is not valid"));
+
+        switch (bodyDTO.eventType()) {
+            case "paid":
+                paymentUseCases.successfullyPayment(order, bodyDTO.amount(), bodyDTO.paidAmount(), bodyDTO.receiptUrl());
+                break;
+            case "canceled":
+                paymentUseCases.cancelledPayment(order);
+                break;
+            case "refunded":
+                paymentUseCases.refundedPayment(order);
+                break;
+            default:
+                throw new UnprocessableWebhookException("metod is not valid");
+        }
+    }
+}

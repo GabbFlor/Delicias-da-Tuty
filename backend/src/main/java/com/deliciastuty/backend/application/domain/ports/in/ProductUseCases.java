@@ -20,4 +20,6 @@ public interface ProductUseCases {
             ProductType type,
             Pageable pageable
     );
+
+    AddProductResponseDTO editProduct(String id, AddProductDTO productDTO);
 }
