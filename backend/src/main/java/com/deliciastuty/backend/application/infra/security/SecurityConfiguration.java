@@ -37,6 +37,7 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.POST, "/v1/auth/register").permitAll()
                         .requestMatchers(HttpMethod.POST, "/v1/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/v1/auth/login").hasAnyRole("USER", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/v1/auth/mfa/setup").hasAnyRole("USER", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/v1/auth/mfa/confirm").hasAnyRole("USER", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/v1/auth/login/mfa/challenge").permitAll()

@@ -3,6 +3,8 @@ package com.deliciastuty.backend.application.domain.services;
 import com.deliciastuty.backend.application.adapters.in.DTOs.auth.*;
 import com.deliciastuty.backend.application.adapters.out.redis.RateLimiter;
 import com.deliciastuty.backend.application.domain.enums.RateLimitPolicy;
+import com.deliciastuty.backend.application.domain.objects.RevokedToken;
+import com.deliciastuty.backend.application.domain.ports.out.RevokedTokenOutputPort;
 import com.deliciastuty.backend.application.domain.ports.out.UserOutputPort;
 import com.deliciastuty.backend.application.domain.enums.UserRoles;
 import com.deliciastuty.backend.application.domain.exceptions.UserAlreadyExistsException;
@@ -20,6 +22,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.net.URI;
+import java.time.Instant;
 
 @Service
 @RequiredArgsConstructor
@@ -36,6 +39,7 @@ public class AuthService implements AuthUseCases {
     private final PasswordEncoder passwordEncoder;
     private final UserOutputPort userOutputPort;
     private final RateLimiter rateLimiter;
+    private final RevokedTokenOutputPort revokedTokenOutputPort;
 
     @Override
     public AuthResponseDTO register(RegisterUserDTO user) {
@@ -109,5 +113,23 @@ public class AuthService implements AuthUseCases {
         var token = tokenService.generateToken(user);
 
         return new AuthResponseDTO(token, (expiresIn * 60 * 60), user.getRole());
+    }
+
+    @Override
+    public void logout(String token) {
+        // puxa a validade do token
+        Instant tokenExpiresAt = tokenService.extractExpirationDateOfToken(token);
+
+        // gera o hash do token
+        String hashedToken = tokenService.hashToken(token);
+
+        // cria o obj. de revoked tokenn
+        RevokedToken revokedToken = RevokedToken.builder()
+                .tokenHash(hashedToken)
+                .expiresAt(tokenExpiresAt)
+                .build();
+
+        // armazena o obj. na entidade usando a porta de saída
+        revokedTokenOutputPort.save(revokedToken);
     }
 }

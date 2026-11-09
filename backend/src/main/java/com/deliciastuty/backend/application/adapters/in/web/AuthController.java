@@ -54,6 +54,14 @@ public class AuthController implements AuthDoc {
         };
     }
 
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logoutUser(@RequestHeader("Authorization") String authHeader) {
+        String token = authHeader.replace("Bearer ", "");
+        authUseCases.logout(token);
+
+        return ResponseEntity.status(204).body(null);
+    }
+
     @Override
     @PostMapping("/mfa/setup")
     public ResponseEntity<MFASetupResponseDTO> ativandoMFA(@AuthenticationPrincipal(expression = "user") User user) throws QrGenerationException {
