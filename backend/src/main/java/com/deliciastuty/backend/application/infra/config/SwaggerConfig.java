@@ -21,6 +21,7 @@ public class SwaggerConfig {
             "/v1/auth/register",
             "/v1/auth/login",
             "/v1/auth/login/mfa/challenge",
+            "/v1/auth/logout",
             "/v1/auth/mfa/setup",
             "/v1/auth/mfa/confirm",
 
