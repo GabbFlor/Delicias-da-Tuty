@@ -4,16 +4,24 @@ import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTCreationException;
 import com.auth0.jwt.exceptions.JWTVerificationException;
+import com.auth0.jwt.interfaces.DecodedJWT;
 import com.deliciastuty.backend.application.domain.objects.User;
+import com.deliciastuty.backend.application.domain.ports.out.RevokedTokenOutputPort;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
+import java.util.HexFormat;
 
 @Service
+@RequiredArgsConstructor
 public class TokenService {
     @Value("${JWT_SECRET}")
     private String secret;
@@ -26,6 +34,8 @@ public class TokenService {
 
     @Value("${MFA_TOKEN_EXPIRES_IN}")
     private Long expiresInMfaToken;
+
+    private final RevokedTokenOutputPort revokedTokenOutputPort;
 
     public String generateToken(User user) {
         try {
@@ -45,6 +55,14 @@ public class TokenService {
 
     public String validadeToken(String token) {
         try {
+            // gera o hash do token
+            String tokenHash = this.hashToken(token);
+
+            // consulta se o token ta na tabela (black list)
+            if (revokedTokenOutputPort.findByToken(tokenHash).isPresent()) {
+                return "";
+            }
+
             Algorithm algorithm = Algorithm.HMAC256(secret);
 
             return JWT.require(algorithm)
@@ -80,6 +98,31 @@ public class TokenService {
                     .getSubject();
         } catch (JWTVerificationException e) {
             return "";
+        }
+    }
+
+    public Instant extractExpirationDateOfToken(String token) {
+        try {
+            Algorithm algorithm = Algorithm.HMAC256(secret);
+
+            DecodedJWT decodedJWT = JWT.require(algorithm)
+                    .withIssuer("auth")
+                    .build()
+                    .verify(token);
+
+            return decodedJWT.getExpiresAtAsInstant();
+        } catch (JWTVerificationException e) {
+            throw new RuntimeException("Invalid or expired token: ", e);
+        }
+    }
+
+    public String hashToken(String rawToken) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] encodeHash = digest.digest(rawToken.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(encodeHash);
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException("Error while generate token", e);
         }
     }
 

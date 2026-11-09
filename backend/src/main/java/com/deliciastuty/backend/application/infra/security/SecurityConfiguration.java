@@ -37,6 +37,7 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.POST, "/v1/auth/register").permitAll()
                         .requestMatchers(HttpMethod.POST, "/v1/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/v1/auth/login").hasAnyRole("USER", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/v1/auth/mfa/setup").hasAnyRole("USER", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/v1/auth/mfa/confirm").hasAnyRole("USER", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/v1/auth/login/mfa/challenge").permitAll()
@@ -49,6 +50,12 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.POST, "/v1/product").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/v1/product").permitAll()
                         .requestMatchers(HttpMethod.GET, "/v1/product/*").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/v1/product/*").hasRole("ADMIN")
+
+                        .requestMatchers(HttpMethod.POST, "/v1/order").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/v1/order/*").hasAnyRole("USER", "ADMIN")
+
+                        .requestMatchers(HttpMethod.POST, "/v1/webhooks/payment").permitAll()
 
                         //documentacao do swagger
                         .requestMatchers(

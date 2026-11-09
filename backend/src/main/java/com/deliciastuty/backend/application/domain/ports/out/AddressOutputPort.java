@@ -13,4 +13,6 @@ public interface AddressOutputPort {
     Optional<Address> findOneByIdAndUser_id(String id, String user_id);
 
     List<Address> findAllByUserId(String user_id);
+
+    Boolean userHasAddress(String user_id);
 }

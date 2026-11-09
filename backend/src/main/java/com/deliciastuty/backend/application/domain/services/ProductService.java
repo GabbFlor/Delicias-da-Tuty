@@ -51,4 +51,20 @@ public class ProductService implements ProductUseCases {
         // mapeia cada conteúdo da lista no modelo do construtor do DTO
         return productPage.map(AddProductResponseDTO::new);
     }
+
+    @Override
+    public AddProductResponseDTO editProduct(String id, AddProductDTO productDTO) {
+        Product productDB = productOutputPort.findOneById(id).orElseThrow(() ->
+                new ProductNotFoundException("The product with these parameters was not found"));
+
+        productDB.setName(productDTO.name());
+        productDB.setValue(productDTO.value());
+        productDB.setType(productDTO.type());
+        productDB.setAmount(productDTO.amount());
+        productDB.setDescription(productDTO.description());
+
+        productOutputPort.save(productDB);
+
+        return new AddProductResponseDTO(productDB);
+    }
 }
