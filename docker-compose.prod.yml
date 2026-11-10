@@ -14,6 +14,7 @@ services:
       - /etc/letsencrypt:/etc/letsencrypt:ro
     depends_on:
       - backend
+      - chatbot
     networks:
       - delicias-da-tuty
   
@@ -103,6 +104,24 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+  chatbot:
+    build:
+      context: ./chatbot/API
+      dockerfile: Dockerfile
+    container_name: DT-chatbot
+    restart: unless-stopped
+    environment:
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - BACKEND_URL=${BACKEND_URL}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS}
+    networks:
+      - delicias-da-tuty
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   mysql_data:
