@@ -27,7 +27,7 @@ ALLOWED_ORIGINS = [
 ]
 logger.info("CORS liberado para: %s", ALLOWED_ORIGINS)
 
-app = FastAPI(title="Little Tuty - Chatbot API")
+app = FastAPI(title="Little Tuty - Chatbot API", root_path="/chatbot")
 
 # só o site pode chamar a API pelo navegador
 app.add_middleware(

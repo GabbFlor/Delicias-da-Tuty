@@ -11,6 +11,7 @@ services:
     depends_on:
       - backend
       - frontend
+      - chatbot
     networks:
       - delicias-da-tuty
   
@@ -120,6 +121,28 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+  chatbot:
+    build:
+      context: ./chatbot/API
+      dockerfile: Dockerfile
+    container_name: DT-chatbot
+    restart: unless-stopped
+    working_dir: /app
+    environment:
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - BACKEND_URL=${BACKEND_URL}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS}
+    volumes:
+      - ./chatbot/API:/app
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    networks:
+      - delicias-da-tuty
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   mysql_data:
