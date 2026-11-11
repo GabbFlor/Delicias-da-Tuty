@@ -26,6 +26,8 @@ public class AddressMapper {
         address.setCity(entity.getCity());
         address.setPostalCode(entity.getPostalCode());
         address.setState(entity.getState());
+        address.setLatitude(entity.getLatitude());
+        address.setLongitude(entity.getLongitude());
         address.setMainAddress(entity.getMainAddress());
 
         return address;
@@ -46,6 +48,8 @@ public class AddressMapper {
         entity.setCity(domain.getCity());
         entity.setPostalCode(domain.getPostalCode());
         entity.setState(domain.getState());
+        entity.setLatitude(domain.getLatitude());
+        entity.setLongitude(domain.getLongitude());
         entity.setMainAddress(domain.getMainAddress());
 
         return entity;
