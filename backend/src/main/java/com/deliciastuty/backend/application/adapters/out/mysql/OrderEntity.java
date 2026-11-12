@@ -59,4 +59,7 @@ public class OrderEntity {
 
     @Column(name = "totalValue", precision = 10, scale = 2)
     private BigDecimal totalValue;
+
+    @Column(name = "shippingCost", precision = 10, scale = 2)
+    private BigDecimal shippingCost;
 }

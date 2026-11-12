@@ -31,4 +31,6 @@ public class Order {
     private User user;
 
     private BigDecimal totalValue;
+
+    private BigDecimal shippingCost;
 }

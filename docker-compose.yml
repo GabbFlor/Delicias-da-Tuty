@@ -66,6 +66,7 @@ services:
       - DELIVERY_KM_TAX=${DELIVERY_KM_TAX}
       - DELIVERY_MINUTE_TAX=${DELIVERY_MINUTE_TAX}
       - MIN_DELIVERY_FEE=${MIN_DELIVERY_FEE}
+      - MIN_VALUE_TO_DISCOUNT_SHIPPING=${MIN_VALUE_TO_DISCOUNT_SHIPPING}
     volumes:
       - ./backend:/app
       - maven_cache:/root/.m2

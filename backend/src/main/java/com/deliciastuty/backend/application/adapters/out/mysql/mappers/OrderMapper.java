@@ -24,6 +24,7 @@ public class OrderMapper {
         order.setAddress(addressMapper.toDomain(entity.getAddress()));
         order.setUser(userMapper.toDomain(entity.getUser()));
         order.setTotalValue(entity.getTotalValue());
+        order.setShippingCost(entity.getShippingCost());
 
         return order;
     }
@@ -41,6 +42,7 @@ public class OrderMapper {
         entity.setAddress(addressMapper.toEntity(order.getAddress()));
         entity.setUser(userMapper.toEntity(order.getUser()));
         entity.setTotalValue(order.getTotalValue());
+        entity.setShippingCost(order.getShippingCost());
 
         return entity;
     }

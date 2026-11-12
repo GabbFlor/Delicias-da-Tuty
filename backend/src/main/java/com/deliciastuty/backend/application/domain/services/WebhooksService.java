@@ -9,6 +9,8 @@ import com.deliciastuty.backend.application.domain.ports.out.OrderOutputPort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class WebhooksService implements WebhooksUseCases {
@@ -24,7 +26,15 @@ public class WebhooksService implements WebhooksUseCases {
 
         switch (bodyDTO.eventType()) {
             case "paid":
-                paymentUseCases.successfullyPayment(order, bodyDTO.amount(), bodyDTO.paidAmount(), bodyDTO.receiptUrl());
+                Integer shippingValueCents = extractShippingCents(bodyDTO.items());
+
+                paymentUseCases.successfullyPayment(
+                        order,
+                        bodyDTO.amount(),
+                        bodyDTO.paidAmount(),
+                        shippingValueCents,
+                        bodyDTO.receiptUrl());
+
                 break;
             case "canceled":
                 paymentUseCases.cancelledPayment(order);
@@ -35,5 +45,17 @@ public class WebhooksService implements WebhooksUseCases {
             default:
                 throw new UnprocessableWebhookException("metod is not valid");
         }
+    }
+
+    private Integer extractShippingCents(List<AddPaymentWebhookDTO.WebhookItemDTO> items) {
+        if (items == null || items.isEmpty()) {
+            return 0;
+        }
+
+        return items.stream()
+                .filter(item -> "Frete".equalsIgnoreCase(item.description()))
+                .map(AddPaymentWebhookDTO.WebhookItemDTO::price)
+                .findFirst()
+                .orElse(0);
     }
 }

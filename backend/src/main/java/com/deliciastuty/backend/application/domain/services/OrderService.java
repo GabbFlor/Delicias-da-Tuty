@@ -1,16 +1,19 @@
 package com.deliciastuty.backend.application.domain.services;
 
 import com.deliciastuty.backend.application.adapters.in.DTOs.address.AddAddressResponseDTO;
+import com.deliciastuty.backend.application.adapters.in.DTOs.delivery.CalcDeliveryFeeResponseDTO;
 import com.deliciastuty.backend.application.adapters.in.DTOs.order.*;
 import com.deliciastuty.backend.application.domain.enums.DeliveryType;
 import com.deliciastuty.backend.application.domain.enums.StatusOrder;
 import com.deliciastuty.backend.application.domain.enums.UserRoles;
 import com.deliciastuty.backend.application.domain.exceptions.*;
 import com.deliciastuty.backend.application.domain.objects.*;
+import com.deliciastuty.backend.application.domain.ports.in.DeliveryUseCases;
 import com.deliciastuty.backend.application.domain.ports.in.OrderUseCases;
 import com.deliciastuty.backend.application.domain.ports.out.*;
 import com.deliciastuty.backend.application.domain.ports.out.dto.PaymentItemParam;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,11 +33,19 @@ public class OrderService implements OrderUseCases {
     private final OrderOutputPort orderOutputPort;
     private final OrderItemsOutputPort orderItemsOutputPort;
     private final InfinitePayOutputPort infinitePayOutputPort;
+    private final DeliveryUseCases deliveryUseCases;
+
+    @Value("${MIN_VALUE_TO_DISCOUNT_SHIPPING}")
+    private BigDecimal minValueToDiscountShipping;
 
     @Override
     @Transactional
     public CreateOrderResponseDTO createOrder(CreateOrderDTO body, User user) {
         Address userAddress = null;
+        BigDecimal totalValue = BigDecimal.ZERO;
+        BigDecimal shipValue = null;
+        List<OrderItems> orderItemsToSave = new ArrayList<>();
+        List<PaymentItemParam> paymentItemParamsList = new ArrayList<>();
 
         if (body.deliveryType() == DeliveryType.DELIVERY) {
             if (!addressOutputPort.userHasAddress(user.getId())) throw new AddressRequiredException();
@@ -45,10 +56,6 @@ public class OrderService implements OrderUseCases {
 
         // gera o uuid da order antes de mandar para o DB para tbm ser utilizada na geracao do link de pagamento
         String orderId = UUID.randomUUID().toString();
-
-        BigDecimal totalValue = BigDecimal.ZERO;
-        List<OrderItems> orderItemsToSave = new ArrayList<>();
-        List<PaymentItemParam> paymentItemParamsList = new ArrayList<>();
 
         // verifica um por um se existe e se tem estoque
         for (OrderTemplate item : body.data()) {
@@ -86,6 +93,29 @@ public class OrderService implements OrderUseCases {
 
         totalValue = totalValue.setScale(2, RoundingMode.HALF_UP);
 
+        if (body.deliveryType() == DeliveryType.DELIVERY) {
+            // calcula o valor do frete
+            CalcDeliveryFeeResponseDTO calcDeliveryFeeResponseDTO = deliveryUseCases.calculateDeliveryFee(body.address_id(), user.getId());
+            shipValue = calcDeliveryFeeResponseDTO.deliveryFee();
+
+            // verifica se o total dos produtos atingiu o valor minimo para desconto de frete
+            if (totalValue.compareTo(minValueToDiscountShipping) >= 0) {
+                shipValue = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+            }
+
+            // só envia o item "Frete" para o gateway e soma no total se houver valor cobrado (> 0)
+            if (shipValue.compareTo(BigDecimal.ZERO) > 0) {
+                PaymentItemParam paymentItemParam = new PaymentItemParam(
+                        1,
+                        shipValue.multiply(BigDecimal.valueOf(100)).intValue(),
+                        "Frete"
+                );
+                paymentItemParamsList.add(paymentItemParam);
+
+                totalValue = totalValue.add(shipValue);
+            }
+        }
+
         String paymentUrl;
         paymentUrl = infinitePayOutputPort.createPaymentLink(orderId, paymentItemParamsList, user, body.deliveryType(), userAddress);
 
@@ -100,6 +130,7 @@ public class OrderService implements OrderUseCases {
                         .address(userAddress)
                         .user(user)
                         .totalValue(totalValue)
+                        .shippingCost(shipValue)
                         .build()
         );
 
@@ -114,6 +145,7 @@ public class OrderService implements OrderUseCases {
                 orderDB.getId(),
                 orderDB.getStatus(),
                 orderDB.getTotalValue(),
+                orderDB.getShippingCost(),
                 orderDB.getPaymentUrl(),
                 orderDB.getDeliveryType(),
                 orderDB.getAddress() != null ? new AddAddressResponseDTO(orderDB.getAddress()) : null,
@@ -150,6 +182,7 @@ public class OrderService implements OrderUseCases {
                 order.getStatus(),
                 order.getDeliveryType(),
                 order.getTotalValue(),
+                order.getShippingCost(),
                 order.getPaymentUrl(),
                 order.getDate(),
                 order.getTime(),
