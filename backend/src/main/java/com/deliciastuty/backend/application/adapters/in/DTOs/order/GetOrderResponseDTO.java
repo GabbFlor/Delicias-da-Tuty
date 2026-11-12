@@ -14,6 +14,7 @@ public record GetOrderResponseDTO(
         StatusOrder status,
         DeliveryType deliveryType,
         BigDecimal totalValue,
+        BigDecimal shippingValue,
         String paymentUrl,
         LocalDate date,
         LocalTime time,

@@ -4,6 +4,8 @@ import com.deliciastuty.backend.application.domain.enums.BrazilianState;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
+
 @Getter
 @Setter
 @AllArgsConstructor
@@ -53,6 +55,12 @@ public class AddressEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "state", length = 2)
     private BrazilianState state;
+
+    @Column(name = "latitude", precision = 10, scale = 8) //pode ser null
+    private BigDecimal latitude;
+
+    @Column(name = "longitude", precision = 10, scale = 8) //pode ser null
+    private BigDecimal longitude;
 
     @Column(name = "mainAddress")
     private Boolean mainAddress;

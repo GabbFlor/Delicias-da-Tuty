@@ -27,19 +27,21 @@ public class PaymentService implements PaymentUseCases {
 
     @Override
     @Transactional
-    public void successfullyPayment(Order order, Integer grossValueCents, Integer netValueCents, String receiptUrl) {
+    public void successfullyPayment(Order order, Integer grossValueCents, Integer netValueCents, Integer shippingValueCents, String receiptUrl) {
         // garantindo indepondencia
         if (order.getStatus() != StatusOrder.PENDING_PAYMENT) return;
 
 
         BigDecimal grossValue = centsToBigDecimal(grossValueCents);
         BigDecimal netValue = centsToBigDecimal(netValueCents);
+        BigDecimal shippingCost = centsToBigDecimal(shippingValueCents);
 
         Payment payment = Payment.builder()
                 .order(order)
                 .receiptUrl(receiptUrl)
                 .grossValue(grossValue)
                 .netValue(netValue)
+                .shippingCost(shippingCost)
                 .build();
 
         paymentOutputPort.save(payment);

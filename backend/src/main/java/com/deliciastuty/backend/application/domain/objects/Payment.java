@@ -23,7 +23,6 @@ public class Payment {
     // valor liquido
     private BigDecimal netValue;
 
-    // frete
     private BigDecimal shippingCost;
 
     private LocalDateTime createdAt;

@@ -13,6 +13,7 @@ public record CreateOrderResponseDTO(
         String orderId,
         StatusOrder status,
         BigDecimal totalAmount,
+        BigDecimal shippingValue,
         String paymentUrl,
         DeliveryType deliveryType,
         AddAddressResponseDTO addressSelected,
