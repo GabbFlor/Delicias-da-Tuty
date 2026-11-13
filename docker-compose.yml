@@ -8,6 +8,7 @@ services:
       - "80:80"
     volumes:
       - ./nginx/nginx.dev.conf:/etc/nginx/nginx.conf:ro
+      - ./uploads:/var/www/uploads:ro
     depends_on:
       - backend
       - frontend
@@ -67,9 +68,11 @@ services:
       - DELIVERY_MINUTE_TAX=${DELIVERY_MINUTE_TAX}
       - MIN_DELIVERY_FEE=${MIN_DELIVERY_FEE}
       - MIN_VALUE_TO_DISCOUNT_SHIPPING=${MIN_VALUE_TO_DISCOUNT_SHIPPING}
+      - UPLOAD_DIR=/app/uploads
     volumes:
       - ./backend:/app
       - maven_cache:/root/.m2
+      - ./uploads:/app/uploads
     depends_on:
       mysql:
         condition: service_healthy

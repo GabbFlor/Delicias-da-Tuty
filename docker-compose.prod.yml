@@ -12,6 +12,7 @@ services:
     volumes:
       - ./nginx/nginx.prod.conf:/etc/nginx/nginx.conf:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro
+      - uploads_data:/var/www/uploads:ro
     depends_on:
       - backend
       - chatbot
@@ -55,6 +56,9 @@ services:
       - DELIVERY_MINUTE_TAX=${DELIVERY_MINUTE_TAX}
       - MIN_DELIVERY_FEE=${MIN_DELIVERY_FEE}
       - MIN_VALUE_TO_DISCOUNT_SHIPPING=${MIN_VALUE_TO_DISCOUNT_SHIPPING}
+      - UPLOAD_DIR=/app/uploads
+    volumes:
+      - uploads_data:/app/uploads
     depends_on:
       mysql:
         condition: service_healthy
@@ -136,6 +140,7 @@ volumes:
   mysql_data:
   maven_cache:
   redis_data:
+  uploads_data:
 
 networks:
   delicias-da-tuty:
