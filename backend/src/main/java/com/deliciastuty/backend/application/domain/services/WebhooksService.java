@@ -21,7 +21,7 @@ public class WebhooksService implements WebhooksUseCases {
     @Override
     public void processPayment(AddPaymentWebhookDTO bodyDTO) {
         // verifica validade de "order_nsu"
-        Order order = orderOutputPort.findById(bodyDTO.orderNsu()).orElseThrow(() ->
+        Order order = orderOutputPort.findBySecretIdentifier(bodyDTO.orderNsu()).orElseThrow(() ->
                 new UnprocessableWebhookException("order_nsu is not valid"));
 
         switch (bodyDTO.eventType()) {

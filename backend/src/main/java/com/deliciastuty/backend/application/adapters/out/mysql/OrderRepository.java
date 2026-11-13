@@ -33,6 +33,11 @@ public class OrderRepository implements OrderOutputPort {
     }
 
     @Override
+    public Optional<Order> findBySecretIdentifier(String secretIdentifier) {
+        return orderJpa.findBySecretIdentifier(secretIdentifier).map(orderMapper::toDomain);
+    }
+
+    @Override
     public List<Order> findExpiredOrders(LocalDateTime threshold) {
         return orderJpa.findExpiredPendingOrder(threshold)
                 .stream()

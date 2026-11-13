@@ -116,8 +116,11 @@ public class OrderService implements OrderUseCases {
             }
         }
 
+        // gera identificador secreto e não retornado no endpoint para o usuario
+        String secretIdentifier = UUID.randomUUID().toString();
+
         String paymentUrl;
-        paymentUrl = infinitePayOutputPort.createPaymentLink(orderId, paymentItemParamsList, user, body.deliveryType(), userAddress);
+        paymentUrl = infinitePayOutputPort.createPaymentLink(secretIdentifier, paymentItemParamsList, user, body.deliveryType(), userAddress);
 
         Order orderDB = orderOutputPort.save(
                 Order.builder()
@@ -130,6 +133,7 @@ public class OrderService implements OrderUseCases {
                         .address(userAddress)
                         .user(user)
                         .totalValue(totalValue)
+                        .secretIdentifier(secretIdentifier)
                         .shippingCost(shipValue)
                         .build()
         );
