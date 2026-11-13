@@ -19,4 +19,6 @@ public interface OrderJpa extends JpaRepository<OrderEntity, String> {
             AND TIMESTAMP(o.date, o.time) <= :threshold
             """)
     List<OrderEntity> findExpiredPendingOrder(@Param("threshold")LocalDateTime threshold);
+
+    Optional<OrderEntity> findBySecretIdentifier(String secretIdentifier);
 }

@@ -13,5 +13,7 @@ public interface OrderOutputPort {
 
     Optional<Order> findById(String id);
 
+    Optional<Order> findBySecretIdentifier(String secretIdentifier);
+
     List<Order> findExpiredOrders(LocalDateTime threshold);
 }

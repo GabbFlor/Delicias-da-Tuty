@@ -32,5 +32,7 @@ public class Order {
 
     private BigDecimal totalValue;
 
+    private String secretIdentifier;
+
     private BigDecimal shippingCost;
 }
