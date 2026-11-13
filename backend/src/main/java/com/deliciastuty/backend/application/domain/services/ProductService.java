@@ -2,6 +2,7 @@ package com.deliciastuty.backend.application.domain.services;
 
 import com.deliciastuty.backend.application.adapters.in.DTOs.product.AddProductDTO;
 import com.deliciastuty.backend.application.adapters.in.DTOs.product.AddProductResponseDTO;
+import com.deliciastuty.backend.application.domain.ports.out.FileStorageOutputPort;
 import com.deliciastuty.backend.application.domain.ports.out.ProductOutputPort;
 import com.deliciastuty.backend.application.domain.enums.ProductType;
 import com.deliciastuty.backend.application.domain.exceptions.ProductNotFoundException;
@@ -11,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 
@@ -18,6 +20,7 @@ import java.math.BigDecimal;
 @RequiredArgsConstructor
 public class ProductService implements ProductUseCases {
     private final ProductOutputPort productOutputPort;
+    private final FileStorageOutputPort fileStorageOutputPort;
 
     @Override
     public AddProductResponseDTO insertNewProduct(AddProductDTO productDTO) {
@@ -66,5 +69,21 @@ public class ProductService implements ProductUseCases {
         productOutputPort.save(productDB);
 
         return new AddProductResponseDTO(productDB);
+    }
+
+    @Override
+    public AddProductResponseDTO updateProductImage(String id, MultipartFile file) {
+        Product productDB = productOutputPort.findOneById(id).orElseThrow(() ->
+                new ProductNotFoundException("The product with these parameters was not found"));
+
+        if (productDB.getImageUrl() != null) {
+            fileStorageOutputPort.deleteFileByUrl(productDB.getImageUrl());
+        }
+
+        String newImageUrl = fileStorageOutputPort.saveProductImage(file);
+        productDB.setImageUrl(newImageUrl);
+
+        Product updatedProduct = productOutputPort.save(productDB);
+        return new AddProductResponseDTO(updatedProduct);
     }
 }

@@ -104,6 +104,13 @@ public class RestExceptionHandler {
         );
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<RestErrorMessageDTO> IllegalArgument(IllegalArgumentException e) {
+        return ResponseEntity.status(400).body(
+                new RestErrorMessageDTO(400, "Bad request", e.getMessage())
+        );
+    }
+
     @ExceptionHandler(MfaNotActiveException.class)
     public ResponseEntity<RestErrorMessageDTO> mfaIsNotActive(MfaNotActiveException e) {
         return ResponseEntity.status(409).body(

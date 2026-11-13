@@ -1,6 +1,21 @@
 version: '3.8'
 
 services:
+  # Roda uma vez, cria /uploads/products e ajusta o dono do volume, depois sai.
+  # O backend só sobe depois que ele termina com sucesso.
+  uploads-init:
+    image: alpine
+    container_name: DT-uploads-init
+    user: "0:0"
+    command: >
+      sh -c "mkdir -p /uploads/products &&
+             chown -R ${UID:-1000}:${GID:-1000} /uploads &&
+             chmod -R 775 /uploads"
+    volumes:
+      - uploads_data:/uploads
+    networks:
+      - delicias-da-tuty
+
   nginx:
     image: nginx:alpine
     container_name: DT-nginx
@@ -8,14 +23,14 @@ services:
       - "80:80"
     volumes:
       - ./nginx/nginx.dev.conf:/etc/nginx/nginx.conf:ro
-      - ./uploads:/var/www/uploads:ro
+      - uploads_data:/var/www/uploads:ro
     depends_on:
       - backend
       - frontend
       - chatbot
     networks:
       - delicias-da-tuty
-  
+
   frontend:
     build:
       context: ./frontend
@@ -32,7 +47,7 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
-  
+
   backend:
     image: eclipse-temurin:25-jdk
     container_name: DT-backend
@@ -72,8 +87,10 @@ services:
     volumes:
       - ./backend:/app
       - maven_cache:/root/.m2
-      - ./uploads:/app/uploads
+      - uploads_data:/app/uploads
     depends_on:
+      uploads-init:
+        condition: service_completed_successfully
       mysql:
         condition: service_healthy
       redis:
@@ -159,6 +176,7 @@ volumes:
   mysql_data:
   maven_cache:
   redis_data:
+  uploads_data:
 
 networks:
   delicias-da-tuty:

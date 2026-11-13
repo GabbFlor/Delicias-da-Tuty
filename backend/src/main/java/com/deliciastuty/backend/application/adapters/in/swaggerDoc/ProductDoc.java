@@ -5,6 +5,7 @@ import com.deliciastuty.backend.application.adapters.in.DTOs.product.AddProductR
 import com.deliciastuty.backend.application.adapters.in.DTOs.RestErrorMessageDTO;
 import com.deliciastuty.backend.application.domain.enums.ProductType;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -21,6 +22,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 
@@ -130,5 +132,25 @@ public interface ProductDoc {
     ResponseEntity<AddProductResponseDTO> editProductById(
             @PathVariable("id") String id,
             @RequestBody @Valid AddProductDTO bodyDTO
+    );
+
+    @Operation(
+            summary = "Adiciona imagem para um produto",
+            description = "Atualiza ou adiciona a imagem de um produto",
+            security = @SecurityRequirement(name = "bearerAuth")
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "Imagem adicionada com sucesso.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = AddProductResponseDTO.class))
+    )
+    @ApiResponse(
+            responseCode = "400",
+            description = "Formato de imagem inválido.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = RestErrorMessageDTO.class))
+    )
+    ResponseEntity<AddProductResponseDTO> uploadProductImage(
+            String id,
+            @Parameter(description = "Arquivo de imagem (JPEG, PNG ou WEBP)") MultipartFile file
     );
 }
