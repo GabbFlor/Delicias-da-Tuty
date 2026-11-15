@@ -1,0 +1,159 @@
+.produto-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border: 2px solid var(--borda);
+  border-radius: 28px;
+}
+
+.produto-form h2 {
+  margin: 0 0 4px;
+  text-align: center;
+  font-size: 1.3rem;
+}
+
+.produto-linha {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.produto-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  font-size: 0.9rem;
+}
+
+.produto-campo b {
+  color: #e03131;
+}
+
+.produto-campo input[type="text"],
+.produto-campo input[type="number"],
+.produto-campo select,
+.produto-campo textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--borda);
+  border-radius: 14px;
+  background: white;
+  font-family: inherit;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.produto-campo textarea {
+  resize: vertical;
+}
+
+.produto-campo input:focus,
+.produto-campo select:focus,
+.produto-campo textarea:focus {
+  border-color: var(--rosa);
+}
+
+.produto-campo [aria-invalid="true"] {
+  border-color: #e03131;
+}
+
+.produto-erro {
+  color: #e03131;
+  font-size: 0.75rem;
+}
+
+/* Interruptor Ativo/Inativo: um checkbox escondido + um "trilho" desenhado em CSS */
+.produto-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.produto-switch input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.produto-trilho {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: #c9c9c9;
+  transition: background 0.2s;
+}
+
+.produto-trilho::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: white;
+  transition: transform 0.2s;
+}
+
+.produto-switch input:checked + .produto-trilho {
+  background: #1fbf55;
+}
+
+.produto-switch input:checked + .produto-trilho::after {
+  transform: translateX(18px);
+}
+
+.produto-switch input:focus-visible + .produto-trilho {
+  outline: 2px solid var(--rosa);
+  outline-offset: 2px;
+}
+
+.produto-botoes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.produto-botao {
+  width: 100%;
+  padding: 11px;
+  border: 2px solid var(--rosa);
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.produto-botao.principal {
+  background: var(--rosa);
+  color: white;
+}
+
+.produto-botao.principal:hover {
+  background: white;
+  color: var(--rosa);
+}
+
+.produto-botao.secundario {
+  background: white;
+  color: var(--rosa);
+}
+
+.produto-botao.secundario:hover {
+  background: var(--rosa-claro);
+}
+
+.produto-linha.preco .produto-campo > span {
+  display: flex;
+  align-items: flex-end;
+  min-height: 2.6em;
+}
