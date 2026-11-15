@@ -1,0 +1,18 @@
+.admin-grafico-card {
+  border: 2px solid var(--borda);
+  border-radius: 24px;
+  padding: 20px;
+}
+
+.admin-grafico-titulo {
+  margin: 0 0 16px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--rosa);
+}
+
+/* O ResponsiveContainer precisa de um pai com altura definida, senão o gráfico não aparece */
+.admin-grafico-area {
+  width: 100%;
+  height: 300px;
+}
