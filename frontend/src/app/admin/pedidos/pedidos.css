@@ -1,0 +1,216 @@
+.pedidos-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* Com um pedido aberto, aparece a coluna do painel à direita */
+.pedidos-layout.com-painel {
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+
+/* ---------- Abas ---------- */
+.pedidos-abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 24px 0 16px;
+}
+
+.pedidos-aba {
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 1rem;
+  color: #333;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.pedidos-aba:hover {
+  color: var(--rosa);
+}
+
+.pedidos-aba.ativa {
+  color: var(--rosa);
+  font-weight: 700;
+  border-bottom-color: var(--rosa);
+}
+
+/* ---------- Busca e filtro ---------- */
+.pedidos-busca-linha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.pedidos-busca {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #e5e5e5;
+}
+
+.pedidos-busca input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: none;
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.pedidos-filtro {
+  position: relative;
+}
+
+.pedidos-filtro-botao {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 999px;
+  background: #e5e5e5;
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.pedidos-filtro-botao:hover {
+  background: var(--rosa-claro);
+  color: var(--rosa);
+}
+
+.pedidos-filtro-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 10;
+  width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 2px solid var(--borda);
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.pedidos-filtro-menu label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.pedidos-filtro-menu select {
+  padding: 8px;
+  border: 1.5px solid var(--rosa);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+.pedidos-filtro-limpar {
+  background: none;
+  border: none;
+  color: var(--rosa);
+  font-family: inherit;
+  font-size: 0.8rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- Tabela ---------- */
+.pedidos-linha {
+  display: grid;
+  grid-template-columns: 0.8fr 1.1fr 1.5fr 1fr 1.8fr 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 24px;
+  text-align: left;
+}
+
+.pedidos-linha > * {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pedidos-cabecalho {
+  padding-top: 0;
+  padding-bottom: 8px;
+  color: #555;
+}
+
+.pedidos-item {
+  width: 100%;
+  margin-bottom: 12px;
+  border: 2px solid var(--borda);
+  border-radius: 999px;
+  background: white;
+  color: inherit;
+  font-family: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.pedidos-item:hover {
+  border-color: var(--rosa);
+  background: #fdf5f5;
+}
+
+.pedidos-item.selecionado {
+  border-color: var(--rosa);
+  background: var(--rosa-claro);
+}
+
+.pedidos-vazio {
+  padding: 24px;
+  text-align: center;
+  color: #777;
+}
+
+.pedidos-ver-mais {
+  display: block;
+  margin: 8px auto 0;
+  padding: 10px 22px;
+  border: 2px solid var(--rosa);
+  border-radius: 12px;
+  background: white;
+  color: var(--rosa);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.pedidos-ver-mais:hover {
+  background: var(--rosa-claro);
+}
+
+/* ---------- Imprimir pedido: só o painel do pedido sai no papel ---------- */
+@media print {
+  .pedidos-topo,
+  .pedidos-principal {
+    display: none !important;
+  }
+
+  .pedidos-layout.com-painel {
+    display: block;
+  }
+}

@@ -1,0 +1,162 @@
+.pedido-detalhes {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pedido-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pedido-topo h2 {
+  margin: 0;
+  color: var(--rosa);
+  font-size: 1.3rem;
+}
+
+.pedido-fechar {
+  background: none;
+  border: none;
+  color: var(--rosa);
+  font-size: 1.1rem;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.pedido-fechar:hover {
+  background: var(--rosa-claro);
+}
+
+.pedido-card {
+  border: 2px solid var(--borda);
+  border-radius: 24px;
+  padding: 18px 20px;
+  font-size: 0.9rem;
+}
+
+.pedido-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.pedido-card p {
+  margin: 0 0 6px;
+}
+
+.pedido-nome {
+  font-weight: 700;
+}
+
+.pedido-divisor {
+  border: none;
+  border-top: 1px solid var(--borda);
+  margin: 12px 0;
+}
+
+.pedido-itens {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pedido-itens li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pedido-itens small {
+  display: block;
+  color: #777;
+}
+
+.pedido-totais {
+  border-top: 1px solid var(--borda);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pedido-total-linha {
+  display: flex;
+  justify-content: space-between;
+}
+
+.pedido-total-linha.final {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--borda);
+  font-size: 1rem;
+}
+
+.pedido-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.pedido-botao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px;
+  border: 2px solid var(--rosa);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.pedido-botao.principal {
+  background: var(--rosa);
+  color: white;
+}
+
+.pedido-botao.principal:hover {
+  background: white;
+  color: var(--rosa);
+}
+
+.pedido-botao.secundario {
+  background: white;
+  color: var(--rosa);
+}
+
+.pedido-botao.secundario:hover {
+  background: var(--rosa-claro);
+}
+
+.pedido-botao.perigo {
+  background: white;
+  border-color: #e03131;
+  color: #e03131;
+}
+
+.pedido-botao.perigo:hover {
+  background: #ffe3e3;
+}
+
+/* Ao imprimir, os botões ficam de fora */
+@media print {
+  .pedido-acoes,
+  .pedido-fechar {
+    display: none !important;
+  }
+}
