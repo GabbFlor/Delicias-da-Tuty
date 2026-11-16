@@ -1,9 +1,9 @@
 import StatCard from "@/components/admin/StatCard/StatCard";
-import GraficoReceita from "@/components/admin/GraficoReceita/GraficoReceita";
-import GraficoCategorias from "@/components/admin/GraficoCategorias/GraficoCategorias";
-import GraficoTopProdutos from "@/components/admin/GraficoTopProdutos/GraficoTopProdutos";
-import GraficoFaturamentoCategoria from "@/components/admin/GraficoFaturamentoCategoria/GraficoFaturamentoCategoria";
-import BotaoExportarPdf from "@/components/admin/BotaoExportarPdf/BotaoExportarPdf";
+import GraficoReceita from "@/components/admin/Dashboard/GraficoReceita/GraficoReceita";
+import GraficoCategorias from "@/components/admin/Dashboard/GraficoCategorias/GraficoCategorias";
+import GraficoTopProdutos from "@/components/admin/Dashboard/GraficoTopProdutos/GraficoTopProdutos";
+import GraficoFaturamentoCategoria from "@/components/admin/Dashboard/GraficoFaturamentoCategoria/GraficoFaturamentoCategoria";
+import BotaoExportarPdf from "@/components/admin/Dashboard/BotaoExportarPdf/BotaoExportarPdf";
 import { calcularCards } from "@/data/dashboard";
 
 export const metadata = {

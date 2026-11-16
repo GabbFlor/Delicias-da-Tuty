@@ -3,7 +3,10 @@
 //
 // Hoje a lista vem de um arquivo de exemplo. Quando o backend estiver pronto,
 // é só trocar esta importação pela lista de pedidos que vier da API.
-import pedidos from "./pedidos-exemplo.json";
+import todosOsPedidos from "./pedidos-exemplo.json";
+
+// Pedidos cancelados não entram nas contas do dashboard.
+const pedidos = todosOsPedidos.filter((p) => p.status !== "cancelado");
 
 const NOMES_MES = ["jan.", "fev.", "mar.", "abr.", "mai.", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."];
 
@@ -28,7 +31,7 @@ function calcularReceitaMensal() {
 
   return meses.map((mes) => {
     const pedidosDoMes = pedidos.filter((p) => mesDoPedido(p) === mes);
-    pedidosDoMes.forEach((p) => clientesJaVistos.add(p.cliente));
+    pedidosDoMes.forEach((p) => clientesJaVistos.add(p.clienteId));
 
     return {
       mes: NOMES_MES[Number(mes.slice(5)) - 1],

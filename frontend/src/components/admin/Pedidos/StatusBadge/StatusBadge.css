@@ -1,0 +1,47 @@
+.admin-badge {
+  display: inline-block;
+  padding: 3px 12px;
+  border: 1.5px solid;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.admin-badge-novo {
+  background: #ead9fc;
+  border-color: #8e3dff;
+  color: #5a1fb3;
+}
+
+.admin-badge-aguardando_pagamento {
+  background: #e1edfb;
+  border-color: #1a56c4;
+  color: #12408f;
+}
+
+.admin-badge-em_producao,
+.admin-badge-pendente {
+  background: #fff4c2;
+  border-color: #f2c200;
+  color: #7a5d00;
+}
+
+.admin-badge-pronto,
+.admin-badge-pago {
+  background: #d9f7de;
+  border-color: #1f9d3a;
+  color: #13692a;
+}
+
+.admin-badge-entregue {
+  background: #e9ecef;
+  border-color: #868e96;
+  color: #495057;
+}
+
+.admin-badge-cancelado {
+  background: #ffe3e3;
+  border-color: #e03131;
+  color: #a61e1e;
+}
