@@ -68,7 +68,14 @@ public interface ProductDoc {
 
     @Operation(
             summary = "Busca produtos com filtros e paginação",
-            description = "Retorna somente produtos ativos no banco de dados, podendo ser filtrados por nome, valor mínimo e máximo, e pelo tipo."
+            description = """
+                    Retorna somente produtos ativos no banco de dados, podendo ser filtrados por nome, valor mínimo e máximo, e pelo tipo.
+                    
+                    ***Importante:***
+                    Sobre a imagem do produto, da forma que ela retorna (/uploads/products/3bf[...].jpg) só funcionará direto na tag imagem do frontend se ele estiver rodando dentro do docker compose.
+                    
+                    Caso o frontend esteja rodando fora do container, será necessário adicionar a url da aplicação antes do "/uploads" ficando algo como "http://localhost/uploads...", porém se estiver dentro do container, apenas colocar "/uploads" dentro da tag <img> já basta para funcionar.
+                    """
     )
     @ApiResponse(
             responseCode = "200",
@@ -95,7 +102,14 @@ public interface ProductDoc {
 
     @Operation(
             summary = "Busca um único produto",
-            description = "Retorna um único produto filtrando-o por seu id."
+            description = """
+                    Retorna um único produto filtrando-o por seu id.
+                    
+                    ***Importante:***
+                    Sobre a imagem do produto, da forma que ela retorna (/uploads/products/3bf[...].jpg) só funcionará direto na tag imagem do frontend se ele estiver rodando dentro do docker compose.
+                    
+                    Caso o frontend esteja rodando fora do container, será necessário adicionar a url da aplicação antes do "/uploads" ficando algo como "http://localhost/uploads...", porém se estiver dentro do container, apenas colocar "/uploads" dentro da tag <img> já basta para funcionar.
+                    """
     )
     @ApiResponse(
             responseCode = "200",
