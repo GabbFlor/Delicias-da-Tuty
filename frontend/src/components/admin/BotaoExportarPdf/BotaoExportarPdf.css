@@ -1,0 +1,31 @@
+.admin-exportar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+.admin-exportar-botao {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border: 2px solid var(--rosa-claro);
+  border-radius: 12px;
+  background: var(--rosa-claro);
+  color: var(--rosa);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.admin-exportar-botao:hover {
+  background: var(--rosa);
+  border-color: var(--rosa);
+  color: white;
+}
+
+.admin-exportar-botao:active {
+  transform: scale(0.97);
+}

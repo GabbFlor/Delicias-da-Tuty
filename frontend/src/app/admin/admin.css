@@ -1,0 +1,130 @@
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap");
+
+/* Variáveis do admin. Ficam dentro de .admin-layout para não vazar para o site. */
+.admin-layout {
+  --rosa: #b8696b;
+  --rosa-claro: #f8dede;
+  --borda: #d9d9d9;
+
+  display: flex;
+  min-height: 100vh;
+  font-family: "Montserrat", sans-serif;
+}
+
+.admin-conteudo {
+  flex: 1;
+  padding: 24px 32px;
+}
+
+.admin-layout main {
+  margin-top: 8px;
+}
+
+.admin-titulo {
+  color: var(--rosa);
+  font-size: 2.4rem;
+  font-weight: 400;
+  margin: 0;
+}
+
+.admin-subtitulo {
+  font-size: 1.2rem;
+  margin: 4px 0 24px;
+}
+
+.admin-cards {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.admin-graficos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+/* Espaço entre as duas linhas de gráficos na tela */
+.admin-graficos-pagina2 {
+  margin-top: 16px;
+}
+
+/* Título que só aparece no PDF (na tela normal fica escondido) */
+.admin-so-impressao {
+  display: none;
+}
+
+/* Regras que valem SOMENTE na hora de imprimir / salvar como PDF */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+
+  /* Esconde o que não deve ir para o PDF */
+  .admin-sidebar,
+  .admin-topbar,
+  .admin-exportar,
+  .admin-saudacao {
+    display: none !important;
+  }
+
+  .admin-so-impressao {
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  /* Tira a divisão lateral: o conteúdo ocupa a página toda */
+  .admin-layout {
+    display: block;
+    min-height: auto;
+  }
+
+  .admin-conteudo {
+    padding: 0;
+  }
+
+  /* Mantém as cores (rosa dos gráficos, cards) na impressão */
+  .admin-layout {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Não deixa um gráfico ser cortado ao meio entre duas páginas */
+  .admin-grafico-card,
+  .admin-stat-card {
+    break-inside: avoid;
+  }
+
+  /* Os dois últimos gráficos começam numa página nova */
+  .admin-graficos-pagina2 {
+    break-before: page;
+    margin-top: 0;
+  }
+}
+
+/* Aplicadas pelo botão "Exportar pdf" logo antes de imprimir.
+   Fixa a largura do conteúdo para que os gráficos sejam desenhados
+   num tamanho que cabe na página A4 deitada. */
+body.admin-imprimindo .admin-conteudo {
+  box-sizing: border-box;
+  flex: none;
+  width: 1000px;
+}
+
+/* Os 4 cards ficam numa linha só, lado a lado */
+body.admin-imprimindo .admin-cards {
+  flex-wrap: nowrap;
+}
+
+body.admin-imprimindo .admin-stat-card {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  gap: 10px;
+}
+
+body.admin-imprimindo .admin-stat-variacao {
+  font-size: 0.65rem;
+}
