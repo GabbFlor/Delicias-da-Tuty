@@ -9,4 +9,6 @@ public interface OrderUseCases {
     CreateOrderResponseDTO createOrder(CreateOrderDTO body, User user);
 
     GetOrderResponseDTO getOneOrder(String id, User user);
+
+    CreateOrderResponseDTO advanceOrderStatus(String orderId);
 }

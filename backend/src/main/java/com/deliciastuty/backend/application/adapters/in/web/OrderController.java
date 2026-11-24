@@ -47,4 +47,13 @@ public class OrderController implements OrderDoc {
         GetOrderResponseDTO response = orderUseCases.getOneOrder(id, user);
         return ResponseEntity.status(200).body(response);
     }
+
+    @PatchMapping("/{id}/advance-status")
+    public ResponseEntity<CreateOrderResponseDTO> updateOrderStatus(
+            @PathVariable("id") String id
+    ) {
+        CreateOrderResponseDTO response = orderUseCases.advanceOrderStatus(id);
+
+        return ResponseEntity.status(200).body(response);
+    }
 }

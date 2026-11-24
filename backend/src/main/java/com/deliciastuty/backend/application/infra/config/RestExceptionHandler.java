@@ -125,6 +125,13 @@ public class RestExceptionHandler {
         );
     }
 
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<RestErrorMessageDTO> IllegalStateException(IllegalStateException e) {
+        return ResponseEntity.status(409).body(
+                new RestErrorMessageDTO(409, "Conflict", e.getMessage())
+        );
+    }
+
     @ExceptionHandler(AddressNotFoundException.class)
     public ResponseEntity<RestErrorMessageDTO> addressNotFound(AddressNotFoundException e) {
         return ResponseEntity.status(404).body(

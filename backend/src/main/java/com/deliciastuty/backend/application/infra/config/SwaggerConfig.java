@@ -39,6 +39,7 @@ public class SwaggerConfig {
 
             "/v1/order",
             "/v1/order/{id}",
+            "/v1/order/{id}/advance-status",
 
             "/v1/webhooks/payment"
     );
