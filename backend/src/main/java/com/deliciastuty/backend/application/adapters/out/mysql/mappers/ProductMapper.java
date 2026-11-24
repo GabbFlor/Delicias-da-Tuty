@@ -19,6 +19,7 @@ public class ProductMapper {
         product.setAmount(entity.getAmount());
         product.setDescription(entity.getDescription());
         product.setActive(entity.getActive());
+        product.setImageUrl(entity.getImageUrl());
         product.setCreatedAt(entity.getCreatedAt());
         product.setUpdatedAt(entity.getUpdatedAt());
 
@@ -38,6 +39,7 @@ public class ProductMapper {
         entity.setAmount(product.getAmount());
         entity.setDescription(product.getDescription());
         entity.setActive(product.getActive());
+        entity.setImageUrl(product.getImageUrl());
         entity.setCreatedAt(product.getCreatedAt());
         entity.setUpdatedAt(product.getUpdatedAt());
 

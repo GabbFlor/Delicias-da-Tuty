@@ -26,6 +26,8 @@ public class Product {
 
     private Boolean active;
 
+    private String imageUrl;
+
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;

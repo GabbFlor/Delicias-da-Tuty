@@ -14,6 +14,7 @@ public record AddProductResponseDTO(
         Integer amount,
         String description,
         Boolean active,
+        String imageUrl,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
 ) {
@@ -26,6 +27,7 @@ public record AddProductResponseDTO(
                 product.getAmount(),
                 product.getDescription(),
                 product.getActive(),
+                product.getImageUrl(),
                 product.getCreatedAt(),
                 product.getUpdatedAt()
         );

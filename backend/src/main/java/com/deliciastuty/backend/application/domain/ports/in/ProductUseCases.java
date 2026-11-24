@@ -5,6 +5,7 @@ import com.deliciastuty.backend.application.adapters.in.DTOs.product.AddProductR
 import com.deliciastuty.backend.application.domain.enums.ProductType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 
@@ -22,4 +23,6 @@ public interface ProductUseCases {
     );
 
     AddProductResponseDTO editProduct(String id, AddProductDTO productDTO);
+
+    AddProductResponseDTO updateProductImage(String id, MultipartFile file);
 }

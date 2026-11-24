@@ -11,8 +11,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.math.BigDecimal;
@@ -65,6 +67,16 @@ public class ProductController implements ProductDoc {
             @RequestBody @Valid AddProductDTO bodyDTO
     ) {
         AddProductResponseDTO response = productUseCases.editProduct(id, bodyDTO);
+        return ResponseEntity.status(200).body(response);
+    }
+
+    @Override
+    @PatchMapping(value = "/{id}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<AddProductResponseDTO> uploadProductImage(
+            @PathVariable("id") String id,
+            @RequestParam("file") MultipartFile file
+    ) {
+        AddProductResponseDTO response = productUseCases.updateProductImage(id, file);
         return ResponseEntity.status(200).body(response);
     }
 }

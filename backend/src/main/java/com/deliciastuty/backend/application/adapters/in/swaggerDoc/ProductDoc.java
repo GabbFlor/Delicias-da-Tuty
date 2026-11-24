@@ -5,6 +5,7 @@ import com.deliciastuty.backend.application.adapters.in.DTOs.product.AddProductR
 import com.deliciastuty.backend.application.adapters.in.DTOs.RestErrorMessageDTO;
 import com.deliciastuty.backend.application.domain.enums.ProductType;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -21,6 +22,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 
@@ -66,7 +68,14 @@ public interface ProductDoc {
 
     @Operation(
             summary = "Busca produtos com filtros e paginação",
-            description = "Retorna somente produtos ativos no banco de dados, podendo ser filtrados por nome, valor mínimo e máximo, e pelo tipo."
+            description = """
+                    Retorna somente produtos ativos no banco de dados, podendo ser filtrados por nome, valor mínimo e máximo, e pelo tipo.
+                    
+                    ***Importante:***
+                    Sobre a imagem do produto, da forma que ela retorna (/uploads/products/3bf[...].jpg) só funcionará direto na tag imagem do frontend se ele estiver rodando dentro do docker compose.
+                    
+                    Caso o frontend esteja rodando fora do container, será necessário adicionar a url da aplicação antes do "/uploads" ficando algo como "http://localhost/uploads...", porém se estiver dentro do container, apenas colocar "/uploads" dentro da tag <img> já basta para funcionar.
+                    """
     )
     @ApiResponse(
             responseCode = "200",
@@ -93,7 +102,14 @@ public interface ProductDoc {
 
     @Operation(
             summary = "Busca um único produto",
-            description = "Retorna um único produto filtrando-o por seu id."
+            description = """
+                    Retorna um único produto filtrando-o por seu id.
+                    
+                    ***Importante:***
+                    Sobre a imagem do produto, da forma que ela retorna (/uploads/products/3bf[...].jpg) só funcionará direto na tag imagem do frontend se ele estiver rodando dentro do docker compose.
+                    
+                    Caso o frontend esteja rodando fora do container, será necessário adicionar a url da aplicação antes do "/uploads" ficando algo como "http://localhost/uploads...", porém se estiver dentro do container, apenas colocar "/uploads" dentro da tag <img> já basta para funcionar.
+                    """
     )
     @ApiResponse(
             responseCode = "200",
@@ -130,5 +146,25 @@ public interface ProductDoc {
     ResponseEntity<AddProductResponseDTO> editProductById(
             @PathVariable("id") String id,
             @RequestBody @Valid AddProductDTO bodyDTO
+    );
+
+    @Operation(
+            summary = "Adiciona imagem para um produto",
+            description = "Atualiza ou adiciona a imagem de um produto",
+            security = @SecurityRequirement(name = "bearerAuth")
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "Imagem adicionada com sucesso.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = AddProductResponseDTO.class))
+    )
+    @ApiResponse(
+            responseCode = "400",
+            description = "Formato de imagem inválido.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = RestErrorMessageDTO.class))
+    )
+    ResponseEntity<AddProductResponseDTO> uploadProductImage(
+            String id,
+            @Parameter(description = "Arquivo de imagem (JPEG, PNG ou WEBP)") MultipartFile file
     );
 }

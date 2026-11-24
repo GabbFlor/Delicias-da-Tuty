@@ -33,8 +33,13 @@ public class SwaggerConfig {
 
             "/v1/shipping/calculate",
 
+            "/v1/cart/items",
+            "/v1/cart",
+            "/v1/cart/items/{productId}",
+
             "/v1/order",
             "/v1/order/{id}",
+            "/v1/order/{id}/advance-status",
 
             "/v1/webhooks/payment"
     );
@@ -56,6 +61,7 @@ public class SwaggerConfig {
                         new Tag().name("Produtos").description("Endpoints para gerenciar e consultar produtos"),
                         new Tag().name("Endereços").description("Endpoints para gerenciar e consultar endereços de usuários individualmente."),
                         new Tag().name("Fretes").description("Endpoints para calcular valores de frete."),
+                        new Tag().name("Carrinho").description("Endpoints para gerenciar itens e quantidades de itens no carrinho do usuário."),
                         new Tag().name("Pedidos").description("Endpoints para criar e gerenciar pedidos de um ou mais itens do cardápio."),
                         new Tag().name("Webhooks").description("Endpoints que recebem webhooks diversos.")
                 ))
