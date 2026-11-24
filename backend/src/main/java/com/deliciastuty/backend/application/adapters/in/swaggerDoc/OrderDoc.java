@@ -98,4 +98,35 @@ public interface OrderDoc {
             @PathVariable("id") String id,
             @AuthenticationPrincipal(expression = "user") User user
     );
+
+    @Operation(
+            summary = "Atualiza o pedido para o próximo status",
+            description = """
+                    End-point que é utilizado apenas pelo usuário ***administrador*** e que serve para atualizar o pedido para o próximo status de produção.
+                    
+                    Só pode ser utilizado a partir do momento que o pedido é pago e seu status muda para "PAYMENT", caso o contrário, retorna 409.
+                    
+                    A lógica funciona dessa forma:
+                    
+                    Se for pedido com DeliveryType = PICKUP:
+                    - Preparing -> Finished
+                    
+                    Se for pedido com DeliveryType = DELIVERY:
+                    - Preparing -> Delivering -> Finished
+                    """,
+            security = @SecurityRequirement(name = "bearerAuth")
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "O status do pedido foi atualizado com sucesso.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = CreateOrderResponseDTO.class))
+    )
+    @ApiResponse(
+            responseCode = "409",
+            description = "Tentativa de mudar o status do pedido antes do pagamento dele ser confirmado (isso não é permitido pois nesse momento ele é controlado pelo webhook do gateway de pagamento).",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = RestErrorMessageDTO.class))
+    )
+    public ResponseEntity<CreateOrderResponseDTO> updateOrderStatus(
+            @PathVariable("id") String id
+    );
 }
