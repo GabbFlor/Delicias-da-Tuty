@@ -1,0 +1,114 @@
+// Todas as chamadas ao back passam por aqui.
+// No computador vem do .env.local (NEXT_PUBLIC_API_URL); no servidor usa "/api".
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "/api";
+const CHAVE_SESSAO = "dt_sessao";
+
+export class ApiError extends Error {
+  constructor(status, message, details) {
+    super(message);
+    this.status = status;
+    this.details = details;
+  }
+}
+
+export function salvarSessao({ token, expires_in, role }) {
+  try {
+    localStorage.setItem(
+      CHAVE_SESSAO,
+      JSON.stringify({ token, role, expiraEm: Date.now() + expires_in * 1000 })
+    );
+  } catch {}
+}
+
+export function lerSessao() {
+  try {
+    const bruto = localStorage.getItem(CHAVE_SESSAO);
+    if (!bruto) return null;
+    const sessao = JSON.parse(bruto);
+    if (!sessao.token || Date.now() >= sessao.expiraEm) {
+      localStorage.removeItem(CHAVE_SESSAO);
+      return null;
+    }
+    return sessao;
+  } catch {
+    return null;
+  }
+}
+
+export function limparSessao() {
+  try {
+    localStorage.removeItem(CHAVE_SESSAO);
+  } catch {}
+}
+
+async function requisicao(caminho, { metodo = "GET", corpo, autenticado = false } = {}) {
+  const headers = { "Content-Type": "application/json" };
+  if (autenticado) {
+    const sessao = lerSessao();
+    if (sessao) headers.Authorization = `Bearer ${sessao.token}`;
+  }
+
+  let resposta;
+  try {
+    resposta = await fetch(`${API_URL}${caminho}`, {
+      method: metodo,
+      headers,
+      body: corpo ? JSON.stringify(corpo) : undefined,
+    });
+  } catch {
+    throw new ApiError(0, "Não foi possível falar com o servidor. Tente de novo em instantes.");
+  }
+
+  const dados = await resposta.json().catch(() => null);
+  if (!resposta.ok) {
+    throw new ApiError(resposta.status, dados?.message || "Algo deu errado.", dados?.details);
+  }
+  return { status: resposta.status, dados };
+}
+
+// ---------- Autenticação ----------
+export async function login(email, password) {
+  const { status, dados } = await requisicao("/v1/auth/login", {
+    metodo: "POST",
+    corpo: { email, password },
+  });
+  if (status === 202) return { mfaRequired: true, ...dados }; // precisa do 2º passo (código do app)
+  salvarSessao(dados);
+  return dados;
+}
+
+export async function registrar({ name, cpf, email, phone, password }) {
+  const { dados } = await requisicao("/v1/auth/register", {
+    metodo: "POST",
+    corpo: { name, cpf, email, phone, password },
+  });
+  salvarSessao(dados); // o register já devolve o token
+  return dados;
+}
+
+export async function sair() {
+  try {
+    await requisicao("/v1/auth/logout", { metodo: "POST", autenticado: true });
+  } catch {}
+  limparSessao();
+}
+
+// ---------- Produtos ----------
+export async function listarProdutos({ name, type, minValue, maxValue, page = 0, size = 50 } = {}) {
+  const params = new URLSearchParams({ page, size });
+  if (name) params.set("name", name);
+  if (type) params.set("type", type);
+  if (minValue != null) params.set("minValue", minValue);
+  if (maxValue != null) params.set("maxValue", maxValue);
+  const { dados } = await requisicao(`/v1/product?${params}`);
+  return dados; // { content: [...], page: { size, number, totalElements, totalPages } }
+}
+
+export async function desafioMfa(mfaToken, code) {
+  const { dados } = await requisicao("/v1/auth/login/mfa/challenge", {
+    metodo: "POST",
+    corpo: { mfaToken, code },
+  });
+  salvarSessao(dados);
+  return dados;
+}
