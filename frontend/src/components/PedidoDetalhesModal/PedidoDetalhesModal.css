@@ -1,5 +1,5 @@
 .modal-detalhes-pedido {
-    font-family: 'Italiana', serif;
+    font-family: var(--fonte-titulo);
     font-size: large;
     position: fixed;
     top: 0;

@@ -18,7 +18,7 @@
     padding: 20px;
     width: 90%;
     max-width: 500px;
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--fonte-texto);
     font-style: bold;
     font-size: large;
     border-radius: 12px;
@@ -28,7 +28,7 @@
 }
 
 .modal h2 {
-    font-family: 'Italiana', serif;
+    font-family: var(--fonte-titulo);
     font-style: bold;
     clear: left;
     text-align: center;

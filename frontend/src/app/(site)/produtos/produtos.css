@@ -11,7 +11,7 @@
 }
 
 .produtos-page .titulo1 {
-  font-family: "Italiana", serif;
+  font-family: var(--fonte-titulo);
   font-style: bold;
   text-align: center;
   width: 100%;
@@ -32,7 +32,7 @@
   border: 1.5px solid #b8696b;
   border-radius: 12px;
   outline: none;
-  font-family: "Cormorant Garamond", serif;
+  font-family: var(--fonte-texto);
   font-size: 1.1rem;
 }
 
@@ -50,7 +50,7 @@
 .produtos-page .sem-resultados {
   grid-column: 1 / -1;
   text-align: center;
-  font-family: "Cormorant Garamond", serif;
+  font-family: var(--fonte-texto);
   font-size: 1.2rem;
   color: #b8696b;
 }
@@ -64,7 +64,7 @@
   border: 1px solid #ccc;
   box-shadow: 0 4px 8px rgba(204, 203, 203, 0.2);
   padding: 20px;
-  font-family: "Cormorant Garamond", serif;
+  font-family: var(--fonte-texto);
   font-style: bold;
   font-size: large;
   text-align: center;
@@ -90,7 +90,7 @@
 }
 
 .produtos-page .card h2 {
-  font-family: "Italiana", serif;
+  font-family: var(--fonte-titulo);
   font-style: bold;
   clear: left;
   text-align: center;
@@ -99,7 +99,7 @@
 }
 
 .produtos-page .preco {
-  font-family: "Cormorant Garamond", serif;
+  font-family: var(--fonte-texto);
   font-style: bold;
   font-size: 1.5rem;
   color: green;

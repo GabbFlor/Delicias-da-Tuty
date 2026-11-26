@@ -1,9 +1,15 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400&family=Italiana&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500;600&display=swap');
+
+:root {
+  --fonte-titulo: 'Cormorant Garamond', serif;
+  --fonte-texto: 'Jost', sans-serif;
+}
 
 /* Estilização do BODY do site */
 body {
     margin: 0;
     border: 0;
+    font-family: var(--fonte-texto);
     font-optical-sizing: auto;
     font-weight: normal;
     font-style: normal;
@@ -24,7 +30,7 @@ body {
    várias páginas (Home, Sobre Nós...), por isso ficam aqui no CSS global em vez
    de duplicados em cada page.css. */
 .titulo3 {
-    font-family: 'Italiana', serif;
+    font-family: var(--fonte-titulo);
     font-style: bold;
     clear: left;
     text-align: center;
@@ -33,7 +39,7 @@ body {
 }
 
 .titulo1 {
-    font-family: 'Italiana', serif;
+    font-family: var(--fonte-titulo);
     font-style: bold;
     text-align: center;
     width: 100%;

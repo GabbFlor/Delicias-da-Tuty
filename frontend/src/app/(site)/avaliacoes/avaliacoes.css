@@ -15,7 +15,7 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    font-family: "Italiana", serif;
+    font-family: var(--fonte-titulo);
     color: #b8696b;
     text-align: center;
     font-size: 2rem;
@@ -31,7 +31,7 @@
 .avaliacoes-page .sem-avaliacoes {
     text-align: center;
     padding: 40px;
-    font-family: "Cormorant Garamond", serif;
+    font-family: var(--fonte-texto);
     font-size: 1.3rem;
     color: #b8696b;
 }
@@ -74,7 +74,7 @@
 
 .avaliacoes-page .produto-info h3 {
     margin: 0;
-    font-family: "Cormorant Garamond", serif;
+    font-family: var(--fonte-texto);
     font-size: 1.6rem;
     color: #b8696b;
 }
@@ -99,7 +99,7 @@
 
 .avaliacoes-page .produto-info .preco {
     margin: 0;
-    font-family: "Cormorant Garamond", serif;
+    font-family: var(--fonte-texto);
     font-size: 1.5rem;
     color: #5a3b3c;
 }
@@ -160,7 +160,7 @@
     box-shadow: 0 4px 8px rgba(204, 203, 203, 0.2);
     padding: 20px;
     text-align: center;
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--fonte-texto);
     font-style: bold;
     font-size: 1.2rem;
     transition: transform 0.3s ease-in-out;
@@ -182,7 +182,7 @@
 }
 
 .avaliacoes-page .recomendacoes .card h2 {
-    font-family: 'Italiana', serif;
+    font-family: var(--fonte-titulo);
     font-weight: bold;
     text-align: center;
     color: #b8696b;
@@ -191,7 +191,7 @@
 
 .avaliacoes-page .recomendacoes .preco {
     display: block;
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--fonte-texto);
     font-weight: bold;
     font-size: 1.5rem;
     color: green;
@@ -253,7 +253,7 @@
     padding: 10px;
     border: 1px solid #ddd;
     border-radius: 6px;
-    font-family: Arial, sans-serif;
+    font-family: var(--fonte-texto);
     font-size: 13px;
     color: #333;
     resize: vertical;

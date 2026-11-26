@@ -28,7 +28,7 @@ header {
 nav {
     position: relative;
     overflow: visible !important;
-    font-family: 'Italiana', serif;
+    font-family: var(--fonte-titulo);
     font-style: bold;
     font-size: large;
     top: 2px;
@@ -38,7 +38,7 @@ nav {
 }
 
 nav li {
-    font-family: 'Italiana', serif;
+    font-family: var(--fonte-titulo);
     font-style: bold;
     font-size: large;
     display: flex;
@@ -90,7 +90,7 @@ nav ul li {
 .select {
     position: absolute;
     left: 10px;
-    font-family: 'Italiana', serif;
+    font-family: var(--fonte-titulo);
     font-size: large;
     background: transparent;
     border: none;
@@ -103,7 +103,7 @@ nav ul li {
 }
 
 .buscar {
-    font-family: 'Italiana', serif;
+    font-family: var(--fonte-titulo);
     width: 100%;
     height: 50px;
     padding-left: 155px;
@@ -185,7 +185,7 @@ nav a {
     line-height: 1;
     border-radius: 50%;
     padding: 4px 6px;
-    font-family: sans-serif;
+    font-family: var(--fonte-texto);
 }
 
 /*Estilização do menu do usuário*/

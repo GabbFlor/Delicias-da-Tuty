@@ -2,7 +2,7 @@
 
 /* Estilos gerais */
 .pagamento-page {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--fonte-texto);
   font-style: bold;
   font-size: large;
   background-color: #b8696b;
@@ -14,7 +14,7 @@
 
 /* Título principal */
 .pagamento-page .titulo {
-  font-family: 'Italiana', serif;
+  font-family: var(--fonte-titulo);
   font-style: bold;
   text-align: center;
   color: white;
@@ -51,7 +51,7 @@
 .pagamento-page .pedido h3 {
   text-align: center;
   margin-bottom: 15px;
-  font-family: 'Italiana', serif;
+  font-family: var(--fonte-titulo);
   font-style: bold;
   border-bottom: 1px solid rgba(255, 255, 255, 0.5);
   padding-bottom: 10px;
@@ -104,7 +104,7 @@
 }
 
 .pagamento-page #fieldset-cartao {
-  font-family: 'Italiana', serif;
+  font-family: var(--fonte-titulo);
   font-style: bold;
   grid-column: 1;
   border: 1px solid #b8696b;
@@ -114,7 +114,7 @@
 }
 
 .pagamento-page #pix-info {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--fonte-texto);
   font-style: bold;
   font-size: large;
   grid-column: 1;
@@ -157,7 +157,7 @@
 }
 
 .pagamento-page label {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--fonte-texto);
   font-style: bold;
   font-size: large;
   display: block;
@@ -171,7 +171,7 @@
 
 .pagamento-page input[type="text"],
 .pagamento-page select {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--fonte-texto);
   font-style: bold;
   font-size: large;
   width: 100%;
@@ -216,7 +216,7 @@
 }
 
 .pagamento-page .btn-finalizar {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--fonte-texto);
   font-style: bold;
   font-size: large;
   cursor: pointer;
@@ -266,7 +266,7 @@
 }
 
 .pagamento-page .btn-menu {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--fonte-texto);
   font-style: bold;
   font-size: large;
   cursor: pointer;
