@@ -39,10 +39,10 @@ export function CartProvider({ children }) {
 
   function adicionarAoCarrinho(produto, quantidade = 1) {
     setCarrinho((atual) => {
-      const existente = atual.find((item) => Number(item.id) === Number(produto.id));
+      const existente = atual.find((item) => String(item.id) === String(produto.id));
       if (existente) {
         return atual.map((item) =>
-          Number(item.id) === Number(produto.id)
+          String(item.id) === String(produto.id)
             ? { ...item, quantidade: (item.quantidade || 1) + quantidade }
             : item
         );
