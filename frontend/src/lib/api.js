@@ -185,3 +185,10 @@ export async function editarProduto(id, { name, value, type, amount, description
   });
   return dados;
 }
+
+// ---------- Dashboard (ADMIN) ----------
+export async function buscarDashboard({ date, months = 5 }) {
+  const params = new URLSearchParams({ date, months });
+  const { dados } = await requisicao(`/v1/dashboard?${params}`, { autenticado: true });
+  return dados;
+}
