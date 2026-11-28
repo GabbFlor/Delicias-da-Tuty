@@ -1,7 +1,6 @@
 import "bootstrap-icons/font/bootstrap-icons.css";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
-import ChatWidget from "@/components/ChatWidget/ChatWidget";
 
 export const metadata = {
   title: "Delícias da Tuty",
@@ -19,7 +18,6 @@ export default function RootLayout({ children }) {
     <html lang="pt-br">
       <body>
         <CartProvider>{children}</CartProvider>
-        <ChatWidget />
       </body>
     </html>
   );
