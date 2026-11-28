@@ -40,7 +40,12 @@ export default function LoginContent() {
         JSON.stringify({ email, role: sessao.role, ...extras })
       );
     } catch {}
-    router.push(sessao.role === "ADMIN" ? "/admin" : "/usuario");
+        const destino = searchParams.get("next");
+    if (destino && destino.startsWith("/") && !destino.startsWith("//")) {
+      router.push(destino);
+    } else {
+      router.push(sessao.role === "ADMIN" ? "/admin" : "/usuario");
+    }
   }
 
   function mensagemDeErro(err, padrao) {

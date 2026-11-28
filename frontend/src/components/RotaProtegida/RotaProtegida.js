@@ -1,22 +1,21 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useSessao } from "@/hooks/useSessao";
 
-// <RotaProtegida>...</RotaProtegida>              só exige login
-// <RotaProtegida roles={["ADMIN"]}>...</...>      exige login e perfil
 export default function RotaProtegida({ roles, children }) {
   const router = useRouter();
+  const pathname = usePathname();
   const { sessao, carregando } = useSessao();
 
   const autorizado = !!sessao && (!roles || roles.includes(sessao.role));
 
   useEffect(() => {
     if (carregando) return;
-    if (!sessao) router.replace("/login");
+    if (!sessao) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
     else if (!autorizado) router.replace("/");
-  }, [carregando, sessao, autorizado, router]);
+  }, [carregando, sessao, autorizado, router, pathname]);
 
   if (!autorizado) return null;
   return children;

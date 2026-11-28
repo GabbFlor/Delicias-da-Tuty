@@ -65,6 +65,10 @@ export function CartProvider({ children }) {
     setCarrinho((atual) => atual.filter((_, i) => i !== index));
   }
 
+    function limparCarrinho() {
+    setCarrinho([]);
+  }
+
   const totalItens = carrinho.reduce((soma, item) => soma + (item.quantidade || 1), 0);
   const totalPreco = carrinho.reduce(
     (soma, item) => soma + (item.valorNumerico || 0) * (item.quantidade || 1),
@@ -80,6 +84,7 @@ export function CartProvider({ children }) {
     carrinhoAberto,
     abrirCarrinho: () => setCarrinhoAberto(true),
     fecharCarrinho: () => setCarrinhoAberto(false),
+    limparCarrinho,
   };
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

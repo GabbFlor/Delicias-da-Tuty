@@ -1,0 +1,405 @@
+/* Fluxo de compra. Cores: #b8696b, #9e5e5b, #f9e9e9, #5f393a, #e9d6d7 */
+
+.cp-page,
+.cp-page * {
+  box-sizing: border-box;
+}
+
+.cp-page {
+  min-height: 100vh;
+  background: #f9e9e9;
+  color: #5f393a;
+  font-family: var(--fonte-texto, "Jost", sans-serif);
+  font-size: 16px;
+  padding-bottom: 56px;
+}
+
+/* Topo */
+.cp-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  background: #ffffff;
+  border-bottom: 1px solid #e9d6d7;
+}
+.cp-topo img {
+  height: 48px;
+  display: block;
+}
+.cp-voltar {
+  color: #9e5e5b;
+  text-decoration: none;
+  font-weight: 500;
+}
+.cp-voltar:hover {
+  text-decoration: underline;
+}
+
+/* Etapas */
+.cp-etapas {
+  list-style: none;
+  margin: 0;
+  padding: 28px 16px 0;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cp-etapa {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #a38f90;
+  font-weight: 500;
+}
+.cp-etapa + .cp-etapa::before {
+  content: "";
+  width: 36px;
+  height: 2px;
+  background: #e9d6d7;
+  margin-right: 8px;
+}
+.cp-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #e9d6d7;
+  background: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+}
+.cp-etapa.ativa {
+  color: #5f393a;
+  font-weight: 700;
+}
+.cp-etapa.ativa .cp-num {
+  background: #b8696b;
+  border-color: #b8696b;
+  color: #ffffff;
+}
+.cp-etapa.feita {
+  color: #5f393a;
+}
+.cp-etapa.feita .cp-num {
+  background: #9e5e5b;
+  border-color: #9e5e5b;
+  color: #ffffff;
+}
+
+.cp-titulo {
+  font-family: var(--fonte-titulo, "Cormorant Garamond", serif);
+  font-size: 42px;
+  font-weight: 700;
+  text-align: center;
+  margin: 16px 16px 28px;
+}
+
+/* Grades */
+.cp-grade {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 16px;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.cp-unica {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+@media (max-width: 800px) {
+  .cp-grade {
+    grid-template-columns: 1fr;
+  }
+  .cp-titulo {
+    font-size: 34px;
+  }
+}
+
+/* Cartões */
+.cp-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 6px 24px rgba(95, 57, 58, 0.12);
+  margin-bottom: 20px;
+}
+.cp-card h2 {
+  font-family: var(--fonte-titulo, "Cormorant Garamond", serif);
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0 0 16px;
+}
+.cp-resumo {
+  position: sticky;
+  top: 16px;
+}
+
+/* Opções selecionáveis (entrega, retirada, endereços) */
+.cp-opcoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 520px) {
+  .cp-opcoes {
+    grid-template-columns: 1fr;
+  }
+}
+.cp-opcao {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px;
+  border: 2px solid #e9d6d7;
+  border-radius: 12px;
+  background: #ffffff;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.cp-opcao:hover {
+  border-color: #b8696b;
+}
+.cp-opcao.marcada {
+  border-color: #b8696b;
+  background: #f9e9e9;
+}
+.cp-opcao > i {
+  font-size: 26px;
+  color: #b8696b;
+}
+.cp-opcao small {
+  display: block;
+  color: #8c6f70;
+  font-size: 14px;
+}
+.cp-lista-enderecos {
+  display: grid;
+  gap: 12px;
+}
+.cp-lista-enderecos .cp-opcao {
+  align-items: flex-start;
+}
+.cp-tag {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 10px;
+  border-radius: 20px;
+  background: #b8696b;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Formulário de endereço */
+.cp-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+.cp-form .larga {
+  grid-column: 1 / -1;
+}
+.cp-form input,
+.cp-form select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid #e9d6d7;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #5f393a;
+  font: inherit;
+  outline: none;
+}
+.cp-form input:focus,
+.cp-form select:focus {
+  border-color: #b8696b;
+  box-shadow: 0 0 0 3px rgba(184, 105, 107, 0.2);
+}
+.cp-form label.cp-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cp-form input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #b8696b;
+}
+.cp-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* Botões */
+.cp-btn {
+  display: inline-block;
+  padding: 14px 22px;
+  border: 2px solid #b8696b;
+  border-radius: 12px;
+  background: #b8696b;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.cp-btn:hover:not(:disabled) {
+  background: #9e5e5b;
+  border-color: #9e5e5b;
+}
+.cp-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.cp-btn.secundario {
+  background: #ffffff;
+  color: #9e5e5b;
+}
+.cp-btn.secundario:hover:not(:disabled) {
+  background: #f9e9e9;
+  color: #9e5e5b;
+}
+.cp-btn.cheio {
+  width: 100%;
+  margin-top: 16px;
+}
+
+/* Mensagens */
+.cp-erro {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid #e7b9b9;
+  border-radius: 10px;
+  background: #fdf0f0;
+  color: #8a3b3b;
+}
+.cp-aviso {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid #f0d58a;
+  border-radius: 10px;
+  background: #fff8e6;
+  color: #6d5311;
+}
+.cp-nota {
+  margin: 12px 0 0;
+  color: #8c6f70;
+  font-size: 14px;
+}
+
+/* Itens e totais */
+.cp-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f1e3e3;
+}
+.cp-item img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #f9e9e9;
+}
+.cp-item-info {
+  flex: 1;
+  min-width: 0;
+}
+.cp-item-info small {
+  display: block;
+  color: #8c6f70;
+}
+.cp-linha {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+}
+.cp-total {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 2px solid #e9d6d7;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* Acompanhamento do pedido */
+.cp-selo {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 20px;
+  background: #f9e9e9;
+  color: #9e5e5b;
+  font-weight: 700;
+}
+.cp-fluxo {
+  list-style: none;
+  margin: 20px 0 8px;
+  padding: 0;
+}
+.cp-fluxo li {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding-bottom: 22px;
+  color: #a38f90;
+}
+.cp-fluxo li:last-child {
+  padding-bottom: 0;
+}
+.cp-fluxo li::before {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 28px;
+  bottom: 0;
+  width: 2px;
+  background: #e9d6d7;
+}
+.cp-fluxo li:last-child::before {
+  display: none;
+}
+.cp-ponto {
+  z-index: 1;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #e9d6d7;
+  background: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+}
+.cp-fluxo li.feita {
+  color: #5f393a;
+}
+.cp-fluxo li.feita .cp-ponto {
+  background: #9e5e5b;
+  border-color: #9e5e5b;
+  color: #ffffff;
+}
+.cp-fluxo li.atual {
+  color: #5f393a;
+  font-weight: 700;
+}
+.cp-fluxo li.atual .cp-ponto {
+  background: #b8696b;
+  border-color: #b8696b;
+  color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(184, 105, 107, 0.25);
+}

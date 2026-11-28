@@ -127,3 +127,32 @@ export async function criarEndereco(endereco) {
   });
   return dados;
 }
+
+// ---------- Frete e pedidos ----------
+export async function calcularFrete(addressId) {
+  const { dados } = await requisicao("/v1/shipping/calculate", {
+    metodo: "POST",
+    corpo: { addressId: String(addressId) },
+    autenticado: true,
+  });
+  return dados; // { deliveryFee, distance, duration }
+}
+
+export async function criarPedido({ itens, deliveryType, addressId }) {
+  const corpo = {
+    data: itens.map((i) => ({ id: String(i.id), amount: i.quantidade || 1 })),
+    deliveryType,
+  };
+  if (deliveryType === "DELIVERY") corpo.address_id = String(addressId);
+  const { dados } = await requisicao("/v1/order", {
+    metodo: "POST",
+    corpo,
+    autenticado: true,
+  });
+  return dados; // { orderId, status, totalAmount, shippingValue, paymentUrl, ... }
+}
+
+export async function buscarPedido(id) {
+  const { dados } = await requisicao(`/v1/order/${id}`, { autenticado: true });
+  return dados;
+}
