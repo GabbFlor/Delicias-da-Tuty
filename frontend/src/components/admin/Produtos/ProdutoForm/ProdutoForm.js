@@ -1,54 +1,36 @@
 "use client";
 
 import { useState } from "react";
-import { CATEGORIAS, UNIDADES } from "@/data/produtos";
+import { TIPOS } from "@/lib/tiposProduto";
 import "./ProdutoForm.css";
 
-// Os campos de texto do formulário guardam sempre texto (string).
-// Só convertemos para número na hora de salvar.
+// Os campos guardam sempre texto; só convertemos para número ao salvar.
 function formularioInicial(produto) {
   if (!produto) {
-    return {
-      nome: "",
-      categoria: "",
-      preco: "",
-      precoPromocional: "",
-      estoque: "",
-      unidade: UNIDADES[0],
-      descricao: "",
-      ativo: true,
-    };
+    return { nome: "", tipo: "", preco: "", estoque: "", descricao: "" };
   }
   return {
-    nome: produto.nome,
-    categoria: produto.categoria,
-    preco: String(produto.preco),
-    precoPromocional: produto.precoPromocional ? String(produto.precoPromocional) : "",
-    estoque: String(produto.estoque),
-    unidade: produto.unidade,
-    descricao: produto.descricao,
-    ativo: produto.ativo,
+    nome: produto.name,
+    tipo: produto.type,
+    preco: String(produto.value),
+    estoque: String(produto.amount),
+    descricao: produto.description || "",
   };
 }
 
-// Devolve um objeto com uma mensagem para cada campo inválido.
-// Se o objeto voltar vazio, o formulário está certo.
-function validar(form, nomesExistentes) {
+function validar(form, existentes) {
   const erros = {};
 
   const nome = form.nome.trim();
   if (!nome) erros.nome = "Informe o nome do produto.";
-  else if (nomesExistentes.includes(nome.toLowerCase())) erros.nome = "Já existe um produto com esse nome.";
+  else if (form.tipo && existentes.includes(`${nome.toLowerCase()}|${form.tipo}`)) {
+    erros.nome = "Já existe um produto com esse nome nessa categoria.";
+  }
 
-  if (!form.categoria) erros.categoria = "Escolha uma categoria.";
+  if (!form.tipo) erros.tipo = "Escolha uma categoria.";
 
   const preco = Number(form.preco);
   if (form.preco === "" || !(preco > 0)) erros.preco = "Informe um preço maior que zero.";
-
-  if (form.precoPromocional !== "") {
-    const promo = Number(form.precoPromocional);
-    if (!(promo > 0) || promo >= preco) erros.precoPromocional = "Deve ser menor que o preço.";
-  }
 
   const estoque = Number(form.estoque);
   if (form.estoque === "" || !Number.isInteger(estoque) || estoque < 0) {
@@ -58,39 +40,49 @@ function validar(form, nomesExistentes) {
   return erros;
 }
 
-export default function ProdutoForm({ produto, nomesExistentes, onSalvar, onCancelar }) {
+export default function ProdutoForm({ produto, existentes, onSalvar, onCancelar }) {
   const [form, setForm] = useState(() => formularioInicial(produto));
   const [erros, setErros] = useState({});
+  const [erroApi, setErroApi] = useState("");
+  const [salvando, setSalvando] = useState(false);
   const editando = Boolean(produto);
 
-  // Troca só o campo que mudou, mantendo os outros
   function atualizar(campo, valor) {
     setForm((atual) => ({ ...atual, [campo]: valor }));
   }
 
-  function aoEnviar(e) {
+  async function aoEnviar(e) {
     e.preventDefault();
+    setErroApi("");
 
-    const novosErros = validar(form, nomesExistentes);
+    const novosErros = validar(form, existentes);
     setErros(novosErros);
     if (Object.keys(novosErros).length > 0) return;
 
-    onSalvar({
-      id: produto ? produto.id : null,
-      nome: form.nome.trim(),
-      categoria: form.categoria,
-      preco: Number(form.preco),
-      precoPromocional: form.precoPromocional !== "" ? Number(form.precoPromocional) : null,
-      estoque: Number(form.estoque),
-      unidade: form.unidade,
-      descricao: form.descricao.trim(),
-      ativo: form.ativo,
-    });
+    setSalvando(true);
+    try {
+      await onSalvar({
+        id: produto ? produto.id : null,
+        name: form.nome.trim(),
+        type: form.tipo,
+        value: Number(form.preco),
+        amount: Number(form.estoque),
+        description: form.descricao.trim(),
+      });
+    } catch (err) {
+      if (err.status === 401 || err.status === 403) {
+        setErroApi("Sem permissão. Entre novamente como administrador.");
+      } else {
+        setErroApi(err.message || "Não foi possível salvar o produto.");
+      }
+      setSalvando(false);
+    }
   }
 
   function limpar() {
     setForm(formularioInicial(null));
     setErros({});
+    setErroApi("");
   }
 
   return (
@@ -114,18 +106,22 @@ export default function ProdutoForm({ produto, nomesExistentes, onSalvar, onCanc
         <span>
           Categoria <b>*</b>
         </span>
-        <select value={form.categoria} onChange={(e) => atualizar("categoria", e.target.value)} aria-invalid={Boolean(erros.categoria)}>
+        <select
+          value={form.tipo}
+          onChange={(e) => atualizar("tipo", e.target.value)}
+          aria-invalid={Boolean(erros.tipo)}
+        >
           <option value="">Selecione...</option>
-          {CATEGORIAS.map((categoria) => (
-            <option key={categoria} value={categoria}>
-              {categoria}
+          {TIPOS.map((t) => (
+            <option key={t.valor} value={t.valor}>
+              {t.nome}
             </option>
           ))}
         </select>
-        {erros.categoria && <small className="produto-erro">{erros.categoria}</small>}
+        {erros.tipo && <small className="produto-erro">{erros.tipo}</small>}
       </label>
 
-      <div className="produto-linha preco">
+      <div className="produto-linha">
         <label className="produto-campo">
           <span>
             Preço (R$) <b>*</b>
@@ -142,21 +138,6 @@ export default function ProdutoForm({ produto, nomesExistentes, onSalvar, onCanc
         </label>
 
         <label className="produto-campo">
-          <span>Preço promocional (R$)</span>
-          <input
-            type="number"
-            min="0"
-            step="0.01"
-            value={form.precoPromocional}
-            onChange={(e) => atualizar("precoPromocional", e.target.value)}
-            aria-invalid={Boolean(erros.precoPromocional)}
-          />
-          {erros.precoPromocional && <small className="produto-erro">{erros.precoPromocional}</small>}
-        </label>
-      </div>
-
-      <div className="produto-linha">
-        <label className="produto-campo">
           <span>
             Estoque <b>*</b>
           </span>
@@ -170,17 +151,6 @@ export default function ProdutoForm({ produto, nomesExistentes, onSalvar, onCanc
           />
           {erros.estoque && <small className="produto-erro">{erros.estoque}</small>}
         </label>
-
-        <label className="produto-campo">
-          <span>Unidade</span>
-          <select value={form.unidade} onChange={(e) => atualizar("unidade", e.target.value)}>
-            {UNIDADES.map((unidade) => (
-              <option key={unidade} value={unidade}>
-                {unidade}
-              </option>
-            ))}
-          </select>
-        </label>
       </div>
 
       <label className="produto-campo">
@@ -188,20 +158,17 @@ export default function ProdutoForm({ produto, nomesExistentes, onSalvar, onCanc
         <textarea rows={4} value={form.descricao} onChange={(e) => atualizar("descricao", e.target.value)} />
       </label>
 
-      <div className="produto-campo">
-        <span>Status</span>
-        <label className="produto-switch">
-          <input type="checkbox" checked={form.ativo} onChange={(e) => atualizar("ativo", e.target.checked)} />
-          <span className="produto-trilho"></span>
-          <span>{form.ativo ? "Ativo" : "Inativo"}</span>
-        </label>
-      </div>
+      {erroApi && <small className="produto-erro">{erroApi}</small>}
 
       <div className="produto-botoes">
-        <button type="submit" className="produto-botao principal">
-          {editando ? "Salvar alterações" : "Adicionar produto"}
+        <button type="submit" className="produto-botao principal" disabled={salvando}>
+          {salvando ? "Salvando..." : editando ? "Salvar alterações" : "Adicionar produto"}
         </button>
-        <button type="button" className="produto-botao secundario" onClick={editando ? onCancelar : limpar}>
+        <button
+          type="button"
+          className="produto-botao secundario"
+          onClick={editando ? onCancelar : limpar}
+        >
           {editando ? "Cancelar edição" : "Limpar"}
         </button>
       </div>

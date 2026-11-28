@@ -1,74 +1,82 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ProdutoForm from "@/components/admin/Produtos/ProdutoForm/ProdutoForm";
-import { listarProdutos, CATEGORIAS } from "@/data/produtos";
-import { formatarBRL } from "@/data/dashboard";
+import { listarTodosProdutos, criarProduto, editarProduto } from "@/lib/api";
+import { TIPOS, nomeDoTipo } from "@/lib/tiposProduto";
 import "./produtos.css";
 
-// Deixa o texto em minúsculas e sem acentos, para a busca achar "pao" em "Pão"
+function formatarBRL(n) {
+  return `R$ ${Number(n || 0).toFixed(2).replace(".", ",")}`;
+}
+
+// minúsculas e sem acentos, para a busca achar "pao" em "Pão"
 function normalizar(texto) {
-  return texto
+  return String(texto)
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
 }
 
 export default function ProdutosContent() {
-  // ---------- Estados ----------
-  const [produtos, setProdutos] = useState(() => listarProdutos());
+  const [produtos, setProdutos] = useState([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState("");
   const [busca, setBusca] = useState("");
-  const [categoriaFiltro, setCategoriaFiltro] = useState("todas");
+  const [tipoFiltro, setTipoFiltro] = useState("todas");
   const [editandoId, setEditandoId] = useState(null);
   const [aviso, setAviso] = useState("");
-  const [versaoForm, setVersaoForm] = useState(0); // muda a cada salvamento, para limpar o formulário
+  const [versaoForm, setVersaoForm] = useState(0);
+
+  async function carregar() {
+    try {
+      setProdutos(await listarTodosProdutos());
+      setErro("");
+    } catch (e) {
+      setErro(e.message || "Não foi possível carregar os produtos.");
+    } finally {
+      setCarregando(false);
+    }
+  }
+
+  useEffect(() => {
+    carregar();
+  }, []);
 
   const produtoEditado = produtos.find((p) => p.id === editandoId) || null;
-
-  // Os 3 produtos mais vendidos ganham uma etiqueta na tabela
-  const idsMaisVendidos = useMemo(
-    () =>
-      produtos
-        .filter((p) => p.vendidos > 0)
-        .sort((a, b) => b.vendidos - a.vendidos)
-        .slice(0, 3)
-        .map((p) => p.id),
-    [produtos]
-  );
 
   const produtosFiltrados = useMemo(() => {
     const termo = normalizar(busca.trim());
     return produtos.filter((p) => {
-      if (categoriaFiltro !== "todas" && p.categoria !== categoriaFiltro) return false;
-      if (termo && !normalizar(`${p.nome} ${p.categoria}`).includes(termo)) return false;
+      if (tipoFiltro !== "todas" && p.type !== tipoFiltro) return false;
+      if (termo && !normalizar(`${p.name} ${nomeDoTipo(p.type)}`).includes(termo)) return false;
       return true;
     });
-  }, [produtos, busca, categoriaFiltro]);
+  }, [produtos, busca, tipoFiltro]);
 
-  // Nomes que já existem (menos o do produto que está sendo editado), para barrar duplicados
-  const nomesExistentes = produtos.filter((p) => p.id !== editandoId).map((p) => p.nome.toLowerCase());
+  // nome + tipo já usados (menos o do produto em edição). O mesmo nome pode existir em tipos diferentes.
+  const existentes = produtos
+    .filter((p) => p.id !== editandoId)
+    .map((p) => `${p.name.toLowerCase()}|${p.type}`);
 
-  // ---------- Ações ----------
-  function salvarProduto(dados) {
+  async function salvarProduto(dados) {
+    const corpo = {
+      name: dados.name,
+      value: dados.value,
+      type: dados.type,
+      amount: dados.amount,
+      description: dados.description,
+    };
     if (dados.id) {
-      // Edição: troca só o produto com esse id, mantendo as vendas
-      setProdutos((lista) => lista.map((p) => (p.id === dados.id ? { ...p, ...dados } : p)));
-      setAviso(`"${dados.nome}" foi atualizado.`);
+      await editarProduto(dados.id, corpo);
+      setAviso(`"${dados.name}" foi atualizado.`);
     } else {
-      // Novo produto: id = maior id atual + 1, entra no topo da lista
-      const novoId = Math.max(0, ...produtos.map((p) => p.id)) + 1;
-      setProdutos((lista) => [{ ...dados, id: novoId, vendidos: 0 }, ...lista]);
-      setAviso(`"${dados.nome}" foi adicionado.`);
+      await criarProduto(corpo);
+      setAviso(`"${dados.name}" foi adicionado.`);
     }
     setEditandoId(null);
     setVersaoForm((v) => v + 1);
-  }
-
-  function excluirProduto(produto) {
-    if (!window.confirm(`Excluir "${produto.nome}"?`)) return;
-    setProdutos((lista) => lista.filter((p) => p.id !== produto.id));
-    if (editandoId === produto.id) setEditandoId(null);
-    setAviso(`"${produto.nome}" foi excluído.`);
+    await carregar();
   }
 
   function classeEstoque(estoque) {
@@ -80,7 +88,7 @@ export default function ProdutosContent() {
   return (
     <>
       <h1 className="admin-titulo">Produtos</h1>
-      <p className="admin-subtitulo">Adicione, edite ou exclua produtos:</p>
+      <p className="admin-subtitulo">Adicione ou edite os produtos da loja:</p>
 
       <div className="produtos-layout">
         <div className="produtos-principal">
@@ -98,11 +106,15 @@ export default function ProdutosContent() {
 
             <label className="produtos-categoria">
               <i className="bi bi-funnel"></i>
-              <select value={categoriaFiltro} onChange={(e) => setCategoriaFiltro(e.target.value)} aria-label="Filtrar por categoria">
+              <select
+                value={tipoFiltro}
+                onChange={(e) => setTipoFiltro(e.target.value)}
+                aria-label="Filtrar por categoria"
+              >
                 <option value="todas">Categoria</option>
-                {CATEGORIAS.map((categoria) => (
-                  <option key={categoria} value={categoria}>
-                    {categoria}
+                {TIPOS.map((t) => (
+                  <option key={t.valor} value={t.valor}>
+                    {t.nome}
                   </option>
                 ))}
               </select>
@@ -114,6 +126,7 @@ export default function ProdutosContent() {
               <i className="bi bi-check-circle"></i> {aviso}
             </p>
           )}
+          {erro && <p className="produtos-vazio">{erro}</p>}
 
           <div className="produtos-tabela">
             <div className="produtos-linha produtos-cabecalho">
@@ -126,42 +139,40 @@ export default function ProdutosContent() {
               <span>Ações</span>
             </div>
 
-            {produtosFiltrados.length === 0 ? (
+            {carregando ? (
+              <p className="produtos-vazio">Carregando produtos...</p>
+            ) : produtosFiltrados.length === 0 ? (
               <p className="produtos-vazio">Nenhum produto encontrado.</p>
             ) : (
               produtosFiltrados.map((p) => (
-                <div key={p.id} className={`produtos-linha produtos-item ${p.id === editandoId ? "editando" : ""}`}>
-                  <strong title={p.nome}>{p.nome}</strong>
-                  <span>{p.categoria}</span>
+                <div
+                  key={p.id}
+                  className={`produtos-linha produtos-item ${p.id === editandoId ? "editando" : ""}`}
+                >
+                  <strong title={p.name}>{p.name}</strong>
+                  <span>{nomeDoTipo(p.type)}</span>
+                  <span>{formatarBRL(p.value)}</span>
+                  <span className={classeEstoque(p.amount)}>{p.amount === 0 ? "Esgotado" : p.amount}</span>
+                  <span>—</span>
                   <span>
-                    {p.precoPromocional ? (
-                      <>
-                        <s className="produtos-preco-antigo">{formatarBRL(p.preco)}</s> {formatarBRL(p.precoPromocional)}
-                      </>
-                    ) : (
-                      formatarBRL(p.preco)
-                    )}
-                  </span>
-                  <span className={classeEstoque(p.estoque)}>{p.estoque === 0 ? "Esgotado" : p.estoque}</span>
-                  <span>
-                    {p.vendidos}
-                    {idsMaisVendidos.includes(p.id) && (
-                      <i className="bi bi-fire produtos-destaque" title="Entre os mais vendidos"></i>
-                    )}
-                  </span>
-                  <span>
-                    <span className={`produtos-status ${p.ativo ? "ativo" : "inativo"}`}>{p.ativo ? "Ativo" : "Inativo"}</span>
+                    <span className="produtos-status ativo">Ativo</span>
                   </span>
                   <span className="produtos-acoes">
-                    <button type="button" onClick={() => setEditandoId(p.id)} aria-label={`Editar ${p.nome}`} title="Editar">
+                    <button
+                      type="button"
+                      onClick={() => setEditandoId(p.id)}
+                      aria-label={`Editar ${p.name}`}
+                      title="Editar"
+                    >
                       <i className="bi bi-pencil"></i>
                     </button>
                     <button
                       type="button"
                       className="excluir"
-                      onClick={() => excluirProduto(p)}
-                      aria-label={`Excluir ${p.nome}`}
-                      title="Excluir"
+                      disabled
+                      style={{ opacity: 0.4, cursor: "not-allowed" }}
+                      aria-label={`Inativar ${p.name} (indisponível)`}
+                      title="Indisponível: o back-end ainda não tem a rota de inativar"
                     >
                       <i className="bi bi-trash"></i>
                     </button>
@@ -172,11 +183,10 @@ export default function ProdutosContent() {
           </div>
         </div>
 
-        {/* O "key" faz o formulário recomeçar do zero quando trocamos de produto ou salvamos */}
         <ProdutoForm
           key={`${editandoId ?? "novo"}-${versaoForm}`}
           produto={produtoEditado}
-          nomesExistentes={nomesExistentes}
+          existentes={existentes}
           onSalvar={salvarProduto}
           onCancelar={() => setEditandoId(null)}
         />

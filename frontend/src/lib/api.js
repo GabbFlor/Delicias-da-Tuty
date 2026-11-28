@@ -156,3 +156,32 @@ export async function buscarPedido(id) {
   const { dados } = await requisicao(`/v1/order/${id}`, { autenticado: true });
   return dados;
 }
+
+export async function listarTodosProdutos() {
+  const primeira = await listarProdutos({ page: 0, size: 100 });
+  let todos = [...primeira.content];
+  const paginas = primeira.page?.totalPages || 1;
+  for (let p = 1; p < paginas; p++) {
+    const resp = await listarProdutos({ page: p, size: 100 });
+    todos = todos.concat(resp.content);
+  }
+  return todos;
+}
+
+export async function criarProduto({ name, value, type, amount, description }) {
+  const { dados } = await requisicao("/v1/product", {
+    metodo: "POST",
+    corpo: { name, value, type, amount, description },
+    autenticado: true,
+  });
+  return dados;
+}
+
+export async function editarProduto(id, { name, value, type, amount, description }) {
+  const { dados } = await requisicao(`/v1/product/${id}`, {
+    metodo: "PUT",
+    corpo: { name, value, type, amount, description },
+    autenticado: true,
+  });
+  return dados;
+}
