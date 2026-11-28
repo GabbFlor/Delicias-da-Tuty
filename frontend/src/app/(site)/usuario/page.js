@@ -1,65 +1,91 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import CampoEditavel from "@/components/CampoEditavel/CampoEditavel";
+import RotaProtegida from "@/components/RotaProtegida/RotaProtegida";
 import PedidoDetalhesModal from "@/components/PedidoDetalhesModal/PedidoDetalhesModal";
+import { listarEnderecos, criarEndereco } from "@/lib/api";
 import "./usuario.css";
+
+const ESTADOS = [
+  "AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG",
+  "PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO",
+];
+
+const FORM_VAZIO = {
+  street: "",
+  number: "",
+  complement: "",
+  neighborhood: "",
+  city: "",
+  state: "SP",
+  postalCode: "",
+  mainAddress: false,
+};
 
 function formatarBRL(n) {
   const num = Number(n) || 0;
   return "R$ " + num.toFixed(2).replace(".", ",");
 }
 
-// Dados fixos de exemplo (o HTML original também usava dados fixos "Fulaninha" —
-// quando o backend existir, isso vira um fetch em vez de useState com valor inicial).
-const dadosIniciais = {
-  nome: "Fulaninha",
-  email: "fulaninha@gmail.com",
-  genero: "Feminino",
-  cpf: "123.456.789-89",
-  telefone: "(11) 95648-8956",
-};
-
-const enderecoInicial = {
-  rua: "Rua bla bla bla",
-  bairro: "Bairro bla bla bla",
-  cidade: "São Bernardo do Campo",
-  cep: "09876-543",
-  pais: "Brasil",
-};
-
-export default function UsuarioPage() {
-  const [dados, setDados] = useState(dadosIniciais);
-  const [editandoDados, setEditandoDados] = useState(false);
-
-  const [endereco1, setEndereco1] = useState(enderecoInicial);
-  const [editandoEndereco1, setEditandoEndereco1] = useState(false);
-
-  const [endereco2, setEndereco2] = useState(enderecoInicial);
-  const [editandoEndereco2, setEditandoEndereco2] = useState(false);
+function Conteudo() {
+  const [usuario, setUsuario] = useState({});
+  const [enderecos, setEnderecos] = useState([]);
+  const [carregandoEnd, setCarregandoEnd] = useState(true);
+  const [erroEnd, setErroEnd] = useState("");
+  const [formAberto, setFormAberto] = useState(false);
+  const [form, setForm] = useState(FORM_VAZIO);
+  const [salvando, setSalvando] = useState(false);
 
   const [pedidos, setPedidos] = useState([]);
   const [pedidoSelecionado, setPedidoSelecionado] = useState(null);
 
   useEffect(() => {
     try {
+      setUsuario(JSON.parse(localStorage.getItem("usuarioLogado")) || {});
+    } catch {
+      setUsuario({});
+    }
+    try {
       setPedidos(JSON.parse(localStorage.getItem("pedidos")) || []);
     } catch {
       setPedidos([]);
     }
+    carregarEnderecos();
   }, []);
 
-  function campoDados(chave, label) {
-    return (
-      <div className="coluna" key={chave}>
-        <h3>{label}</h3>
-        <CampoEditavel
-          valor={dados[chave]}
-          editando={editandoDados}
-          onChange={(v) => setDados((d) => ({ ...d, [chave]: v }))}
-        />
-      </div>
-    );
+  async function carregarEnderecos() {
+    setCarregandoEnd(true);
+    setErroEnd("");
+    try {
+      setEnderecos(await listarEnderecos());
+    } catch (e) {
+      setErroEnd(e.message || "Não foi possível carregar os endereços.");
+    } finally {
+      setCarregandoEnd(false);
+    }
+  }
+
+  function alterar(campo, valor) {
+    setForm((f) => ({ ...f, [campo]: valor }));
+  }
+
+  async function salvarEndereco(e) {
+    e.preventDefault();
+    setErroEnd("");
+    setSalvando(true);
+    try {
+      await criarEndereco({
+        ...form,
+        postalCode: form.postalCode.replace(/\D/g, ""),
+      });
+      setForm(FORM_VAZIO);
+      setFormAberto(false);
+      await carregarEnderecos();
+    } catch (err) {
+      setErroEnd(err.message || "Não foi possível salvar o endereço.");
+    } finally {
+      setSalvando(false);
+    }
   }
 
   return (
@@ -67,65 +93,96 @@ export default function UsuarioPage() {
       <section className="dados-pessoais">
         <h2>Dados Pessoais</h2>
         <div className="card-dados">
+          {usuario.nome && (
+            <div className="linha">
+              <div className="coluna">
+                <h3>Nome</h3>
+                <p>{usuario.nome}</p>
+              </div>
+            </div>
+          )}
           <div className="linha">
             <div className="coluna">
-              <h3>Nome</h3>
-              <CampoEditavel
-                valor={dados.nome}
-                editando={editandoDados}
-                onChange={(v) => setDados((d) => ({ ...d, nome: v }))}
-              />
+              <h3>Email</h3>
+              <p>{usuario.email || "—"}</p>
             </div>
+            {usuario.telefone && (
+              <div className="coluna">
+                <h3>Telefone</h3>
+                <p>{usuario.telefone}</p>
+              </div>
+            )}
           </div>
-
-          <div className="linha">
-            {campoDados("email", "Email")}
-            {campoDados("genero", "Gênero")}
-          </div>
-
-          <div className="linha">
-            {campoDados("cpf", "CPF")}
-            {campoDados("telefone", "Telefone")}
-          </div>
-
-          <button className="btn-editar" onClick={() => setEditandoDados((v) => !v)}>
-            {editandoDados ? "Salvar" : "Editar"}
-          </button>
+          {usuario.cpf && (
+            <div className="linha">
+              <div className="coluna">
+                <h3>CPF</h3>
+                <p>{usuario.cpf}</p>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
       <section className="dados-enderecos">
         <h2>Endereços</h2>
         <div className="card-dados2">
-          <div className="linha">
-            <div className="coluna mini-card">
-              {["rua", "bairro", "cidade", "cep", "pais"].map((campo) => (
-                <CampoEditavel
-                  key={campo}
-                  valor={endereco1[campo]}
-                  editando={editandoEndereco1}
-                  onChange={(v) => setEndereco1((e) => ({ ...e, [campo]: v }))}
-                />
-              ))}
-              <button className="btn-editar1" onClick={() => setEditandoEndereco1((v) => !v)}>
-                {editandoEndereco1 ? "Salvar" : "Editar"}
-              </button>
-            </div>
+          {carregandoEnd && <p>Carregando endereços...</p>}
+          {erroEnd && <p style={{ color: "#8a3b3b" }}>{erroEnd}</p>}
+          {!carregandoEnd && !erroEnd && enderecos.length === 0 && (
+            <p>Nenhum endereço cadastrado ainda.</p>
+          )}
 
-            <div className="coluna mini-card">
-              {["rua", "bairro", "cidade", "cep", "pais"].map((campo) => (
-                <CampoEditavel
-                  key={campo}
-                  valor={endereco2[campo]}
-                  editando={editandoEndereco2}
-                  onChange={(v) => setEndereco2((e) => ({ ...e, [campo]: v }))}
-                />
-              ))}
-              <button className="btn-editar2" onClick={() => setEditandoEndereco2((v) => !v)}>
-                {editandoEndereco2 ? "Salvar" : "Editar"}
-              </button>
-            </div>
+          <div className="linha">
+            {enderecos.map((end) => (
+              <div className="coluna mini-card" key={end.id}>
+                <p>
+                  {end.street}, {end.number}
+                  {end.complement ? ` - ${end.complement}` : ""}
+                </p>
+                <p>{end.neighborhood}</p>
+                <p>
+                  {end.city} - {end.state}
+                </p>
+                <p>CEP {end.postalCode}</p>
+                {end.mainAddress && <p><strong>Endereço principal</strong></p>}
+              </div>
+            ))}
           </div>
+
+          {!formAberto && (
+            <button className="btn-editar" onClick={() => setFormAberto(true)}>
+              Novo endereço
+            </button>
+          )}
+
+          {formAberto && (
+            <form onSubmit={salvarEndereco} style={{ display: "grid", gap: 10, marginTop: 16 }}>
+              <input placeholder="Rua" value={form.street} onChange={(e) => alterar("street", e.target.value)} required />
+              <input placeholder="Número" value={form.number} onChange={(e) => alterar("number", e.target.value)} required />
+              <input placeholder="Complemento (opcional)" value={form.complement} onChange={(e) => alterar("complement", e.target.value)} />
+              <input placeholder="Bairro" value={form.neighborhood} onChange={(e) => alterar("neighborhood", e.target.value)} required />
+              <input placeholder="Cidade" value={form.city} onChange={(e) => alterar("city", e.target.value)} required />
+              <select value={form.state} onChange={(e) => alterar("state", e.target.value)}>
+                {ESTADOS.map((uf) => (
+                  <option key={uf} value={uf}>{uf}</option>
+                ))}
+              </select>
+              <input placeholder="CEP (só números)" value={form.postalCode} onChange={(e) => alterar("postalCode", e.target.value)} required />
+              <label>
+                <input type="checkbox" checked={form.mainAddress} onChange={(e) => alterar("mainAddress", e.target.checked)} />{" "}
+                Definir como endereço principal
+              </label>
+              <div>
+                <button className="btn-editar" type="submit" disabled={salvando}>
+                  {salvando ? "Salvando..." : "Salvar"}
+                </button>{" "}
+                <button className="btn-editar" type="button" onClick={() => setFormAberto(false)}>
+                  Cancelar
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       </section>
 
@@ -183,5 +240,13 @@ export default function UsuarioPage() {
 
       <PedidoDetalhesModal pedido={pedidoSelecionado} onFechar={() => setPedidoSelecionado(null)} />
     </main>
+  );
+}
+
+export default function UsuarioPage() {
+  return (
+    <RotaProtegida>
+      <Conteudo />
+    </RotaProtegida>
   );
 }
