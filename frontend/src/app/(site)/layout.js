@@ -1,6 +1,7 @@
 import Header from "@/components/Header/Header";
 import Footer from "@/components/Footer/Footer";
 import CartModal from "@/components/CartModal/CartModal";
+import ChatWidget from "@/components/ChatWidget/ChatWidget";
 
 // Esse layout é aplicado só às rotas dentro da pasta (site) — o "(site)" no
 // nome da pasta não aparece na URL, ele só serve para agrupar as páginas
@@ -14,6 +15,7 @@ export default function SiteLayout({ children }) {
       {children}
       <Footer />
       <CartModal />
+      <ChatWidget />
     </>
   );
 }
