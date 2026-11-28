@@ -112,3 +112,18 @@ export async function desafioMfa(mfaToken, code) {
   salvarSessao(dados);
   return dados;
 }
+
+// ---------- Endereços ----------
+export async function listarEnderecos() {
+  const { status, dados } = await requisicao("/v1/address", { autenticado: true });
+  return status === 204 || !dados ? [] : dados;
+}
+
+export async function criarEndereco(endereco) {
+  const { dados } = await requisicao("/v1/address", {
+    metodo: "POST",
+    corpo: endereco,
+    autenticado: true,
+  });
+  return dados;
+}

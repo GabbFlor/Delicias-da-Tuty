@@ -17,6 +17,7 @@ export default function LoginContent() {
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
   const [mfaToken, setMfaToken] = useState(null);
+  const [emailMfa, setEmailMfa] = useState("");
   const [codigoMfa, setCodigoMfa] = useState("");
 
   function aoDigitarConfirmar(valor) {
@@ -30,10 +31,14 @@ export default function LoginContent() {
     }
   }
 
-  // guarda o e-mail para as telas que já leem "usuarioLogado" e vai para a página certa
-  function finalizar(email, sessao) {
+  // Guarda os dados que as telas leem em "usuarioLogado" e vai para a página certa.
+  // "extras" traz nome, CPF e telefone, que só temos logo após o cadastro.
+  function finalizar(email, sessao, extras = {}) {
     try {
-      localStorage.setItem("usuarioLogado", JSON.stringify({ email, role: sessao.role }));
+      localStorage.setItem(
+        "usuarioLogado",
+        JSON.stringify({ email, role: sessao.role, ...extras })
+      );
     } catch {}
     router.push(sessao.role === "ADMIN" ? "/admin" : "/usuario");
   }
@@ -51,15 +56,18 @@ export default function LoginContent() {
     setErro("");
     setCarregando(true);
     try {
+      // 2ª etapa: código do aplicativo autenticador
       if (mfaToken) {
         const sessao = await desafioMfa(mfaToken, codigoMfa.trim());
-        finalizar(e.target.dataset.email || "", sessao);
+        finalizar(emailMfa, sessao);
         return;
       }
+
+      // 1ª etapa: e-mail e senha
       const email = e.target.email.value.trim();
       const resultado = await login(email, e.target.senha.value);
       if (resultado.mfaRequired) {
-        e.target.dataset.email = email;
+        setEmailMfa(email);
         setMfaToken(resultado.mfaToken);
         return;
       }
@@ -81,14 +89,12 @@ export default function LoginContent() {
     setCarregando(true);
     try {
       const email = e.target.email.value.trim();
-      const sessao = await registrar({
-        name: e.target.nome.value.trim(),
-        cpf: e.target.cpf.value.trim(),
-        phone: e.target.telefone.value.trim(),
-        email,
-        password: senha,
-      });
-      finalizar(email, sessao);
+      const nome = e.target.nome.value.trim();
+      const cpf = e.target.cpf.value.trim();
+      const telefone = e.target.telefone.value.trim();
+
+      const sessao = await registrar({ name: nome, cpf, phone: telefone, email, password: senha });
+      finalizar(email, sessao, { nome, cpf, telefone });
     } catch (err) {
       setErro(mensagemDeErro(err, "Não foi possível cadastrar."));
     } finally {
@@ -113,17 +119,15 @@ export default function LoginContent() {
 
         <form id="signIn" onSubmit={aoEnviarSignIn}>
           {mfaToken ? (
-            <>
-              <input
-                type="text"
-                inputMode="numeric"
-                maxLength={6}
-                placeholder="Código do aplicativo (6 dígitos)"
-                value={codigoMfa}
-                onChange={(e) => setCodigoMfa(e.target.value)}
-                required
-              />
-            </>
+            <input
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              placeholder="Código do aplicativo (6 dígitos)"
+              value={codigoMfa}
+              onChange={(e) => setCodigoMfa(e.target.value)}
+              required
+            />
           ) : (
             <>
               <input type="email" name="email" placeholder="E-mail" required />
