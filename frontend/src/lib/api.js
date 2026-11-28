@@ -192,3 +192,31 @@ export async function buscarDashboard({ date, months = 5 }) {
   const { dados } = await requisicao(`/v1/dashboard?${params}`, { autenticado: true });
   return dados;
 }
+
+// ---------- MFA ----------
+export async function mfaIniciar() {
+  const { dados } = await requisicao("/v1/auth/mfa/setup", {
+    metodo: "POST",
+    autenticado: true,
+  });
+  return dados; // { QRCode }
+}
+
+export async function mfaConfirmar(code) {
+  const { dados } = await requisicao("/v1/auth/mfa/confirm", {
+    metodo: "POST",
+    corpo: { code },
+    autenticado: true,
+  });
+  return dados; // { recoveryCodes: [...] }
+}
+
+// envie só "code" (6 dígitos) OU só "recoveryCode" (XXXX-XXXX)
+export async function mfaDesativar({ code, recoveryCode }) {
+  const corpo = code ? { code } : { recoveryCode };
+  await requisicao("/v1/auth/mfa/disable", {
+    metodo: "POST",
+    corpo,
+    autenticado: true,
+  });
+}

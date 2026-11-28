@@ -1,0 +1,132 @@
+.mfa-secao,
+.mfa-secao * {
+  box-sizing: border-box;
+}
+.mfa-secao {
+  margin: 32px 0;
+  color: #5f393a;
+}
+.mfa-secao h2 {
+  font-family: var(--fonte-titulo, "Cormorant Garamond", serif);
+  font-size: 32px;
+  margin: 0 0 16px;
+}
+.mfa-card {
+  max-width: 640px;
+  padding: 24px;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 6px 24px rgba(95, 57, 58, 0.12);
+}
+.mfa-passos {
+  padding-left: 20px;
+  line-height: 1.6;
+}
+.mfa-qr {
+  display: block;
+  width: 220px;
+  max-width: 100%;
+  margin: 12px 0;
+  border: 1px solid #e9d6d7;
+  border-radius: 12px;
+}
+.mfa-chave code {
+  display: block;
+  margin-top: 6px;
+  padding: 10px 12px;
+  background: #f9e9e9;
+  border-radius: 8px;
+  word-break: break-all;
+}
+.mfa-form {
+  display: grid;
+  gap: 10px;
+  max-width: 360px;
+  margin-top: 12px;
+}
+.mfa-form input[type="text"] {
+  padding: 12px 14px;
+  border: 1.5px solid #e9d6d7;
+  border-radius: 10px;
+  font: inherit;
+  color: #5f393a;
+  outline: none;
+}
+.mfa-form input[type="text"]:focus {
+  border-color: #b8696b;
+  box-shadow: 0 0 0 3px rgba(184, 105, 107, 0.2);
+}
+.mfa-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.mfa-btn {
+  padding: 12px 20px;
+  border: 2px solid #b8696b;
+  border-radius: 10px;
+  background: #b8696b;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mfa-btn:hover:not(:disabled) {
+  background: #9e5e5b;
+  border-color: #9e5e5b;
+}
+.mfa-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.mfa-btn.secundario {
+  background: #ffffff;
+  color: #9e5e5b;
+}
+.mfa-btn.secundario:hover:not(:disabled) {
+  background: #f9e9e9;
+}
+.mfa-codigos {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 0;
+  margin: 12px 0;
+}
+.mfa-codigos li {
+  padding: 10px;
+  background: #f9e9e9;
+  border-radius: 8px;
+  text-align: center;
+  font-family: monospace;
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+.mfa-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+.mfa-check input {
+  accent-color: #b8696b;
+  width: 18px;
+  height: 18px;
+}
+.mfa-msg {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #eef7ee;
+  color: #2f5d34;
+}
+.mfa-erro {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid #e7b9b9;
+  border-radius: 10px;
+  background: #fdf0f0;
+  color: #8a3b3b;
+}

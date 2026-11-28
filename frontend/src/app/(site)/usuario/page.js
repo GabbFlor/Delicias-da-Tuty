@@ -5,10 +5,11 @@ import RotaProtegida from "@/components/RotaProtegida/RotaProtegida";
 import PedidoDetalhesModal from "@/components/PedidoDetalhesModal/PedidoDetalhesModal";
 import { listarEnderecos, criarEndereco } from "@/lib/api";
 import "./usuario.css";
+import MfaSecao from "@/components/MfaSecao/MfaSecao";
 
 const ESTADOS = [
-  "AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG",
-  "PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO",
+  "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG",
+  "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO",
 ];
 
 const FORM_VAZIO = {
@@ -185,6 +186,8 @@ function Conteudo() {
           )}
         </div>
       </section>
+
+      <MfaSecao />
 
       <section className="pedidos">
         <h2>Pedidos</h2>
