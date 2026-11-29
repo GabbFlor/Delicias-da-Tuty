@@ -12,11 +12,13 @@ export function useFavoritos() {
 
   useEffect(() => {
     try {
-      setFavoritos(JSON.parse(localStorage.getItem(STORAGE_KEY)) || []);
+      const salvos = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      // descarta favoritos da versão antiga do site (ids numéricos), mantendo o card de orçamento (12)
+      setFavoritos(salvos.filter((f) => typeof f.id === "string" || f.id === 12));
     } catch {
       setFavoritos([]);
     } finally {
-      setCarregado(true); // <- NOVO: só marca como "carregado" depois de ler
+      setCarregado(true);
     }
   }, []);
 

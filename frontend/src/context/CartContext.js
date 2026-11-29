@@ -65,8 +65,16 @@ export function CartProvider({ children }) {
     setCarrinho((atual) => atual.filter((_, i) => i !== index));
   }
 
-    function limparCarrinho() {
+  function limparCarrinho() {
     setCarrinho([]);
+  }
+
+  function alterarQuantidade(index, delta) {
+    setCarrinho((atual) =>
+      atual.map((item, i) =>
+        i === index ? { ...item, quantidade: Math.max(1, (item.quantidade || 1) + delta) } : item
+      )
+    );
   }
 
   const totalItens = carrinho.reduce((soma, item) => soma + (item.quantidade || 1), 0);
