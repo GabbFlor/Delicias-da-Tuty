@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import "./CartModal.css";
+import "./ModalLegado.css";
 
 function formatarBRL(n) {
   return `R$ ${Number(n || 0).toFixed(2).replace(".", ",")}`;
