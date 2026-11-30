@@ -44,5 +44,5 @@ export function useFavoritos() {
     });
   }
 
-  return { favoritos, isFavorito, toggleFavorito };
+  return { favoritos, isFavorito, toggleFavorito, carregado };
 }
