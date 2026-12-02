@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import ProdutoForm from "@/components/admin/Produtos/ProdutoForm/ProdutoForm";
 import { listarTodosProdutos, criarProduto, editarProduto } from "@/lib/api";
 import { TIPOS, nomeDoTipo } from "@/lib/tiposProduto";
+import { listarTodosProdutos, criarProduto, editarProduto, enviarImagemProduto } from "@/lib/api";
 import "./produtos.css";
 
 function formatarBRL(n) {
@@ -60,20 +61,31 @@ export default function ProdutosContent() {
     .map((p) => `${p.name.toLowerCase()}|${p.type}`);
 
   async function salvarProduto(dados) {
+    const { arquivo, ...campos } = dados;
     const corpo = {
-      name: dados.name,
-      value: dados.value,
-      type: dados.type,
-      amount: dados.amount,
-      description: dados.description,
+      name: campos.name,
+      value: campos.value,
+      type: campos.type,
+      amount: campos.amount,
+      description: campos.description,
     };
-    if (dados.id) {
-      await editarProduto(dados.id, corpo);
-      setAviso(`"${dados.name}" foi atualizado.`);
-    } else {
-      await criarProduto(corpo);
-      setAviso(`"${dados.name}" foi adicionado.`);
+
+    const salvo = campos.id ? await editarProduto(campos.id, corpo) : await criarProduto(corpo);
+    const id = campos.id || salvo?.id;
+
+    let mensagem = campos.id ? `"${campos.name}" foi atualizado.` : `"${campos.name}" foi adicionado.`;
+
+    // a foto vai em uma segunda chamada. Se falhar, o produto já está salvo
+    if (arquivo && id) {
+      try {
+        await enviarImagemProduto(id, arquivo);
+        mensagem += " Foto enviada.";
+      } catch (e) {
+        mensagem += ` Mas a foto não foi enviada (${e.message || "erro no envio"}). Edite o produto para tentar de novo.`;
+      }
     }
+
+    setAviso(mensagem);
     setEditandoId(null);
     setVersaoForm((v) => v + 1);
     await carregar();
@@ -149,7 +161,16 @@ export default function ProdutosContent() {
                   key={p.id}
                   className={`produtos-linha produtos-item ${p.id === editandoId ? "editando" : ""}`}
                 >
-                  <strong title={p.name}>{p.name}</strong>
+                  <strong title={p.name} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    {p.imageUrl && (
+                      <img
+                        src={p.imageUrl}
+                        alt=""
+                        style={{ width: 32, height: 32, objectFit: "cover", borderRadius: 8 }}
+                      />
+                    )}
+                    {p.name}
+                  </strong>
                   <span>{nomeDoTipo(p.type)}</span>
                   <span>{formatarBRL(p.value)}</span>
                   <span className={classeEstoque(p.amount)}>{p.amount === 0 ? "Esgotado" : p.amount}</span>

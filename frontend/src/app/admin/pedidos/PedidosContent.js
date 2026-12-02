@@ -7,10 +7,10 @@ import PedidoDetalhes from "@/components/admin/Pedidos/PedidoDetalhes/PedidoDeta
 import { listarPedidos, proximoStatus, formatarDataCurta, diaDoPedido } from "@/data/pedidos";
 import { formatarBRL } from "@/data/dashboard";
 import "./pedidos.css";
+import BuscaPedidoAdmin from "@/components/admin/Pedidos/BuscaPedidoAdmin/BuscaPedidoAdmin";
 
 const ABAS = [
   { chave: "todos", rotulo: "Todos" },
-  { chave: "novo", rotulo: "Novos" },
   { chave: "em_producao", rotulo: "Em produção" },
   { chave: "pronto", rotulo: "Prontos" },
   { chave: "entregue", rotulo: "Entregues" },
@@ -96,7 +96,11 @@ export default function PedidosContent() {
     <>
       <div className="pedidos-topo">
         <h1 className="admin-titulo">Pedidos</h1>
-        <p className="admin-subtitulo">Veja seus últimos pedidos:</p>
+        <p className="admin-subtitulo">Consulte um pedido pelo número ou veja a lista de demonstração:</p>
+        <BuscaPedidoAdmin />
+        <p className="admin-subtitulo" style={{ fontStyle: "italic" }}>
+          A lista abaixo usa dados de demonstração, porque a API ainda não tem a listagem de pedidos.
+        </p>
 
         <section className="admin-cards">
           <StatCard icone="bi-calendar-check" titulo="Pedidos hoje" valor={pedidosHoje} />

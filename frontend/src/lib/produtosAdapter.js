@@ -41,7 +41,7 @@ export function produtoDaApi(p) {
     descricao: p.description || "",
     preco: formatarPreco(p.value),
     valorNumerico: Number(p.value),
-    imagem: IMAGENS[p.type] || IMAGEM_PADRAO,
+    imagem: p.imageUrl || IMAGENS[p.type] || IMAGEM_PADRAO,
     categoria: TIPOS_SALGADOS.includes(p.type) ? "salgado" : "doce",
     tipo: p.type,
     estoque: p.amount,

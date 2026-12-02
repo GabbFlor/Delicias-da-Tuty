@@ -1,8 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { TIPOS } from "@/lib/tiposProduto";
 import "./ProdutoForm.css";
+
+const TIPOS_IMAGEM = ["image/jpeg", "image/png", "image/webp"];
+const TAMANHO_MAXIMO = 5 * 1024 * 1024; // o back aceita até 5 MB
 
 // Os campos guardam sempre texto; só convertemos para número ao salvar.
 function formularioInicial(produto) {
@@ -45,10 +48,46 @@ export default function ProdutoForm({ produto, existentes, onSalvar, onCancelar 
   const [erros, setErros] = useState({});
   const [erroApi, setErroApi] = useState("");
   const [salvando, setSalvando] = useState(false);
+  const [arquivo, setArquivo] = useState(null);
+  const [previa, setPrevia] = useState(null);
+  const [erroImagem, setErroImagem] = useState("");
   const editando = Boolean(produto);
+
+  // mostra a foto escolhida antes de enviar
+  useEffect(() => {
+    if (!arquivo) {
+      setPrevia(null);
+      return;
+    }
+    const url = URL.createObjectURL(arquivo);
+    setPrevia(url);
+    return () => URL.revokeObjectURL(url);
+  }, [arquivo]);
 
   function atualizar(campo, valor) {
     setForm((atual) => ({ ...atual, [campo]: valor }));
+  }
+
+  function escolherArquivo(e) {
+    const escolhido = e.target.files?.[0];
+    setErroImagem("");
+    if (!escolhido) {
+      setArquivo(null);
+      return;
+    }
+    if (!TIPOS_IMAGEM.includes(escolhido.type)) {
+      setErroImagem("Use uma imagem JPG, PNG ou WebP.");
+      e.target.value = "";
+      setArquivo(null);
+      return;
+    }
+    if (escolhido.size > TAMANHO_MAXIMO) {
+      setErroImagem("A imagem passa de 5 MB. Escolha uma menor.");
+      e.target.value = "";
+      setArquivo(null);
+      return;
+    }
+    setArquivo(escolhido);
   }
 
   async function aoEnviar(e) {
@@ -68,6 +107,7 @@ export default function ProdutoForm({ produto, existentes, onSalvar, onCancelar 
         value: Number(form.preco),
         amount: Number(form.estoque),
         description: form.descricao.trim(),
+        arquivo,
       });
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
@@ -83,7 +123,11 @@ export default function ProdutoForm({ produto, existentes, onSalvar, onCancelar 
     setForm(formularioInicial(null));
     setErros({});
     setErroApi("");
+    setArquivo(null);
+    setErroImagem("");
   }
+
+  const imagemMostrada = previa || produto?.imageUrl || null;
 
   return (
     <form className="produto-form" onSubmit={aoEnviar} noValidate>
@@ -157,6 +201,20 @@ export default function ProdutoForm({ produto, existentes, onSalvar, onCancelar 
         <span>Descrição</span>
         <textarea rows={4} value={form.descricao} onChange={(e) => atualizar("descricao", e.target.value)} />
       </label>
+
+      <div className="produto-campo">
+        <span>Foto do produto</span>
+        {imagemMostrada && (
+          <img
+            src={imagemMostrada}
+            alt="Foto do produto"
+            style={{ width: 120, height: 120, objectFit: "cover", borderRadius: 12, border: "1px solid #e9d6d7" }}
+          />
+        )}
+        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={escolherArquivo} />
+        <small>JPG, PNG ou WebP, até 5 MB. {editando ? "Deixe em branco para manter a foto atual." : ""}</small>
+        {erroImagem && <small className="produto-erro">{erroImagem}</small>}
+      </div>
 
       {erroApi && <small className="produto-erro">{erroApi}</small>}
 
