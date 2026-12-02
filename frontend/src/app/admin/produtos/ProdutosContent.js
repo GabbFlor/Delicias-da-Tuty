@@ -2,9 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import ProdutoForm from "@/components/admin/Produtos/ProdutoForm/ProdutoForm";
-import { listarTodosProdutos, criarProduto, editarProduto } from "@/lib/api";
-import { TIPOS, nomeDoTipo } from "@/lib/tiposProduto";
 import { listarTodosProdutos, criarProduto, editarProduto, enviarImagemProduto } from "@/lib/api";
+import { TIPOS, nomeDoTipo } from "@/lib/tiposProduto";
 import "./produtos.css";
 
 function formatarBRL(n) {
