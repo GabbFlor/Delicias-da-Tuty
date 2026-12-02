@@ -194,4 +194,27 @@ public class OrderService implements OrderUseCases {
                 itemsDTO
         );
     }
+
+    @Override
+    public CreateOrderResponseDTO advanceOrderStatus(String orderId) {
+        Order order = orderOutputPort.findById(orderId).orElseThrow(() ->
+                new OrderNotFoundException("Order whit this id: '" + orderId + "' was not found"));
+
+        StatusOrder nextStatus = order.getStatus().next(order.getDeliveryType());
+        order.setStatus(nextStatus);
+
+        Order updatedOrder = orderOutputPort.save(order);
+
+        return new CreateOrderResponseDTO(
+                order.getId(),
+                order.getStatus(),
+                order.getTotalValue(),
+                order.getShippingCost(),
+                order.getPaymentUrl(),
+                order.getDeliveryType(),
+                order.getAddress() != null ? new AddAddressResponseDTO(order.getAddress()) : null,
+                order.getDate(),
+                order.getTime()
+        );
+    }
 }

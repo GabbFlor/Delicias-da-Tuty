@@ -1,0 +1,182 @@
+.clientes-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* Com um cliente aberto, aparece a coluna do painel à direita */
+.clientes-layout.com-painel {
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+
+@media (max-width: 1100px) {
+  .clientes-layout.com-painel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Abas ---------- */
+.clientes-abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 24px 0 16px;
+}
+
+.clientes-aba {
+  padding: 8px 14px;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: #333;
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.clientes-aba:hover {
+  color: var(--rosa);
+}
+
+.clientes-aba.ativa {
+  border-bottom-color: var(--rosa);
+  color: var(--rosa);
+  font-weight: 700;
+}
+
+/* ---------- Busca e ordenação ---------- */
+.clientes-barra {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.clientes-busca {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #e5e5e5;
+}
+
+.clientes-busca input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: none;
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.clientes-ordenar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #e5e5e5;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.clientes-ordenar:hover {
+  background: var(--rosa-claro);
+  color: var(--rosa);
+}
+
+.clientes-ordenar select {
+  border: none;
+  outline: none;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+/* ---------- Tabela ---------- */
+.clientes-linha {
+  display: grid;
+  grid-template-columns: 2.2fr 1.4fr 0.8fr 1.1fr 1.2fr 1.2fr;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  text-align: left;
+}
+
+.clientes-linha > * {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clientes-cabecalho {
+  padding-top: 0;
+  padding-bottom: 8px;
+  color: #555;
+}
+
+.clientes-item {
+  width: 100%;
+  margin-bottom: 12px;
+  border: 2px solid var(--borda);
+  border-radius: 999px;
+  background: white;
+  color: inherit;
+  font-family: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.clientes-item:hover {
+  border-color: var(--rosa);
+  background: #fdf5f5;
+}
+
+.clientes-item.selecionado {
+  border-color: var(--rosa);
+  background: var(--rosa-claro);
+}
+
+.clientes-nome {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.clientes-nome strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.clientes-vazio {
+  padding: 24px;
+  text-align: center;
+  color: #777;
+}
+
+.clientes-ver-mais {
+  display: block;
+  margin: 8px auto 0;
+  padding: 10px 22px;
+  border: 2px solid var(--rosa);
+  border-radius: 12px;
+  background: white;
+  color: var(--rosa);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.clientes-ver-mais:hover {
+  background: var(--rosa-claro);
+}

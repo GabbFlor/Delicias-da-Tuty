@@ -1,0 +1,59 @@
+.cliente-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--rosa-claro);
+  color: var(--rosa);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.cliente-avatar.grande {
+  width: 56px;
+  height: 56px;
+  font-size: 1.2rem;
+}
+
+.cliente-perfil {
+  display: inline-block;
+  padding: 3px 12px;
+  border: 1.5px solid;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.cliente-perfil-novo {
+  background: #ead9fc;
+  border-color: #8e3dff;
+  color: #5a1fb3;
+}
+
+.cliente-perfil-ativo {
+  background: #e1edfb;
+  border-color: #1a56c4;
+  color: #12408f;
+}
+
+.cliente-perfil-recorrente {
+  background: #d9f7de;
+  border-color: #1f9d3a;
+  color: #13692a;
+}
+
+.cliente-perfil-inativo {
+  background: #e9ecef;
+  border-color: #868e96;
+  color: #495057;
+}
+
+.cliente-perfil-sem_pedidos {
+  background: #fff4c2;
+  border-color: #f2c200;
+  color: #7a5d00;
+}

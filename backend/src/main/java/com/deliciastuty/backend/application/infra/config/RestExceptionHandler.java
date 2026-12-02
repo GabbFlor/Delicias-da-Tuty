@@ -104,6 +104,13 @@ public class RestExceptionHandler {
         );
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<RestErrorMessageDTO> IllegalArgument(IllegalArgumentException e) {
+        return ResponseEntity.status(400).body(
+                new RestErrorMessageDTO(400, "Bad request", e.getMessage())
+        );
+    }
+
     @ExceptionHandler(MfaNotActiveException.class)
     public ResponseEntity<RestErrorMessageDTO> mfaIsNotActive(MfaNotActiveException e) {
         return ResponseEntity.status(409).body(
@@ -115,6 +122,13 @@ public class RestExceptionHandler {
     public ResponseEntity<RestErrorMessageDTO> mfaSetupNotStarted(MfaSetupNotStartedException e) {
         return ResponseEntity.status(400).body(
                 new RestErrorMessageDTO(400, "Bad request", e.getMessage())
+        );
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<RestErrorMessageDTO> IllegalStateException(IllegalStateException e) {
+        return ResponseEntity.status(409).body(
+                new RestErrorMessageDTO(409, "Conflict", e.getMessage())
         );
     }
 

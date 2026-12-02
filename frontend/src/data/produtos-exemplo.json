@@ -1,0 +1,14 @@
+[
+  {"id": 1, "nome": "Pão de Mel - Tradicional", "categoria": "Pão de Mel", "preco": 8.0, "precoPromocional": null, "estoque": 30, "unidade": "unidades", "descricao": "Pão de mel macio recheado com doce de leite e coberto com chocolate.", "ativo": true},
+  {"id": 2, "nome": "Trufas - Maracujá", "categoria": "Trufas", "preco": 10.0, "precoPromocional": null, "estoque": 25, "unidade": "unidades", "descricao": "Trufa de chocolate ao leite com recheio cremoso de maracujá.", "ativo": true},
+  {"id": 3, "nome": "Trufas - Brigadeiro", "categoria": "Trufas", "preco": 10.0, "precoPromocional": null, "estoque": 3, "unidade": "unidades", "descricao": "Trufa de brigadeiro com cobertura granulada.", "ativo": true},
+  {"id": 4, "nome": "Brownies - Ninho com Nutella", "categoria": "Brownies", "preco": 12.0, "precoPromocional": null, "estoque": 18, "unidade": "unidades", "descricao": "Brownie úmido com recheio de leite Ninho e Nutella.", "ativo": true},
+  {"id": 5, "nome": "Cookie - Tradicional", "categoria": "Cookies", "preco": 9.0, "precoPromocional": null, "estoque": 0, "unidade": "unidades", "descricao": "Cookie crocante por fora e macio por dentro, com gotas de chocolate.", "ativo": true},
+  {"id": 6, "nome": "Cookie - Chocolate", "categoria": "Cookies", "preco": 9.0, "precoPromocional": 7.5, "estoque": 14, "unidade": "unidades", "descricao": "Cookie de chocolate com pedaços de chocolate meio amargo.", "ativo": true},
+  {"id": 7, "nome": "Bombom de Morango - Tradicional", "categoria": "Bombom de Morango", "preco": 5.0, "precoPromocional": null, "estoque": 40, "unidade": "unidades", "descricao": "Morango envolto em brigadeiro branco e chocolate.", "ativo": true},
+  {"id": 8, "nome": "Cone Trufado - Oreo", "categoria": "Cone Trufado", "preco": 14.0, "precoPromocional": null, "estoque": 12, "unidade": "unidades", "descricao": "Cone crocante recheado com creme de trufa e pedaços de Oreo.", "ativo": true},
+  {"id": 9, "nome": "Torta P - Brigadeiro", "categoria": "Torta P", "preco": 64.0, "precoPromocional": null, "estoque": 2, "unidade": "unidades", "descricao": "Torta pequena de brigadeiro, serve até 6 fatias.", "ativo": true},
+  {"id": 10, "nome": "Torta M - Ninho com Morango", "categoria": "Torta M", "preco": 109.0, "precoPromocional": null, "estoque": 1, "unidade": "unidades", "descricao": "Torta média de creme Ninho com morangos frescos, serve até 12 fatias.", "ativo": true},
+  {"id": 11, "nome": "Torta G - Chocolate", "categoria": "Torta G", "preco": 150.0, "precoPromocional": null, "estoque": 0, "unidade": "unidades", "descricao": "Torta grande de chocolate, sob encomenda.", "ativo": false},
+  {"id": 12, "nome": "Cookie - Red Velvet", "categoria": "Cookies", "preco": 9.0, "precoPromocional": null, "estoque": 10, "unidade": "unidades", "descricao": "Cookie red velvet com gotas de chocolate branco.", "ativo": false}
+]

@@ -51,9 +51,15 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.GET, "/v1/product").permitAll()
                         .requestMatchers(HttpMethod.GET, "/v1/product/*").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/v1/product/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/v1/product/*/image").hasRole("ADMIN")
 
                         .requestMatchers(HttpMethod.POST, "/v1/order").hasAnyRole("USER", "ADMIN")
                         .requestMatchers(HttpMethod.GET, "/v1/order/*").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/v1/order/*/advance-status").hasRole("ADMIN")
+
+                        .requestMatchers(HttpMethod.POST, "/v1/cart/*").hasAnyRole("USER", "ADMIN")
+
+                        .requestMatchers(HttpMethod.GET, "/v1/dashboard").hasRole("ADMIN")
 
                         .requestMatchers(HttpMethod.POST, "/v1/webhooks/payment").permitAll()
 
