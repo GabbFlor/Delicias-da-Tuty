@@ -92,7 +92,7 @@ function Conteudo() {
       if (pedido.paymentUrl) {
         window.location.href = pedido.paymentUrl;
       } else {
-        router.push("/checkout");
+        router.push("/compra_concluida");
       }
     } catch (e) {
       if (e.status === 401 || e.status === 403) {
