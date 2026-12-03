@@ -24,9 +24,9 @@
 }
 
 /* ---------- Cabeçalho ---------- */
-/* .conta-topo {
+.conta-topo {
   margin-bottom: 32px;
-} */
+}
 
 .conta-rotulo {
   margin: 0 0 6px;
@@ -139,37 +139,8 @@
   word-break: break-word;
 }
 
-/* ---------- Segurança (MfaSecao dentro do card) ---------- */
-.conta-mfa section,
-.conta-mfa > div {
-  margin: 0 !important;
-  padding: 0 !important;
-  max-width: none !important;
-  width: 100% !important;
-  box-shadow: none !important;
-  border: none !important;
-  background: transparent !important;
-}
-
-.conta-mfa h2 {
-  margin: 0 0 14px !important;
-  font-family: var(--fonte-titulo) !important;
-  font-size: 1.6rem !important;
-  font-weight: 600 !important;
-  text-align: left !important;
-  color: var(--conta-tinta) !important;
-}
-
-.conta-mfa p {
-  font-size: 0.95rem;
-  line-height: 1.5;
-  color: var(--conta-suave);
-}
-
-.conta-mfa button {
-  font-family: var(--fonte-texto);
-  margin: 6px 8px 0 0;
-}
+/* ---------- Segurança ----------
+   O visual de dentro fica no próprio MfaSecao.css. */
 
 /* ---------- Endereços ---------- */
 .conta-enderecos {

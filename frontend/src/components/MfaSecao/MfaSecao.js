@@ -34,8 +34,9 @@ export default function MfaSecao() {
     setMsg("");
     setCarregando(true);
     try {
-      const resp = await mfaIniciar();
-      setQr(resp.QRCode || "");
+      const resp = (await mfaIniciar()) || {};
+      // aceita o nome do campo com qualquer grafia que o back use
+      setQr(resp.QRCode || resp.qrCode || resp.qrcode || resp.qr_code || resp.otpauthUrl || "");
       setCodigo("");
       setEtapa("qr");
     } catch (e) {
@@ -43,7 +44,11 @@ export default function MfaSecao() {
         setEtapa("ativo");
         setMsg("A verificação em duas etapas já está ativa na sua conta.");
       } else {
-        setErro(e.message || "Não foi possível iniciar a ativação.");
+        setErro(
+          e.status === 401 || e.status === 403
+            ? "Sua sessão expirou. Saia e entre de novo para ativar."
+            : `${e.message || "Não foi possível iniciar a ativação."} (erro ${e.status})`
+        );
       }
     } finally {
       setCarregando(false);
@@ -115,7 +120,9 @@ export default function MfaSecao() {
 
   return (
     <section className="mfa-secao">
-      <h2>Segurança da conta</h2>
+      <h2>
+        <i className="bi bi-shield-lock"></i> Segurança da conta
+      </h2>
       <div className="mfa-card">
         {msg && <p className="mfa-msg">{msg}</p>}
         {erro && <p className="mfa-erro">{erro}</p>}

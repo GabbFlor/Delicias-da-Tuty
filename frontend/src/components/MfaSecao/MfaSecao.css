@@ -1,92 +1,139 @@
+/* Seção de segurança (MFA). Fica dentro de um card da Minha Conta,
+   então não tem card nem sombra própria. */
+
 .mfa-secao,
 .mfa-secao * {
   box-sizing: border-box;
 }
+
 .mfa-secao {
-  margin: 32px 0;
-  color: #5f393a;
+  margin: 0;
+  font-family: var(--fonte-texto);
+  color: #3b2a2b;
 }
+
 .mfa-secao h2 {
-  font-family: var(--fonte-titulo, "Cormorant Garamond", serif);
-  font-size: 32px;
-  margin: 0 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-family: var(--fonte-titulo);
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: #3b2a2b;
 }
+
+.mfa-secao h2 i {
+  font-size: 1.2rem;
+  color: #b8696b;
+}
+
 .mfa-card {
-  max-width: 640px;
-  padding: 24px;
-  background: #ffffff;
-  border-radius: 16px;
-  box-shadow: 0 6px 24px rgba(95, 57, 58, 0.12);
+  padding: 0;
 }
+
+.mfa-card p {
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: #7a6466;
+}
+
+.mfa-card p strong {
+  color: #3b2a2b;
+}
+
 .mfa-passos {
+  margin: 0 0 12px;
   padding-left: 20px;
+  font-size: 0.95rem;
   line-height: 1.6;
+  color: #7a6466;
 }
+
 .mfa-qr {
   display: block;
-  width: 220px;
+  width: 200px;
   max-width: 100%;
   margin: 12px 0;
-  border: 1px solid #e9d6d7;
-  border-radius: 12px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid #efdfdf;
+  border-radius: 14px;
 }
+
 .mfa-chave code {
   display: block;
   margin-top: 6px;
   padding: 10px 12px;
-  background: #f9e9e9;
-  border-radius: 8px;
+  background: #f9ecec;
+  border-radius: 10px;
   word-break: break-all;
 }
+
 .mfa-form {
   display: grid;
   gap: 10px;
-  max-width: 360px;
   margin-top: 12px;
 }
+
 .mfa-form input[type="text"] {
-  padding: 12px 14px;
-  border: 1.5px solid #e9d6d7;
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid #efdfdf;
   border-radius: 10px;
   font: inherit;
-  color: #5f393a;
+  font-size: 1rem;
+  color: #3b2a2b;
   outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
+
 .mfa-form input[type="text"]:focus {
   border-color: #b8696b;
-  box-shadow: 0 0 0 3px rgba(184, 105, 107, 0.2);
+  box-shadow: 0 0 0 3px rgba(184, 105, 107, 0.15);
 }
+
 .mfa-acoes {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 12px;
+  margin-top: 4px;
 }
+
 .mfa-btn {
-  padding: 12px 20px;
-  border: 2px solid #b8696b;
-  border-radius: 10px;
+  padding: 10px 20px;
+  border: 1.5px solid #b8696b;
+  border-radius: 999px;
   background: #b8696b;
-  color: #ffffff;
+  color: #fff;
   font: inherit;
-  font-weight: 600;
+  font-size: 0.95rem;
+  font-weight: 500;
   cursor: pointer;
+  transition: background 0.2s;
 }
+
 .mfa-btn:hover:not(:disabled) {
-  background: #9e5e5b;
-  border-color: #9e5e5b;
+  background: #8f4c4f;
+  border-color: #8f4c4f;
 }
+
 .mfa-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
+
 .mfa-btn.secundario {
-  background: #ffffff;
-  color: #9e5e5b;
+  background: transparent;
+  color: #b8696b;
 }
+
 .mfa-btn.secundario:hover:not(:disabled) {
-  background: #f9e9e9;
+  background: #f9ecec;
+  color: #8f4c4f;
 }
+
 .mfa-codigos {
   list-style: none;
   display: grid;
@@ -95,38 +142,43 @@
   padding: 0;
   margin: 12px 0;
 }
+
 .mfa-codigos li {
   padding: 10px;
-  background: #f9e9e9;
-  border-radius: 8px;
+  background: #f9ecec;
+  border-radius: 10px;
   text-align: center;
   font-family: monospace;
-  font-size: 18px;
+  font-size: 1.05rem;
   letter-spacing: 1px;
+  color: #3b2a2b;
 }
+
 .mfa-check {
   display: flex;
   align-items: center;
   gap: 8px;
   margin: 12px 0;
+  font-size: 0.95rem;
 }
+
 .mfa-check input {
   accent-color: #b8696b;
   width: 18px;
   height: 18px;
 }
+
 .mfa-msg {
-  margin: 0 0 12px;
   padding: 10px 12px;
   border-radius: 10px;
   background: #eef7ee;
-  color: #2f5d34;
+  color: #2f5d34 !important;
 }
+
 .mfa-erro {
-  margin: 0 0 12px;
   padding: 10px 12px;
   border: 1px solid #e7b9b9;
   border-radius: 10px;
   background: #fdf0f0;
-  color: #8a3b3b;
+  color: #8a3b3b !important;
 }
