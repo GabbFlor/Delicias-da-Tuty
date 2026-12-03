@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from "react";
 import StatCard from "@/components/admin/StatCard/StatCard";
-import ClienteDetalhes from "@/components/admin/Clientes/ClienteDetalhes/ClienteDetalhes";
-import { PerfilBadge, ClienteAvatar } from "@/components/admin/Clientes/ClienteBadges/ClienteBadges";
+import ClienteDetalhes from "@/components/admin/clientes/ClienteDetalhes/ClienteDetalhes";
+import { PerfilBadge, ClienteAvatar } from "@/components/admin/clientes/ClienteBadges/ClienteBadges";
 import { listarClientes, formatarDia } from "@/data/clientes";
 import { formatarBRL } from "@/data/dashboard";
 import "./clientes.css";
