@@ -4,7 +4,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "/api";
 const CHAVE_SESSAO = "dt_sessao";
 
 // dados que pertencem a quem está logado (não podem sobrar para o próximo usuário)
-const CHAVES_LOCAIS = ["carrinho", "favoritos", "pedidos", "pedidoAtual", "dadosEntrega", "usuarioLogado"];
+const CHAVES_LOCAIS = ["carrinho", "carrinhoImagens", "favoritos", "pedidos", "pedidoAtual", "dadosEntrega", "usuarioLogado"];
 
 export class ApiError extends Error {
   constructor(status, message, details) {
@@ -192,6 +192,11 @@ export async function editarProduto(id, { name, value, type, amount, description
   return dados;
 }
 
+export async function buscarProduto(id) {
+  const { dados } = await requisicao(`/v1/product/${encodeURIComponent(id)}`);
+  return dados;
+}
+
 export async function enviarImagemProduto(id, arquivo) {
   const formulario = new FormData();
   formulario.append("file", arquivo);
@@ -209,6 +214,11 @@ export async function listarEnderecos() {
   return status === 204 || !dados ? [] : dados;
 }
 
+export async function buscarEndereco(id) {
+  const { dados } = await requisicao(`/v1/address/${encodeURIComponent(id)}`, { autenticado: true });
+  return dados;
+}
+
 export async function criarEndereco(endereco) {
   const { dados } = await requisicao("/v1/address", {
     metodo: "POST",
@@ -216,6 +226,45 @@ export async function criarEndereco(endereco) {
     autenticado: true,
   });
   return dados;
+}
+
+// ---------- Carrinho (guardado na conta, no Redis do back) ----------
+// Todas devolvem { items: [{ productId, name, imageUrl, unitPrice, quantity, subtotal }], total }
+export async function buscarCarrinho() {
+  const { dados } = await requisicao("/v1/cart", { autenticado: true });
+  return dados;
+}
+
+// soma "quantity" ao que já existe no carrinho
+export async function adicionarItemCarrinho(productId, quantity = 1) {
+  const { dados } = await requisicao("/v1/cart/items", {
+    metodo: "POST",
+    corpo: { productId: String(productId), quantity },
+    autenticado: true,
+  });
+  return dados;
+}
+
+// define a quantidade final (0 remove o item)
+export async function alterarItemCarrinho(productId, quantity) {
+  const { dados } = await requisicao(`/v1/cart/items/${encodeURIComponent(productId)}`, {
+    metodo: "PUT",
+    corpo: { quantity },
+    autenticado: true,
+  });
+  return dados;
+}
+
+export async function removerItemCarrinho(productId) {
+  const { dados } = await requisicao(`/v1/cart/items/${encodeURIComponent(productId)}`, {
+    metodo: "DELETE",
+    autenticado: true,
+  });
+  return dados;
+}
+
+export async function esvaziarCarrinho() {
+  await requisicao("/v1/cart", { metodo: "DELETE", autenticado: true });
 }
 
 // ---------- Frete e pedidos ----------

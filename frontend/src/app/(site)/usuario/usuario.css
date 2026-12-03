@@ -1,185 +1,459 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400&family=Italiana&display=swap');
+/* Página Minha Conta. Tudo fica dentro de .conta-page para não vazar para outras páginas. */
 
-.dados-pessoais {
-    font-family: var(--fonte-titulo);
-    color: #3c3c3c;
-    display: flex;
-    flex-direction: column;
-    min-height: 50vh;
-    justify-content: center;
-    align-items: center;
-    margin-bottom: 2rem;
-    padding: 40px 0;
+.conta-page {
+  --conta-marca: #b8696b;
+  --conta-marca-escura: #8f4c4f;
+  --conta-tinta: #3b2a2b;
+  --conta-suave: #7a6466;
+  --conta-borda: #efdfdf;
+  --conta-fundo: #fcf7f6;
+  --conta-rosado: #f9ecec;
+
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 48px 24px 72px;
+  font-family: var(--fonte-texto);
+  color: var(--conta-tinta);
+  box-sizing: border-box;
 }
 
-.dados-pessoais h2,
-.dados-enderecos h2,
-.pedidos h2 {
-    color: #b8696b;
-    margin-bottom: 1rem;
+.conta-page *,
+.conta-page *::before,
+.conta-page *::after {
+  box-sizing: border-box;
 }
 
-.card-dados {
-    border: 2px solid #b8696b;
-    border-radius: 4px;
-    padding: 2rem;
-    position: relative;
-    width: 900px;
-    max-width: 90vw;
+/* ---------- Cabeçalho ---------- */
+/* .conta-topo {
+  margin-bottom: 32px;
+} */
+
+.conta-rotulo {
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  color: var(--conta-marca);
 }
 
-.dados-enderecos {
-    font-family: var(--fonte-titulo);
-    color: #3c3c3c;
-    display: flex;
-    flex-direction: column;
-    min-height: 60vh;
-    justify-content: center;
-    align-items: center;
+.conta-titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 2.8rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--conta-tinta);
 }
 
-.dados-pessoais .linha,
-.dados-enderecos .linha {
-    display: flex;
-    justify-content: space-between;
-    gap: 2rem;
-    margin-bottom: 1.5rem;
+.conta-subtitulo {
+  margin: 8px 0 0;
+  font-size: 1.05rem;
+  color: var(--conta-suave);
 }
 
-.dados-pessoais .coluna {
-    flex: 1;
+/* ---------- Grade ---------- */
+.conta-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 24px;
+  align-items: start;
+  margin-bottom: 24px;
 }
 
-.dados-pessoais h3 {
-    font-size: 1.3rem;
-    margin-bottom: 0.3rem;
+.conta-coluna {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
-.dados-pessoais p,
-.dados-pessoais input,
-.dados-enderecos p,
-.dados-enderecos input {
-    font-size: 1.5rem;
-    margin: 0;
-    font-family: var(--fonte-titulo);
-    border: none;
-    border-bottom: 1px solid #b8696b;
-    outline: none;
-    width: 100%;
+/* ---------- Cards ---------- */
+.conta-card {
+  background: #fff;
+  border: 1px solid var(--conta-borda);
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: 0 8px 24px rgba(95, 57, 58, 0.06);
 }
 
-.btn-editar,
-.btn-editar1,
-.btn-editar2 {
-    position: absolute;
-    bottom: 10px;
-    right: 10px;
-    background: none;
-    color: #b8696b;
-    border: none;
-    font-weight: 500;
-    cursor: pointer;
-    font-size: 1rem;
+.conta-card-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
 }
 
-.btn-editar:hover,
-.btn-editar1:hover,
-.btn-editar2:hover {
-    text-decoration: underline;
+.conta-card-cabecalho .conta-card-titulo {
+  margin: 0;
 }
 
-.mini-card {
-    border: 2px solid #b8696b;
-    border-radius: 4px;
-    padding: 1rem;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    width: 435px;
-    max-width: 45vw;
-    position: relative;
+.conta-card-titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  font-family: var(--fonte-titulo);
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--conta-tinta);
 }
 
-.mini-card .btn-editar1,
-.mini-card .btn-editar2 {
-    position: static;
-    display: block;
-    margin: 12px 0 0 auto;
+.conta-card-titulo i {
+  color: var(--conta-marca);
+  font-size: 1.2rem;
 }
 
-.pedidos {
-    font-family: var(--fonte-titulo);
-    text-align: center;
-    padding-bottom: 40px;
+/* ---------- Dados pessoais ---------- */
+.conta-dados {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
 }
 
-.pedido-gerado {
-    color: #3c3c3c;
-    font-size: 1.2rem;
+.conta-dado {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--conta-borda);
 }
 
-.pedido-card {
-    width: 50%;
-    max-width: 700px;
-    margin: 20px auto;
-    border: 2px solid #b8696b;
-    border-radius: 8px;
+.conta-dado:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.conta-dado dt {
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--conta-suave);
+}
+
+.conta-dado dt i {
+  margin-right: 4px;
+}
+
+.conta-dado dd {
+  margin: 4px 0 0;
+  font-size: 1.05rem;
+  word-break: break-word;
+}
+
+/* ---------- Segurança (MfaSecao dentro do card) ---------- */
+.conta-mfa section,
+.conta-mfa > div {
+  margin: 0 !important;
+  padding: 0 !important;
+  max-width: none !important;
+  width: 100% !important;
+  box-shadow: none !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+.conta-mfa h2 {
+  margin: 0 0 14px !important;
+  font-family: var(--fonte-titulo) !important;
+  font-size: 1.6rem !important;
+  font-weight: 600 !important;
+  text-align: left !important;
+  color: var(--conta-tinta) !important;
+}
+
+.conta-mfa p {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--conta-suave);
+}
+
+.conta-mfa button {
+  font-family: var(--fonte-texto);
+  margin: 6px 8px 0 0;
+}
+
+/* ---------- Endereços ---------- */
+.conta-enderecos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.conta-endereco {
+  position: relative;
+  padding: 16px 18px;
+  border: 1px solid var(--conta-borda);
+  border-radius: 14px;
+  background: var(--conta-fundo);
+}
+
+.conta-endereco.principal {
+  border-color: var(--conta-marca);
+  background: var(--conta-rosado);
+}
+
+.conta-endereco p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--conta-suave);
+}
+
+.conta-endereco .conta-endereco-rua {
+  margin-bottom: 2px;
+  font-weight: 500;
+  color: var(--conta-tinta);
+}
+
+.conta-selo {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--conta-marca);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* ---------- Formulário ---------- */
+.conta-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--conta-borda);
+}
+
+.conta-form .largo {
+  grid-column: 1 / -1;
+}
+
+.conta-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.conta-campo span {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--conta-suave);
+}
+
+.conta-campo input,
+.conta-campo select {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--conta-borda);
+  border-radius: 10px;
+  background: #fff;
+  font-family: var(--fonte-texto);
+  font-size: 1rem;
+  color: var(--conta-tinta);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.conta-campo input:focus,
+.conta-campo select:focus {
+  border-color: var(--conta-marca);
+  box-shadow: 0 0 0 3px rgba(184, 105, 107, 0.15);
+}
+
+.conta-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  color: var(--conta-tinta);
+}
+
+.conta-check input {
+  accent-color: var(--conta-marca);
+  width: 18px;
+  height: 18px;
+}
+
+.conta-form-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* ---------- Botões ---------- */
+.conta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border: 1.5px solid var(--conta-marca);
+  border-radius: 999px;
+  background: var(--conta-marca);
+  color: #fff;
+  font-family: var(--fonte-texto);
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+
+.conta-btn:hover {
+  background: var(--conta-marca-escura);
+  border-color: var(--conta-marca-escura);
+}
+
+.conta-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.conta-btn-contorno {
+  background: transparent;
+  color: var(--conta-marca);
+}
+
+.conta-btn-contorno:hover {
+  background: var(--conta-rosado);
+  color: var(--conta-marca-escura);
+}
+
+/* ---------- Pedidos ---------- */
+.conta-lista-pedidos {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.conta-pedido {
+  border: 1px solid var(--conta-borda);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.conta-pedido-topo {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+  background: var(--conta-fundo);
+  border-bottom: 1px solid var(--conta-borda);
+}
+
+.conta-pedido-topo p {
+  margin: 2px 0 0;
+  font-size: 0.95rem;
+}
+
+.conta-pedido-rotulo {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--conta-suave);
+}
+
+.conta-pedido-total {
+  font-weight: 600;
+}
+
+.conta-status {
+  margin-left: auto;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.conta-status-aguardando { background: #e1edfb; color: #12408f; }
+.conta-status-producao   { background: #fff4c2; color: #7a5d00; }
+.conta-status-entrega    { background: #ffe8d6; color: #a34700; }
+.conta-status-concluido  { background: #d9f7de; color: #13692a; }
+.conta-status-cancelado  { background: #ffe3e3; color: #a61e1e; }
+
+.conta-pedido-produtos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px 20px;
+}
+
+.conta-produto {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 220px;
+}
+
+.conta-produto img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.conta-produto div {
+  display: flex;
+  flex-direction: column;
+}
+
+.conta-produto strong {
+  font-weight: 500;
+}
+
+.conta-produto span {
+  font-size: 0.9rem;
+  color: var(--conta-suave);
+}
+
+.conta-pedido-acoes {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 20px 16px;
+}
+
+/* ---------- Textos de estado ---------- */
+.conta-vazio {
+  margin: 0;
+  color: var(--conta-suave);
+}
+
+.conta-erro {
+  margin: 0 0 12px;
+  color: #8a3b3b;
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 900px) {
+  .conta-grade {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .conta-page {
+    padding: 32px 16px 56px;
+  }
+
+  .conta-titulo {
+    font-size: 2.2rem;
+  }
+
+  .conta-card {
     padding: 20px;
-    background: #fff;
-    font-family: var(--fonte-titulo);
-    font-size: 20px;
-    text-align: left;
-}
+  }
 
-.pedido-topo {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 15px;
-    background: #f6e3e3;
-    border-bottom: 1px solid #b8696b;
-}
+  .conta-form {
+    grid-template-columns: 1fr;
+  }
 
-.pedido-info h4 {
-    margin: 0;
-    font-weight: bold;
-}
+  .conta-pedido-topo {
+    gap: 16px;
+  }
 
-.pedido-status {
-    background-color: #e8f5e9;
-    color: #2e7d32;
-    padding: 4px 8px;
-    border-radius: 4px;
-    display: inline-block;
-    width: fit-content;
-}
-
-.pedido-produtos {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    padding: 20px 10px;
-    gap: 12px;
-}
-
-.produto-item {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-}
-
-.produto-item img {
-    width: 80px;
-    height: 80px;
-    object-fit: cover;
-    border-radius: 10px;
-}
-
-.btn-detalhes {
-    display: block;
-    margin: 20px auto;
-    padding: 10px 25px;
-    background: #c97a7a;
-    color: #fff;
-    border: none;
-    border-radius: 20px;
-    font-size: 18px;
-    cursor: pointer;
+  .conta-status {
+    margin-left: 0;
+  }
 }

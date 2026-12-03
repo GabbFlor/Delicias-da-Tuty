@@ -8,18 +8,21 @@ export const STATUS = {
   novo: { rotulo: "Novo" },
   em_producao: { rotulo: "Em produção" },
   pronto: { rotulo: "Pronto" },
+  em_entrega: { rotulo: "Entrega em andamento" },
   entregue: { rotulo: "Entregue" },
   cancelado: { rotulo: "Cancelado" },
 };
 
 // O caminho "normal" de um pedido, do início ao fim
-const FLUXO = ["aguardando_pagamento", "novo", "em_producao", "pronto", "entregue"];
+const FLUXO = ["aguardando_pagamento", "novo", "em_producao", "pronto", "em_entrega", "entregue"];
 
 // Qual é a próxima etapa? (null se o pedido já terminou ou foi cancelado)
-export function proximoStatus(status) {
+// Na retirada, o pedido pula a "Entrega em andamento", como no back.
+export function proximoStatus(status, retirada = false) {
   const posicao = FLUXO.indexOf(status);
   if (posicao === -1 || posicao === FLUXO.length - 1) return null;
-  return FLUXO[posicao + 1];
+  const proximo = FLUXO[posicao + 1];
+  return retirada && proximo === "em_entrega" ? "entregue" : proximo;
 }
 
 // Junta cada pedido com os dados do cliente e calcula os totais.

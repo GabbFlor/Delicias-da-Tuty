@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import RotaProtegida from "@/components/RotaProtegida/RotaProtegida";
 import CompraLayout from "@/components/CompraLayout/CompraLayout";
 import { useCart } from "@/context/CartContext";
-import { listarEnderecos, calcularFrete, criarPedido } from "@/lib/api";
+import { buscarEndereco, calcularFrete, criarPedido } from "@/lib/api";
 
 function formatarBRL(n) {
   return `R$ ${Number(n || 0).toFixed(2).replace(".", ",")}`;
@@ -43,12 +43,17 @@ function Conteudo() {
       return;
     }
 
-    Promise.all([listarEnderecos(), calcularFrete(dados.addressId)])
-      .then(([lista, f]) => {
-        setEndereco(lista.find((e) => e.id === dados.addressId) || null);
-        setFrete(f);
+    // O endereço é só para exibir; se ele falhar, o pedido ainda pode seguir.
+    // Sem frete, porém, não dá para pagar.
+    Promise.allSettled([buscarEndereco(dados.addressId), calcularFrete(dados.addressId)])
+      .then(([rEndereco, rFrete]) => {
+        if (rEndereco.status === "fulfilled") setEndereco(rEndereco.value || null);
+        if (rFrete.status === "fulfilled") {
+          setFrete(rFrete.value);
+        } else {
+          setErro(rFrete.reason?.message || "Não foi possível calcular o frete.");
+        }
       })
-      .catch((e) => setErro(e.message || "Não foi possível calcular o frete."))
       .finally(() => setCarregando(false));
   }, [router]);
 
@@ -87,7 +92,10 @@ function Conteudo() {
       } catch { }
 
       setConcluido(true);
-      limparCarrinho();
+      // espera o carrinho da conta ser esvaziado antes de sair do site
+      try {
+        await limparCarrinho();
+      } catch { }
 
       if (pedido.paymentUrl) {
         window.location.href = pedido.paymentUrl;

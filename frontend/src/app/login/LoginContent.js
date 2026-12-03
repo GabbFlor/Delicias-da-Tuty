@@ -1,12 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { login, registrar, desafioMfa } from "@/lib/api";
+import { useSearchParams } from "next/navigation";
+import { login, registrar, desafioMfa, recuperarComCodigo, limparDadosLocais } from "@/lib/api";
 import "./login.css";
 
 export default function LoginContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const modoInicial = searchParams.get("modo") === "cadastro" ? "cadastro" : "entrar";
 
@@ -19,6 +18,7 @@ export default function LoginContent() {
   const [mfaToken, setMfaToken] = useState(null);
   const [emailMfa, setEmailMfa] = useState("");
   const [codigoMfa, setCodigoMfa] = useState("");
+  const [usandoRecuperacao, setUsandoRecuperacao] = useState(false);
 
   function aoDigitarConfirmar(valor) {
     setConfirmar(valor);
@@ -31,6 +31,18 @@ export default function LoginContent() {
     }
   }
 
+  // Se OUTRA pessoa estava logada neste navegador, apaga os dados dela
+  // (carrinho, favoritos, pedidos...) antes de entrar com a nova conta.
+  // Se ninguém estava logado, mantém o carrinho do visitante: ele vai para a conta ao entrar.
+  function limparSeTrocouDeUsuario(email) {
+    try {
+      const anterior = JSON.parse(localStorage.getItem("usuarioLogado") || "null");
+      if (anterior && anterior.email !== email) limparDadosLocais();
+    } catch {
+      limparDadosLocais();
+    }
+  }
+
   // Guarda os dados que as telas leem em "usuarioLogado" e vai para a página certa.
   // "extras" traz nome, CPF e telefone, que só temos logo após o cadastro.
   function finalizar(email, sessao, extras = {}) {
@@ -40,20 +52,39 @@ export default function LoginContent() {
         JSON.stringify({ email, role: sessao.role, ...extras })
       );
     } catch {}
-        const destino = searchParams.get("next");
-    if (destino && destino.startsWith("/") && !destino.startsWith("//")) {
-      router.push(destino);
-    } else {
-      router.push(sessao.role === "ADMIN" ? "/admin" : "/usuario");
-    }
+
+    // "next" só é aceito se for um caminho interno (começa com "/" e não com "//")
+    const next = searchParams.get("next");
+    const destinoSeguro = next && next.startsWith("/") && !next.startsWith("//");
+    const destino = destinoSeguro ? next : sessao.role === "ADMIN" ? "/admin" : "/usuario";
+
+    // Recarrega a página inteira para nenhum dado do usuário anterior ficar na memória
+    window.location.assign(destino);
   }
 
   function mensagemDeErro(err, padrao) {
-    if (err.status === 401) return "E-mail ou senha incorretos.";
+    if (err.status === 401) {
+      if (mfaToken) return usandoRecuperacao ? "Código de recuperação inválido." : "Código incorreto.";
+      return "E-mail ou senha incorretos.";
+    }
     if (err.status === 409) return "Já existe um usuário com esse e-mail ou CPF.";
     if (err.status === 429) return err.message || "Muitas tentativas. Aguarde alguns minutos.";
     if (err.status === 0) return err.message;
     return err.message || padrao;
+  }
+
+  function alternarRecuperacao() {
+    setUsandoRecuperacao((v) => !v);
+    setCodigoMfa("");
+    setErro("");
+  }
+
+  function voltarParaEmail() {
+    setMfaToken(null);
+    setEmailMfa("");
+    setCodigoMfa("");
+    setUsandoRecuperacao(false);
+    setErro("");
   }
 
   async function aoEnviarSignIn(e) {
@@ -61,15 +92,19 @@ export default function LoginContent() {
     setErro("");
     setCarregando(true);
     try {
-      // 2ª etapa: código do aplicativo autenticador
+      // 2ª etapa: código do aplicativo autenticador ou código de recuperação
       if (mfaToken) {
-        const sessao = await desafioMfa(mfaToken, codigoMfa.trim());
+        const codigo = codigoMfa.trim();
+        const sessao = usandoRecuperacao
+          ? await recuperarComCodigo(mfaToken, codigo.toUpperCase())
+          : await desafioMfa(mfaToken, codigo);
         finalizar(emailMfa, sessao);
         return;
       }
 
       // 1ª etapa: e-mail e senha
       const email = e.target.email.value.trim();
+      limparSeTrocouDeUsuario(email);
       const resultado = await login(email, e.target.senha.value);
       if (resultado.mfaRequired) {
         setEmailMfa(email);
@@ -98,6 +133,7 @@ export default function LoginContent() {
       const cpf = e.target.cpf.value.trim();
       const telefone = e.target.telefone.value.trim();
 
+      limparSeTrocouDeUsuario(email);
       const sessao = await registrar({ name: nome, cpf, phone: telefone, email, password: senha });
       finalizar(email, sessao, { nome, cpf, telefone });
     } catch (err) {
@@ -124,15 +160,25 @@ export default function LoginContent() {
 
         <form id="signIn" onSubmit={aoEnviarSignIn}>
           {mfaToken ? (
-            <input
-              type="text"
-              inputMode="numeric"
-              maxLength={6}
-              placeholder="Código do aplicativo (6 dígitos)"
-              value={codigoMfa}
-              onChange={(e) => setCodigoMfa(e.target.value)}
-              required
-            />
+            <>
+              <input
+                type="text"
+                inputMode={usandoRecuperacao ? "text" : "numeric"}
+                autoCapitalize={usandoRecuperacao ? "characters" : "off"}
+                autoComplete="one-time-code"
+                maxLength={usandoRecuperacao ? 9 : 6}
+                placeholder={usandoRecuperacao ? "Código de recuperação (XXXX-XXXX)" : "Código do aplicativo (6 dígitos)"}
+                value={codigoMfa}
+                onChange={(e) => setCodigoMfa(e.target.value)}
+                required
+              />
+              <button type="button" className="linkRecuperacao" onClick={alternarRecuperacao}>
+                {usandoRecuperacao ? "Usar o aplicativo autenticador" : "Perdi o celular"}
+              </button>
+              <button type="button" className="linkRecuperacao" onClick={voltarParaEmail}>
+                Entrar com outra conta
+              </button>
+            </>
           ) : (
             <>
               <input type="email" name="email" placeholder="E-mail" required />

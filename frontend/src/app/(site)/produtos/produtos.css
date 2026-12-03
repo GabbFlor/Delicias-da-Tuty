@@ -7,15 +7,19 @@
 */
 
 .produtos-page main {
-  margin: 20px 0 50px 0;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 24px 72px;
+  box-sizing: border-box;
 }
 
 .produtos-page .titulo1 {
   font-family: var(--fonte-titulo);
-  font-style: bold;
+  font-weight: 600;
+  font-size: 2.6rem;
   text-align: center;
   width: 100%;
-  margin-bottom: 20px;
+  margin: 0 0 32px;
   color: #b8696b;
 }
 
@@ -36,87 +40,129 @@
   font-size: 1.1rem;
 }
 
+/* Grade que se ajusta sozinha: 4, 3, 2 ou 1 coluna conforme a largura da tela */
 .produtos-page .container {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 40px;
-  place-items: stretch;
-  flex-wrap: wrap;
-  margin: auto;
-  width: 70vw;
-  align-items: stretch;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 28px;
+  width: 100%;
+  margin: 0;
 }
 
 .produtos-page .sem-resultados {
   grid-column: 1 / -1;
   text-align: center;
   font-family: var(--fonte-texto);
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   color: #b8696b;
 }
 
-/* Estilização dos cards de produtos*/
+/* ---------- Card ---------- */
 .produtos-page .card {
   position: relative;
-  background: #ffffff;
-  width: 330px;
-  border-radius: 10px;
-  border: 1px solid #ccc;
-  box-shadow: 0 4px 8px rgba(204, 203, 203, 0.2);
-  padding: 20px;
-  font-family: var(--fonte-texto);
-  font-style: bold;
-  font-size: large;
-  text-align: center;
-  transition: transform 0.3s ease-in-out;
-  color: rgb(0, 0, 0);
-  min-height: 500px;
-  /* height: 100%; */
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  z-index: 1;
+  background: #fff;
+  border: 1px solid #efdfdf;
+  border-radius: 18px;
+  overflow: hidden;
+  font-family: var(--fonte-texto);
+  color: #3b2a2b;
+  box-shadow: 0 8px 24px rgba(95, 57, 58, 0.06);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .produtos-page .card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 32px rgba(95, 57, 58, 0.12);
+}
+
+.produtos-page .card-imagem {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: #f9ecec;
+  cursor: pointer;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.produtos-page .card-imagem img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.produtos-page .card:hover .card-imagem img {
   transform: scale(1.05);
 }
 
-.produtos-page .card img {
-  width: 100%;
-  height: 180px;
-  object-fit: cover;
-  border-radius: 10px;
+.produtos-page .card-corpo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 18px 20px 8px;
+  flex: 1;
 }
 
 .produtos-page .card h2 {
+  margin: 0;
   font-family: var(--fonte-titulo);
-  font-style: bold;
-  clear: left;
-  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: #3b2a2b;
+  text-align: left;
+}
+
+.produtos-page .card-detalhes {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: var(--fonte-texto);
+  font-size: 0.9rem;
   color: #b8696b;
-  margin: 10px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 .produtos-page .preco {
+  margin-top: auto;
+  padding-top: 8px;
   font-family: var(--fonte-texto);
-  font-style: bold;
-  font-size: 1.5rem;
-  color: green;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: #8f4c4f;
 }
 
-/*Estilização do ícone de coração nos cards*/
+/* ---------- Favorito ---------- */
 .produtos-page .heart {
   position: absolute;
   top: 12px;
   right: 12px;
-  cursor: pointer;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   color: #b8696b;
-  transition: color 0.2s;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: transform 0.2s;
 }
 
 .produtos-page .heart:hover {
-  color: #f9e9e9;
+  transform: scale(1.1);
 }
 
 .produtos-page .heart .bi-heart-fill,
@@ -124,62 +170,84 @@
   color: #e75480 !important;
 }
 
-/* Botões de quantidade nos cards */
+/* ---------- Quantidade e botão ---------- */
+.produtos-page .card-acoes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px 20px;
+}
+
 .produtos-page .quantidade-container {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 12px;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #efdfdf;
+  border-radius: 999px;
 }
 
 .produtos-page .btn-quantidade {
-  background: #b8696b;
-  color: #fff;
-  border: none;
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  font-size: 1.2rem;
-  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: #f9ecec;
+  color: #8f4c4f;
+  font-size: 1rem;
+  cursor: pointer;
   transition: background 0.2s;
 }
 
 .produtos-page .btn-quantidade:hover {
-  background: #a04e51;
+  background: #f1d9d9;
 }
 
 .produtos-page .quantidade {
-  min-width: 24px;
+  min-width: 22px;
   text-align: center;
-  font-size: 1.1rem;
-  font-weight: bold;
-  color: #b8696b;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #3b2a2b;
 }
 
-/* Botão Adicionar ao Carrinho nos cards */
 .produtos-page .btn-adicionar-carrinho {
-  cursor: pointer;
-  position: relative;
-  margin-top: 16px;
-  padding: 10px 24px;
-  width: 100%;
+  flex: 1;
+  display: inline-flex;
   align-items: center;
-  font-size: 18px;
-  color: #fff;
-  border: 2px solid #b8696b;
-  border-radius: 34px;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 999px;
   background: #b8696b;
-  font-weight: 600;
-  transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
-  overflow: hidden;
+  color: #fff;
+  font-family: var(--fonte-texto);
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+/* Card de orçamento: o botão ocupa a largura do card */
+.produtos-page .card > .btn-adicionar-carrinho {
+  margin: 12px 20px 20px;
 }
 
 .produtos-page .btn-adicionar-carrinho:hover {
-  background: #a04e51;
+  background: #8f4c4f;
+}
+
+.produtos-page .btn-adicionar-carrinho.adicionado {
+  background: #2f8f4e;
+}
+
+.produtos-page .btn-adicionar-carrinho:disabled {
+  opacity: 0.7;
+  cursor: default;
 }
 
 /* Botão dos modais (detalhes / orçamento) */
@@ -193,17 +261,27 @@
   border: 2px solid #b8696b;
   border-radius: 34px;
   background-color: transparent;
+  font-family: var(--fonte-texto);
   font-weight: 600;
   transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
   overflow: hidden;
   width: 300px;
+  max-width: 100%;
   display: block;
   margin: 20px auto 0 auto;
 }
 
 .produtos-page .btn-modal:hover {
   color: #f9e9e9;
-  scale: 1.1;
-  box-shadow: 0 0px 20px #5f393a;
   background-color: #b8696b;
+}
+
+@media (max-width: 560px) {
+  .produtos-page main {
+    padding: 28px 16px 56px;
+  }
+
+  .produtos-page .titulo1 {
+    font-size: 2.1rem;
+  }
 }

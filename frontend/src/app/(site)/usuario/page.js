@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import RotaProtegida from "@/components/RotaProtegida/RotaProtegida";
 import PedidoDetalhesModal from "@/components/PedidoDetalhesModal/PedidoDetalhesModal";
+import MfaSecao from "@/components/MfaSecao/MfaSecao";
 import { listarEnderecos, criarEndereco } from "@/lib/api";
 import "./usuario.css";
-import MfaSecao from "@/components/MfaSecao/MfaSecao";
 
 const ESTADOS = [
   "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG",
@@ -26,6 +26,21 @@ const FORM_VAZIO = {
 function formatarBRL(n) {
   const num = Number(n) || 0;
   return "R$ " + num.toFixed(2).replace(".", ",");
+}
+
+function formatarCep(cep) {
+  const d = String(cep || "").replace(/\D/g, "");
+  return d.length === 8 ? `${d.slice(0, 5)}-${d.slice(5)}` : cep;
+}
+
+// Cor do selo de status do pedido
+function classeStatus(status = "") {
+  const s = status.toLowerCase();
+  if (s.includes("aguardando")) return "conta-status-aguardando";
+  if (s.includes("produção") || s.includes("preparo")) return "conta-status-producao";
+  if (s.includes("entrega")) return "conta-status-entrega";
+  if (s.includes("cancel") || s.includes("estorn")) return "conta-status-cancelado";
+  return "conta-status-concluido";
 }
 
 function Conteudo() {
@@ -89,155 +104,202 @@ function Conteudo() {
     }
   }
 
+  const primeiroNome = (usuario.nome || "").split(" ")[0];
+  const dados = [
+    { rotulo: "Nome", valor: usuario.nome, icone: "bi-person" },
+    { rotulo: "E-mail", valor: usuario.email, icone: "bi-envelope" },
+    { rotulo: "Telefone", valor: usuario.telefone, icone: "bi-telephone" },
+    { rotulo: "CPF", valor: usuario.cpf, icone: "bi-card-text" },
+  ].filter((d) => d.valor);
+
   return (
-    <main>
-      <section className="dados-pessoais">
-        <h2>Dados Pessoais</h2>
-        <div className="card-dados">
-          {usuario.nome && (
-            <div className="linha">
-              <div className="coluna">
-                <h3>Nome</h3>
-                <p>{usuario.nome}</p>
-              </div>
-            </div>
-          )}
-          <div className="linha">
-            <div className="coluna">
-              <h3>Email</h3>
-              <p>{usuario.email || "—"}</p>
-            </div>
-            {usuario.telefone && (
-              <div className="coluna">
-                <h3>Telefone</h3>
-                <p>{usuario.telefone}</p>
-              </div>
+    <main className="conta-page">
+      <header className="conta-topo">
+        <p className="conta-rotulo">MINHA CONTA</p>
+        <h1 className="conta-titulo">{primeiroNome ? `Olá, ${primeiroNome}!` : "Olá!"}</h1>
+        <p className="conta-subtitulo">Seus dados, endereços, segurança e pedidos em um só lugar.</p>
+      </header>
+
+      <div className="conta-grade">
+        {/* ---------- Coluna da esquerda ---------- */}
+        <div className="conta-coluna">
+          <section className="conta-card">
+            <h2 className="conta-card-titulo">
+              <i className="bi bi-person-circle"></i> Dados pessoais
+            </h2>
+            <dl className="conta-dados">
+              {dados.map((d) => (
+                <div className="conta-dado" key={d.rotulo}>
+                  <dt>
+                    <i className={`bi ${d.icone}`}></i> {d.rotulo}
+                  </dt>
+                  <dd>{d.valor}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <section className="conta-card conta-mfa">
+            <MfaSecao />
+          </section>
+        </div>
+
+        {/* ---------- Coluna da direita ---------- */}
+        <section className="conta-card">
+          <div className="conta-card-cabecalho">
+            <h2 className="conta-card-titulo">
+              <i className="bi bi-geo-alt"></i> Endereços
+            </h2>
+            {!formAberto && (
+              <button type="button" className="conta-btn conta-btn-contorno" onClick={() => setFormAberto(true)}>
+                <i className="bi bi-plus-lg"></i> Novo endereço
+              </button>
             )}
           </div>
-          {usuario.cpf && (
-            <div className="linha">
-              <div className="coluna">
-                <h3>CPF</h3>
-                <p>{usuario.cpf}</p>
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
 
-      <section className="dados-enderecos">
-        <h2>Endereços</h2>
-        <div className="card-dados2">
-          {carregandoEnd && <p>Carregando endereços...</p>}
-          {erroEnd && <p style={{ color: "#8a3b3b" }}>{erroEnd}</p>}
-          {!carregandoEnd && !erroEnd && enderecos.length === 0 && (
-            <p>Nenhum endereço cadastrado ainda.</p>
+          {carregandoEnd && <p className="conta-vazio">Carregando endereços...</p>}
+          {erroEnd && <p className="conta-erro">{erroEnd}</p>}
+          {!carregandoEnd && !erroEnd && enderecos.length === 0 && !formAberto && (
+            <p className="conta-vazio">Nenhum endereço cadastrado ainda.</p>
           )}
 
-          <div className="linha">
+          <div className="conta-enderecos">
             {enderecos.map((end) => (
-              <div className="coluna mini-card" key={end.id}>
-                <p>
+              <div className={`conta-endereco ${end.mainAddress ? "principal" : ""}`} key={end.id}>
+                {end.mainAddress && <span className="conta-selo">Principal</span>}
+                <p className="conta-endereco-rua">
                   {end.street}, {end.number}
-                  {end.complement ? ` - ${end.complement}` : ""}
+                  {end.complement ? ` – ${end.complement}` : ""}
                 </p>
                 <p>{end.neighborhood}</p>
                 <p>
-                  {end.city} - {end.state}
+                  {end.city} – {end.state} · CEP {formatarCep(end.postalCode)}
                 </p>
-                <p>CEP {end.postalCode}</p>
-                {end.mainAddress && <p><strong>Endereço principal</strong></p>}
               </div>
             ))}
           </div>
 
-          {!formAberto && (
-            <button className="btn-editar" onClick={() => setFormAberto(true)}>
-              Novo endereço
-            </button>
-          )}
-
           {formAberto && (
-            <form onSubmit={salvarEndereco} style={{ display: "grid", gap: 10, marginTop: 16 }}>
-              <input placeholder="Rua" value={form.street} onChange={(e) => alterar("street", e.target.value)} required />
-              <input placeholder="Número" value={form.number} onChange={(e) => alterar("number", e.target.value)} required />
-              <input placeholder="Complemento (opcional)" value={form.complement} onChange={(e) => alterar("complement", e.target.value)} />
-              <input placeholder="Bairro" value={form.neighborhood} onChange={(e) => alterar("neighborhood", e.target.value)} required />
-              <input placeholder="Cidade" value={form.city} onChange={(e) => alterar("city", e.target.value)} required />
-              <select value={form.state} onChange={(e) => alterar("state", e.target.value)}>
-                {ESTADOS.map((uf) => (
-                  <option key={uf} value={uf}>{uf}</option>
-                ))}
-              </select>
-              <input placeholder="CEP (só números)" value={form.postalCode} onChange={(e) => alterar("postalCode", e.target.value)} required />
-              <label>
-                <input type="checkbox" checked={form.mainAddress} onChange={(e) => alterar("mainAddress", e.target.checked)} />{" "}
+            <form className="conta-form" onSubmit={salvarEndereco}>
+              <label className="conta-campo largo">
+                <span>Rua</span>
+                <input value={form.street} onChange={(e) => alterar("street", e.target.value)} required />
+              </label>
+              <label className="conta-campo">
+                <span>Número</span>
+                <input value={form.number} onChange={(e) => alterar("number", e.target.value)} required />
+              </label>
+              <label className="conta-campo">
+                <span>Complemento</span>
+                <input
+                  placeholder="Opcional"
+                  value={form.complement}
+                  onChange={(e) => alterar("complement", e.target.value)}
+                />
+              </label>
+              <label className="conta-campo">
+                <span>Bairro</span>
+                <input value={form.neighborhood} onChange={(e) => alterar("neighborhood", e.target.value)} required />
+              </label>
+              <label className="conta-campo">
+                <span>CEP</span>
+                <input
+                  inputMode="numeric"
+                  placeholder="00000-000"
+                  value={form.postalCode}
+                  onChange={(e) => alterar("postalCode", e.target.value)}
+                  required
+                />
+              </label>
+              <label className="conta-campo">
+                <span>Cidade</span>
+                <input value={form.city} onChange={(e) => alterar("city", e.target.value)} required />
+              </label>
+              <label className="conta-campo">
+                <span>Estado</span>
+                <select value={form.state} onChange={(e) => alterar("state", e.target.value)}>
+                  {ESTADOS.map((uf) => (
+                    <option key={uf} value={uf}>
+                      {uf}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="conta-check largo">
+                <input
+                  type="checkbox"
+                  checked={form.mainAddress}
+                  onChange={(e) => alterar("mainAddress", e.target.checked)}
+                />
                 Definir como endereço principal
               </label>
-              <div>
-                <button className="btn-editar" type="submit" disabled={salvando}>
-                  {salvando ? "Salvando..." : "Salvar"}
-                </button>{" "}
-                <button className="btn-editar" type="button" onClick={() => setFormAberto(false)}>
+              <div className="conta-form-acoes largo">
+                <button type="button" className="conta-btn conta-btn-contorno" onClick={() => setFormAberto(false)}>
                   Cancelar
+                </button>
+                <button type="submit" className="conta-btn" disabled={salvando}>
+                  {salvando ? "Salvando..." : "Salvar endereço"}
                 </button>
               </div>
             </form>
           )}
-        </div>
-      </section>
+        </section>
+      </div>
 
-      <MfaSecao />
-
-      <section className="pedidos">
-        <h2>Pedidos</h2>
+      {/* ---------- Pedidos (largura total) ---------- */}
+      <section className="conta-card conta-pedidos">
+        <h2 className="conta-card-titulo">
+          <i className="bi bi-bag-heart"></i> Pedidos
+        </h2>
 
         {pedidos.length === 0 ? (
-          <p className="pedido-gerado">Nenhum pedido realizado ainda.</p>
+          <p className="conta-vazio">Nenhum pedido realizado ainda.</p>
         ) : (
-          pedidos
-            .slice()
-            .reverse()
-            .map((pedido, i) => (
-              <div className="pedido-card pedido-gerado" key={pedido.id || i}>
-                <div className="pedido-topo">
-                  <div className="pedido-info">
-                    <h4>Data do Pedido</h4>
-                    <p className="pedido-data">
-                      {pedido.data ? new Date(pedido.data).toLocaleString("pt-BR") : ""}
-                    </p>
+          <div className="conta-lista-pedidos">
+            {pedidos
+              .slice()
+              .reverse()
+              .map((pedido, i) => (
+                <article className="conta-pedido" key={pedido.id || i}>
+                  <div className="conta-pedido-topo">
+                    <div>
+                      <span className="conta-pedido-rotulo">Data</span>
+                      <p>{pedido.data ? new Date(pedido.data).toLocaleString("pt-BR") : "—"}</p>
+                    </div>
+                    <div>
+                      <span className="conta-pedido-rotulo">Total</span>
+                      <p className="conta-pedido-total">{formatarBRL(pedido.totalGeral)}</p>
+                    </div>
+                    <span className={`conta-status ${classeStatus(pedido.status)}`}>{pedido.status}</span>
                   </div>
-                  <div className="pedido-info">
-                    <h4>Valor do Pedido</h4>
-                    <p className="pedido-total">{formatarBRL(pedido.totalGeral)}</p>
-                  </div>
-                  <div className="pedido-id-status">
-                    <span className="pedido-status">{pedido.status}</span>
-                  </div>
-                </div>
 
-                <div className="pedido-produtos">
-                  {(pedido.produtos || []).map((prod, j) => (
-                    <div className="produto-item" key={j}>
-                      <img src={prod.imagem} alt={prod.titulo} />
-                      <div>
+                  <div className="conta-pedido-produtos">
+                    {(pedido.produtos || []).map((prod, j) => (
+                      <div className="conta-produto" key={j}>
+                        <img src={prod.imagem} alt={prod.titulo} />
                         <div>
                           <strong>{prod.titulo}</strong>
-                        </div>
-                        <div>Quantidade: {prod.quantidade || 1}</div>
-                        <div>
-                          Subtotal: {formatarBRL((prod.valorNumerico || 0) * (prod.quantidade || 1))}
+                          <span>
+                            {prod.quantidade || 1}x ·{" "}
+                            {formatarBRL((prod.valorNumerico || 0) * (prod.quantidade || 1))}
+                          </span>
                         </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
 
-                <button className="btn-detalhes" onClick={() => setPedidoSelecionado(pedido)}>
-                  Mais Detalhes
-                </button>
-              </div>
-            ))
+                  <div className="conta-pedido-acoes">
+                    <button
+                      type="button"
+                      className="conta-btn conta-btn-contorno"
+                      onClick={() => setPedidoSelecionado(pedido)}
+                    >
+                      Mais detalhes
+                    </button>
+                  </div>
+                </article>
+              ))}
+          </div>
         )}
       </section>
 

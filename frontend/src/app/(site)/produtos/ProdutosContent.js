@@ -8,7 +8,7 @@ import ProductModal from "@/components/ProductModal/ProductModal";
 import OrcamentoModal from "@/components/OrcamentoModal/OrcamentoModal";
 import { useCart } from "@/context/CartContext";
 import { useFavoritos } from "@/hooks/useFavoritos";
-import { listarProdutos } from "@/lib/api";
+import { listarProdutos, buscarProduto } from "@/lib/api";
 import { produtoDaApi } from "@/lib/produtosAdapter";
 import "./produtos.css";
 
@@ -60,9 +60,25 @@ export default function ProdutosContent() {
   function abrirDetalhes(produto) {
     if (produto.id === ID_ORCAMENTO) {
       setProdutoOrcamento(produto);
-    } else {
-      setProdutoDetalhes(produto);
+      return;
     }
+
+    // Abre na hora com os dados do card...
+    setProdutoDetalhes(produto);
+
+    // ...e atualiza preço, estoque e foto com GET /v1/product/{id}.
+    // Se a busca falhar, o modal continua com os dados do card.
+    buscarProduto(produto.id)
+      .then((dados) => {
+        const atualizado = produtoDaApi(dados);
+        setProdutoDetalhes((atual) =>
+          atual && String(atual.id) === String(produto.id) ? atualizado : atual
+        );
+        setProdutos((lista) =>
+          lista.map((p) => (String(p.id) === String(produto.id) ? atualizado : p))
+        );
+      })
+      .catch(() => {});
   }
 
   return (
