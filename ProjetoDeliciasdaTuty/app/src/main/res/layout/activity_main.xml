@@ -32,14 +32,15 @@
 
                 <TextView
                     android:id="@+id/txtProdutos"
-                    android:layout_width="80dp"
+                    android:layout_width="71dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="230dp"
-                    android:layout_marginTop="40dp"
+                    android:layout_marginStart="243dp"
+                    android:layout_marginTop="42dp"
                     android:fontFamily="@font/comfortaa"
                     android:text="Produtos"
                     android:textAlignment="center"
                     android:textColor="@color/rosa_texto"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <ImageView
@@ -50,7 +51,7 @@
                     app:srcCompat="@drawable/logo_grande" />
 
                 <ImageView
-                    android:id="@+id/imageView2"
+                    android:id="@+id/carrinho"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="380dp"
@@ -66,7 +67,7 @@
                     app:srcCompat="@drawable/pesquisa" />
 
                 <ImageView
-                    android:id="@+id/imageView8"
+                    android:id="@+id/login"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="350dp"
@@ -74,12 +75,10 @@
                     app:srcCompat="@drawable/login" />
             </FrameLayout>
 
-            <ImageView
-                android:id="@+id/imageView9"
-                android:layout_width="wrap_content"
-                android:layout_height="200dp"
-                android:scaleType="centerCrop"
-                app:srcCompat="@drawable/paodemelcarrosel" />
+            <androidx.viewpager2.widget.ViewPager2
+                android:id="@+id/viewPagerPromo"
+                android:layout_width="match_parent"
+                android:layout_height="200dp" />
 
             <TextView
                 android:id="@+id/txtQueridinhos"
@@ -103,6 +102,7 @@
                 android:text="Que tal um docinho?"
                 android:textAlignment="center"
                 android:textColor="@color/rosa_texto"
+                android:textSize="20sp"
                 android:textStyle="bold" />
 
             <androidx.cardview.widget.CardView
@@ -114,26 +114,26 @@
                 app:cardCornerRadius="8dp">
 
                 <ImageView
-                    android:id="@+id/imgPalhaItaliana"
+                    android:id="@+id/imgBrigadeiro"
                     android:layout_width="100dp"
                     android:layout_height="150dp"
                     app:srcCompat="@drawable/brigadeiro" />
 
                 <TextView
-                    android:id="@+id/txtPalhaItaliana"
+                    android:id="@+id/txtBrigadeiro"
                     android:layout_width="300dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="100dp"
-                    android:layout_marginTop="0dp"
+                    android:layout_height="33dp"
+                    android:layout_marginStart="84dp"
+                    android:layout_marginTop="6dp"
                     android:fontFamily="@font/comfortaa"
                     android:text="Brigadeiro Gourmet de Chocolate"
                     android:textAlignment="center"
                     android:textColor="@color/rosa_texto"
-                    android:textSize="16sp"
+                    android:textSize="18sp"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/txtPrecoPalha"
+                    android:id="@+id/txtPrecoBrigadeiro"
                     android:layout_width="70dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="130dp"
@@ -146,7 +146,7 @@
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/txtDescPalha"
+                    android:id="@+id/txtDescBrigadeiro"
                     android:layout_width="280dp"
                     android:layout_height="100dp"
                     android:layout_marginStart="110dp"
@@ -156,7 +156,7 @@
                     android:textSize="14sp" />
 
                 <ImageButton
-                    android:id="@+id/imageButton"
+                    android:id="@+id/carrinhoBrig"
                     android:layout_width="150dp"
                     android:layout_height="35dp"
                     android:layout_marginStart="220dp"
@@ -175,26 +175,26 @@
                 app:cardCornerRadius="8dp">
 
                 <ImageView
-                    android:id="@+id/imgPalhaItaliana"
+                    android:id="@+id/imgPaodeMel"
                     android:layout_width="100dp"
                     android:layout_height="150dp"
                     app:srcCompat="@drawable/paosemfundo" />
 
                 <TextView
-                    android:id="@+id/txtPalhaItaliana"
-                    android:layout_width="match_parent"
+                    android:id="@+id/txtPaoMel"
+                    android:layout_width="179dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="100dp"
-                    android:layout_marginTop="0dp"
+                    android:layout_marginStart="96dp"
+                    android:layout_marginTop="6dp"
                     android:fontFamily="@font/comfortaa"
                     android:text="Pão de Mel Gourmet"
                     android:textAlignment="center"
                     android:textColor="@color/rosa_texto"
-                    android:textSize="16sp"
+                    android:textSize="18sp"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/txtPrecoPalha"
+                    android:id="@+id/txtPrecoPaodemel"
                     android:layout_width="70dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="130dp"
@@ -207,7 +207,7 @@
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/txtDescPalha"
+                    android:id="@+id/txtDescPaodemel"
                     android:layout_width="280dp"
                     android:layout_height="100dp"
                     android:layout_marginStart="110dp"
@@ -217,7 +217,7 @@
                     android:textSize="14sp" />
 
                 <ImageButton
-                    android:id="@+id/imageButton"
+                    android:id="@+id/carrinhoPao"
                     android:layout_width="150dp"
                     android:layout_height="35dp"
                     android:layout_marginStart="220dp"
@@ -242,15 +242,15 @@
 
                 <TextView
                     android:id="@+id/txtPalhaItaliana"
-                    android:layout_width="300dp"
+                    android:layout_width="221dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="100dp"
+                    android:layout_marginStart="85dp"
                     android:layout_marginTop="0dp"
                     android:fontFamily="@font/comfortaa"
                     android:text="Palha Italiana Artesanal"
                     android:textAlignment="center"
                     android:textColor="@color/rosa_texto"
-                    android:textSize="16sp"
+                    android:textSize="18sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -277,7 +277,7 @@
                     android:textSize="14sp" />
 
                 <ImageButton
-                    android:id="@+id/imageButton"
+                    android:id="@+id/carrinhoPalha"
                     android:layout_width="150dp"
                     android:layout_height="35dp"
                     android:layout_marginStart="220dp"
@@ -316,13 +316,12 @@
                     android:textColor="@color/rosa_texto"
                     android:textStyle="bold" />
 
-                <ImageView
-                    android:id="@+id/imgBoloLancamento"
+                <androidx.viewpager2.widget.ViewPager2
+                    android:id="@+id/viewPagerLancamentos"
                     android:layout_width="250dp"
                     android:layout_height="250dp"
                     android:layout_marginStart="85dp"
-                    android:layout_marginTop="70dp"
-                    app:srcCompat="@drawable/lancamentos6" />
+                    android:layout_marginTop="70dp" />
 
                 <ImageView
                     android:id="@+id/setaEsquerda"
@@ -347,23 +346,102 @@
             <FrameLayout
                 android:id="@+id/footer"
                 android:layout_width="match_parent"
-                android:layout_height="200dp"
+                android:layout_height="230dp"
                 android:background="@color/white">
 
                 <ImageView
                     android:id="@+id/imageView14"
                     android:layout_width="170dp"
                     android:layout_height="100dp"
-                    android:layout_marginStart="125dp"
+                    android:layout_gravity="center_horizontal"
                     android:scaleType="centerInside"
                     app:srcCompat="@drawable/logo_redonda_cortada" />
 
                 <View
                     android:id="@+id/view4"
-                    android:layout_width="wrap_content"
-                    android:layout_height="120dp"
+                    android:layout_width="match_parent"
+                    android:layout_height="135dp"
                     android:layout_marginTop="95dp"
                     android:background="@color/rosaFooter" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="108dp"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <!-- Sobre | Contato -->
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/txtSobre"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="20dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:text="Sobre"
+                            android:textColor="#FFFFFF"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/txtContato"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:text="Contato"
+                            android:textColor="#FFFFFF"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+
+                    <!-- Ícones -->
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/imgEmail"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:layout_marginEnd="16dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:src="@drawable/ic_email" />
+
+                        <ImageView
+                            android:id="@+id/imgInstagram"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:layout_marginEnd="16dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:src="@drawable/ic_instagram" />
+
+                        <ImageView
+                            android:id="@+id/imgWhatsapp"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:src="@drawable/ic_whatsapp" />
+                    </LinearLayout>
+
+                    <!-- Copyright -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Copyright © Delícia da Tuty 2025"
+                        android:textColor="#FFFFFF"
+                        android:textSize="11sp" />
+                </LinearLayout>
             </FrameLayout>
 
         </LinearLayout>

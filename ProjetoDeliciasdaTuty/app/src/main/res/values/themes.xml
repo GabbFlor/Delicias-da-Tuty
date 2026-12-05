@@ -3,6 +3,9 @@
     <style name="Base.Theme.ProjetoDeliciasdaTuty" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your light theme here. -->
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+
+        <!-- Tela de abertura (Android 12 ou mais novo) -->
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/rosa_queridinhos</item>
     </style>
 
     <style name="Theme.ProjetoDeliciasdaTuty" parent="Base.Theme.ProjetoDeliciasdaTuty" />

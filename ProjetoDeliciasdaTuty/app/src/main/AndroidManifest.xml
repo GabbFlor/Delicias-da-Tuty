@@ -12,10 +12,22 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ProjetoDeliciasdaTuty">
         <activity
-            android:name=".TelaProdutos"
+            android:name=".MeusPedidos"
             android:exported="false" />
         <activity
-            android:name=".Produtos"
+            android:name=".Favoritos"
+            android:exported="false" />
+        <activity
+            android:name=".Login"
+            android:exported="false" />
+        <activity
+            android:name=".Pagamento"
+            android:exported="false" />
+        <activity
+            android:name=".Carrinho"
+            android:exported="false" />
+        <activity
+            android:name=".TelaProdutos"
             android:exported="false" />
         <activity
             android:name=".MainActivity"
