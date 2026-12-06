@@ -1,7 +1,7 @@
 "use client";
 
 import StatusBadge from "@/components/admin/Pedidos/StatusBadge/StatusBadge";
-import { PerfilBadge, ClienteAvatar } from "@/components/admin/Clientes/ClienteBadges/ClienteBadges";
+import { PerfilBadge, ClienteAvatar } from "@/components/admin/clientes/ClienteBadges/ClienteBadges";
 import { formatarDia } from "@/data/clientes";
 import { formatarDataCurta } from "@/data/pedidos";
 import { formatarBRL } from "@/data/dashboard";
