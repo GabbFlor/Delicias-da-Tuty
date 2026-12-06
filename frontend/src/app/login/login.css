@@ -1,184 +1,189 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400&family=Italiana&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap');
 
-/*
-  Escopamos tudo dentro de .login-page (em vez de usar seletores globais
-  "*" e "body" como no CSS original) porque, no Next.js, esse arquivo é
-  importado globalmente. Se usássemos "body { ... }" ou "* { ... }" direto,
-  isso quebraria o layout de TODAS as outras páginas do site.
-  .login-page vira uma "tela cheia" própria via position: fixed.
-*/
+/* Tudo escopado em .login-page para não afetar as outras páginas.
+   Cores do site: #b8696b, #9e5e5b, #f9e9e9, #5f393a, #e9d6d7 */
+
 .login-page,
 .login-page * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'Italiana', serif;
-    font-style: bold;
-    font-size: large;
+    font-family: var(--fonte-texto);
 }
 
 .login-page {
     position: fixed;
     inset: 0;
     display: flex;
-    justify-content: center;
-    align-items: center;
-    overflow: hidden;
-
-    background-image: url('/img/FundoLogin.jpg');
-    background-repeat: no-repeat;
-    background-size: cover;
-    background-position: center;
-}
-
-/* Cortina colorida semi-transparente */
-.login-page::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(187, 128, 125, 0.571);
-}
-
-.login-page .container {
-    background-color: whitesmoke;
-    padding: 6px;
-    width: 350px;
-    height: 450px;
-    display: flex;
-    align-items: center;
     flex-direction: column;
+    align-items: center;
+    justify-content: safe center;
+    overflow-y: auto;
+    padding: 24px 0;
+    background:
+        radial-gradient(circle at 15% 20%, rgba(249, 233, 233, 0.35) 0, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(95, 57, 58, 0.35) 0, transparent 50%),
+        linear-gradient(135deg, #b8696b 0%, #9e5e5b 100%);
+}
+
+.login-page .logoLogin {
+    position: static;
+    transform: none;
+    width: 260px;
+    max-width: 70vw;
+    height: auto;
+    margin-bottom: 16px;
+}
+
+/* Cartão branco */
+.login-page .container {
     position: relative;
     overflow: hidden;
-    border-radius: 10px;
-    margin-top: 200px;
-    z-index: 1;
+    width: min(400px, 92vw);
+    height: 590px;
+    padding-top: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 16px 48px rgba(95, 57, 58, 0.35);
 }
 
-.login-page form {
-    position: absolute;
-    margin-top: 80px;
-    transition: .5s;
-    width: 300px;
-    height: 400px;
-    left: 25px;
-}
-
-/* Formulário de Sign In: visível por padrão, escondido no modo cadastro */
-.login-page #signIn {
-    left: 25px;
-}
-
-.login-page.modo-cadastro #signIn {
-    left: -450px;
-}
-
-/* Formulário de Sign Up: escondido por padrão, visível no modo cadastro */
-.login-page #signUp {
-    left: 450px;
-}
-
-.login-page.modo-cadastro #signUp {
-    left: 25px;
-}
-
+/* Abas Sign in / Sign Up */
 .login-page .botaoForm {
-    margin-top: 40px;
     position: relative;
+    display: flex;
+    width: 260px;
+    height: 46px;
+    background-color: #f9e9e9;
     border-radius: 30px;
-    box-shadow: 0 0 2px rgb(11, 11, 11);
     z-index: 2;
 }
 
 .login-page .botaoForm button {
-    cursor: pointer;
-    background: transparent;
-    border: none;
     position: relative;
-    padding: 10px 29px;
-    font-weight: bold;
+    flex: 1;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 700;
+    color: #5f393a;
+    transition: color 0.3s;
 }
 
 .login-page .btnCor {
     position: absolute;
-    width: 122px;
+    top: 0;
+    left: 0;
+    width: 50%;
     height: 100%;
-    background: linear-gradient(to right, #9e5e5b);
+    background-color: #b8696b;
     border-radius: 30px;
-    transition: .3s;
-    left: 0px;
+    transition: left 0.3s;
 }
 
 .login-page.modo-cadastro .btnCor {
-    left: 110px;
+    left: 50%;
 }
 
+.login-page #btnSignIn { color: #ffffff; }
+.login-page #btnSignUp { color: #5f393a; }
+.login-page.modo-cadastro #btnSignIn { color: #5f393a; }
+.login-page.modo-cadastro #btnSignUp { color: #ffffff; }
+
+/* Formulários (deslizam de um lado para o outro) */
+.login-page form {
+    position: absolute;
+    top: 100px;
+    width: 100%;
+    padding: 0 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transition: left 0.5s;
+}
+
+.login-page #signIn { left: 0; }
+.login-page.modo-cadastro #signIn { left: -100%; }
+.login-page #signUp { left: 100%; }
+.login-page.modo-cadastro #signUp { left: 0; }
+
+/* Campos */
 .login-page input[type="text"],
 .login-page input[type="email"],
+.login-page input[type="tel"],
 .login-page input[type="password"] {
-    border: none;
-    margin-top: 40px;
-    border-radius: 60px;
-    padding: 8px 0 8px 35px;
-    outline: none;
     width: 100%;
-}
-
-.login-page button[type="submit"] {
-    background: #9e5e5b;
-    color: rgb(232, 225, 225);
-    border-radius: 30px;
-    font-weight: bold;
-    width: 100%;
-    border: none;
-    outline: none;
-    padding: 8px 0 8px 15px;
+    padding: 13px 16px;
     font-size: 15px;
-    margin-top: 40px;
-    cursor: pointer;
+    color: #5f393a;
+    background-color: #ffffff;
+    border: 1.5px solid #e9d6d7;
+    border-radius: 12px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.login-page .divCheck {
-    margin: 10px 0 0 5px;
-    width: 80%;
-    font-size: 13px;
+.login-page input::placeholder {
+    color: #a38f90;
 }
 
+.login-page input:focus {
+    border-color: #b8696b;
+    box-shadow: 0 0 0 3px rgba(184, 105, 107, 0.2);
+}
+
+/* Os ícones antigos eram posicionados na mão e não combinam com o layout novo */
 .login-page i {
-    position: absolute;
-    left: 0;
-    padding: 10px 10px;
+    display: none;
 }
 
-.login-page .iEmail {
-    top: 40px;
+/* "Lembrar senha" */
+.login-page .divCheck {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #5f393a;
 }
 
-.login-page .iPass {
-    top: 114px;
+.login-page .divCheck input {
+    accent-color: #b8696b;
+    width: 16px;
+    height: 16px;
 }
 
-.login-page .iPass2 {
-    top: 190px;
-}
-
+/* Mensagem de senhas iguais/diferentes */
 .login-page #msg {
-    margin-top: 10px;
-    font-size: 13px;
-    font-weight: bold;
+    min-height: 18px;
+    font-size: 14px;
+    font-weight: 600;
     text-align: center;
-    transition: 0.3s ease-in-out;
+    color: #5f393a;
 }
 
-.login-page .logoLogin {
-    position: absolute;
-    top: 5px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 10;
-    width: 500px;
-    max-width: 90vw;
-    height: auto;
+/* Botão principal */
+.login-page button[type="submit"] {
+    width: 100%;
+    padding: 13px;
+    margin-top: 4px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+    background-color: #b8696b;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.login-page button[type="submit"]:hover:not(:disabled) {
+    background-color: #9e5e5b;
+}
+
+.login-page button[type="submit"]:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }

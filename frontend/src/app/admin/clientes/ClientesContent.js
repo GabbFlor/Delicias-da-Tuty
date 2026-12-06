@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from "react";
 import StatCard from "@/components/admin/StatCard/StatCard";
-import ClienteDetalhes from "@/components/admin/Clientes/ClienteDetalhes/ClienteDetalhes";
-import { PerfilBadge, ClienteAvatar } from "@/components/admin/Clientes/ClienteBadges/ClienteBadges";
+import ClienteDetalhes from "@/components/admin/clientes/ClienteDetalhes/ClienteDetalhes";
+import { PerfilBadge, ClienteAvatar } from "@/components/admin/clientes/ClienteBadges/ClienteBadges";
 import { listarClientes, formatarDia } from "@/data/clientes";
 import { formatarBRL } from "@/data/dashboard";
 import "./clientes.css";
@@ -72,6 +72,10 @@ export default function ClientesContent() {
     <>
       <h1 className="admin-titulo">Clientes</h1>
       <p className="admin-subtitulo">Acompanhe quem compra com você:</p>
+      <p className="admin-aviso-demo">
+        <i className="bi bi-info-circle"></i> Dados de demonstração: a lista de clientes ainda não vem da API
+        (rota prevista como trabalho futuro).
+      </p>
 
       <section className="admin-cards">
         <StatCard icone="bi-people" titulo="Total de clientes" valor={clientes.length} />

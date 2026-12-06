@@ -1,5 +1,6 @@
 import Sidebar from "@/components/admin/Sidebar/Sidebar";
 import Topbar from "@/components/admin/Topbar/Topbar";
+import RotaProtegida from "@/components/RotaProtegida/RotaProtegida";
 import "./admin.css";
 
 export const metadata = {
@@ -8,12 +9,14 @@ export const metadata = {
 
 export default function AdminLayout({ children }) {
   return (
-    <div className="admin-layout">
-      <Sidebar />
-      <div className="admin-conteudo">
-        <Topbar />
-        <main>{children}</main>
+    <RotaProtegida roles={["ADMIN"]}>
+      <div className="admin-layout">
+        <Sidebar />
+        <div className="admin-conteudo">
+          <Topbar />
+          <main>{children}</main>
+        </div>
       </div>
-    </div>
+    </RotaProtegida>
   );
 }

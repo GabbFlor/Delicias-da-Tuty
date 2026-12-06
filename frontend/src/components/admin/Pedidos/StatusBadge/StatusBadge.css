@@ -34,6 +34,13 @@
   color: #13692a;
 }
 
+/* Entrega em andamento: laranja, para não confundir com o amarelo de "Em produção" */
+.admin-badge-em_entrega {
+  background: #ffe8d6;
+  border-color: #f76707;
+  color: #a34700;
+}
+
 .admin-badge-entregue {
   background: #e9ecef;
   border-color: #868e96;

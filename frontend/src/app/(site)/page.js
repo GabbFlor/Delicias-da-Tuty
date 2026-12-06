@@ -1,12 +1,13 @@
 "use client";
 
-import produtosData from "@/data/produtos.json";
+import { useEffect, useState } from "react";
 import Carousel from "@/components/Carousel/Carousel";
 import LancamentosSwiper from "@/components/LancamentosSwiper/LancamentosSwiper";
 import { useCart } from "@/context/CartContext";
+import { listarProdutos } from "@/lib/api";
+import { produtoDaApi } from "@/lib/produtosAdapter";
 import "./page.css";
 
-// Slides do banner principal (antes eram os 5 <div class="carousel-item"> fixos no HTML)
 const slidesCarousel = [
   { src: "/img/carrossel1.png", alt: "banner1" },
   { src: "/img/paodemelCarrosel.png", alt: "banner2" },
@@ -15,12 +16,7 @@ const slidesCarousel = [
   { src: "/img/bolodepoteCarrossel.png", alt: "banner5" },
 ];
 
-// "Queridinhos" mostra 3 produtos fixos na home, puxando os dados reais do produtos.json
-// pelos IDs (1 = Brigadeiro, 3 = Pão de Mel, 2 = Palha Italiana), igual ao HTML original.
-const idsQueridinhos = [1, 3, 2];
-
-// Os cards de "Lançamentos" no HTML original não vinham do produtolista.json,
-// eram textos fixos direto no HTML — então mantemos como uma lista local aqui.
+// Os cards de "Lançamentos" são divulgação e não vêm da API (por enquanto).
 const lancamentos = [
   { id: "l1", imagem: "/img/lancamentos1.png", titulo: "Morango do Amor Maracujá", preco: "R$12,00" },
   { id: "l2", imagem: "/img/lancamentos3.png", titulo: "Banoffe", preco: "R$50,00" },
@@ -30,9 +26,49 @@ const lancamentos = [
   { id: "l6", imagem: "/img/lancamentos6.png", titulo: "Bolos", preco: "Sob Consulta" },
 ];
 
+// Ordem de preferência, para a vitrine mostrar tipos variados
+const TIPOS_PREFERIDOS = [
+  "TRUFFLE", "HONEY_BREAD", "BRIGADEIRO", "BROWNIE", "ITALIAN_STRAW",
+  "CAKE", "POT_CAKE", "SWEET_PIE", "SAVORY_PIE", "EMPADA",
+];
+
+function escolherQueridinhos(produtos, qtd = 3) {
+  const disponiveis = produtos.filter((p) => (p.estoque ?? 0) > 0);
+  const escolhidos = [];
+
+  for (const tipo of TIPOS_PREFERIDOS) {
+    const achado = disponiveis.find((p) => p.tipo === tipo);
+    if (achado) escolhidos.push(achado);
+    if (escolhidos.length === qtd) return escolhidos;
+  }
+  for (const p of disponiveis) {
+    if (escolhidos.length === qtd) break;
+    if (!escolhidos.includes(p)) escolhidos.push(p);
+  }
+  return escolhidos;
+}
+
 export default function HomePage() {
   const { adicionarAoCarrinho } = useCart();
-  const queridinhos = idsQueridinhos.map((id) => produtosData.lista.find((p) => p.id === id));
+  const [queridinhos, setQueridinhos] = useState([]);
+  const [carregando, setCarregando] = useState(true);
+
+  useEffect(() => {
+    let ativo = true;
+    listarProdutos({ size: 100 })
+      .then((resp) => {
+        if (ativo) setQueridinhos(escolherQueridinhos(resp.content.map(produtoDaApi)));
+      })
+      .catch(() => {
+        if (ativo) setQueridinhos([]);
+      })
+      .finally(() => {
+        if (ativo) setCarregando(false);
+      });
+    return () => {
+      ativo = false;
+    };
+  }, []);
 
   return (
     <>
@@ -44,11 +80,19 @@ export default function HomePage() {
           <h1 className="titulo1">Que tal um docinho?</h1>
 
           <div className="container">
+            {carregando && <p style={{ textAlign: "center", width: "100%" }}>Carregando...</p>}
+
+            {!carregando && queridinhos.length === 0 && (
+              <p style={{ textAlign: "center", width: "100%" }}>
+                Nossos queridinhos estão a caminho. Veja todos os produtos no menu.
+              </p>
+            )}
+
             {queridinhos.map((produto) => (
               <div className="card" key={produto.id}>
                 <img src={produto.imagem} alt={produto.titulo} />
                 <h2>{produto.titulo}</h2>
-                <p>{produto.descricao}</p>
+                {produto.descricao && <p>{produto.descricao}</p>}
                 <span className="preco">{produto.preco}</span>
                 <button
                   className="btn-adicionar-carrinho"

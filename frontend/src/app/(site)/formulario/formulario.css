@@ -3,7 +3,7 @@
   font-weight: bold;
   color: #b8696b;
   list-style: none;
-  font-family: 'Italiana', serif;
+  font-family: var(--fonte-titulo);
   font-style: bold;
   text-align: center;
   padding: 0;
@@ -12,7 +12,7 @@
 
 .formulario-page .texto-formulario,
 .formulario-page .texto-contatos {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--fonte-texto);
   font-style: bold;
   text-align: center;
   font-size: 18px;

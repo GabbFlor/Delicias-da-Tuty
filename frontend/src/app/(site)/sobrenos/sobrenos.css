@@ -3,7 +3,7 @@
   margin: 60px auto;
   padding: 40px;
   color: #121010;
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--fonte-texto);
   font-size: 1.2rem;
 }
 

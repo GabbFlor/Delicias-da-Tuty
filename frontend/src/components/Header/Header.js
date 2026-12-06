@@ -1,25 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
+import { useSessao } from "@/hooks/useSessao";
 import "./Header.css";
 
-// Esse componente junta o que antes era: o <header> do HTML +
-// menuUsuario.js (dropdown do usuário) + busca_produto.js (barra de busca).
 export default function Header() {
   const router = useRouter();
-  const pathname = usePathname();
   const { totalItens, abrirCarrinho } = useCart();
+  const { sessao, encerrar } = useSessao();
 
   const [busca, setBusca] = useState("");
   const [categoria, setCategoria] = useState("");
   const [menuAberto, setMenuAberto] = useState(false);
   const menuRef = useRef(null);
 
-  // Fecha o dropdown do usuário ao clicar fora ou apertar Esc
-  // (equivalente ao que o menuUsuario.js fazia manualmente no DOM)
   useEffect(() => {
     function aoClicarFora(e) {
       if (menuRef.current && !menuRef.current.contains(e.target)) {
@@ -46,6 +43,12 @@ export default function Header() {
 
   function aoPressionarEnter(e) {
     if (e.key === "Enter") irParaBusca();
+  }
+
+  async function aoSair() {
+    setMenuAberto(false);
+    await encerrar();
+    router.push("/");
   }
 
   return (
@@ -111,9 +114,26 @@ export default function Header() {
                 <i className="bi bi-person"></i>
               </button>
               <div id="usuarioDropdown" className={`dropdown ${menuAberto ? "" : "hidden"}`}>
-                <Link href="/login">Entrar</Link>
-                <Link href="/login?modo=cadastro">Cadastrar-se</Link>
-                <Link href="/usuario">Usuário</Link>
+                {sessao ? (
+                  <>
+                    <Link href="/usuario">Minha conta</Link>
+                    {sessao.role === "ADMIN" && <Link href="/admin">Painel admin</Link>}
+                    <a
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        aoSair();
+                      }}
+                    >
+                      Sair
+                    </a>
+                  </>
+                ) : (
+                  <>
+                    <Link href="/login">Entrar</Link>
+                    <Link href="/login?modo=cadastro">Cadastrar-se</Link>
+                  </>
+                )}
               </div>
             </li>
 

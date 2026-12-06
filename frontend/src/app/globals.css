@@ -1,14 +1,36 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400&family=Italiana&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500;600&display=swap');
+
+:root {
+  --fonte-titulo: 'Cormorant Garamond', serif;
+  --fonte-texto: 'Jost', sans-serif;
+}
 
 /* Estilização do BODY do site */
 body {
     margin: 0;
     border: 0;
+    font-family: var(--fonte-texto);
     font-optical-sizing: auto;
     font-weight: normal;
     font-style: normal;
     position: relative;
     z-index: 1;
+}
+
+/* Botões e campos NÃO herdam a fonte do body por padrão no navegador
+   (por isso alguns botões apareciam em Arial). Isso corrige no site inteiro. */
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+/* Títulos usam a fonte da marca em todas as páginas */
+h1,
+h2,
+h3 {
+    font-family: var(--fonte-titulo);
 }
 
 .invisivel {
@@ -24,8 +46,8 @@ body {
    várias páginas (Home, Sobre Nós...), por isso ficam aqui no CSS global em vez
    de duplicados em cada page.css. */
 .titulo3 {
-    font-family: 'Italiana', serif;
-    font-style: bold;
+    font-family: var(--fonte-titulo);
+    font-weight: 600;
     clear: left;
     text-align: center;
     color: #b8696b;
@@ -33,8 +55,8 @@ body {
 }
 
 .titulo1 {
-    font-family: 'Italiana', serif;
-    font-style: bold;
+    font-family: var(--fonte-titulo);
+    font-weight: 600;
     text-align: center;
     width: 100%;
     margin-bottom: 20px;
