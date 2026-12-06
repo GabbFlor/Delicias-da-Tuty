@@ -1,24 +1,23 @@
-/* Estilização da section queridinhos*/
+/* Estilização da section queridinhos */
 
 .queridinhos {
   background-color: #f9e9e9;
   padding: 60px 0;
 }
 
-/* Cards QUERIDINHOS*/
-.container {
+/* Cards QUERIDINHOS */
+.queridinhos .container {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 40px;
   place-items: center;
-  flex-wrap: wrap;
   margin: auto;
   width: 70vw;
   align-items: stretch;
 }
 
-/* Estilização dos cards*/
-.card {
+/* Estilização dos cards */
+.queridinhos .card {
   background: #ffffff;
   width: 300px;
   border-radius: 10px;
@@ -26,7 +25,7 @@
   padding: 20px;
   text-align: center;
   font-family: var(--fonte-texto);
-  font-style: bold;
+  font-weight: bold;
   font-size: 1.2rem;
   transition: transform 0.3s ease-in-out;
   color: black;
@@ -35,34 +34,33 @@
   flex-direction: column;
 }
 
-.card:hover {
+.queridinhos .card:hover {
   transform: scale(1.05);
 }
 
-.card img {
+.queridinhos .card img {
   width: 100%;
   height: 180px;
   object-fit: cover;
   border-radius: 10px;
 }
 
-.card h2 {
+.queridinhos .card h2 {
   font-family: var(--fonte-titulo);
-  font-style: bold;
   clear: left;
   text-align: center;
   color: #b8696b;
   margin: 10px 0;
 }
 
-.preco {
+.queridinhos .preco {
   font-family: var(--fonte-texto);
-  font-style: bold;
+  font-weight: bold;
   font-size: 1.5rem;
   color: green;
 }
 
-.btn-adicionar-carrinho {
+.queridinhos .btn-adicionar-carrinho {
   cursor: pointer;
   position: relative;
   padding: 10px 75px;
@@ -78,7 +76,7 @@
   flex-shrink: 0;
 }
 
-.btn-adicionar-carrinho::before {
+.queridinhos .btn-adicionar-carrinho::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -92,21 +90,21 @@
   transition: all 0.6s cubic-bezier(0.23, 1, 0.320, 1);
 }
 
-.btn-adicionar-carrinho:hover::before {
+.queridinhos .btn-adicionar-carrinho:hover::before {
   scale: 3;
 }
 
-.btn-adicionar-carrinho:hover {
+.queridinhos .btn-adicionar-carrinho:hover {
   color: #f9e9e9;
   scale: 1.1;
   box-shadow: 0 0px 20px #5f393a;
 }
 
-.btn-adicionar-carrinho:active {
+.queridinhos .btn-adicionar-carrinho:active {
   scale: 1;
 }
 
-/* Estilização da sessão LANÇAMENTOS*/
+/* Estilização da sessão LANÇAMENTOS */
 .lancamentos {
   margin-top: 60px;
   padding-bottom: 50px;
