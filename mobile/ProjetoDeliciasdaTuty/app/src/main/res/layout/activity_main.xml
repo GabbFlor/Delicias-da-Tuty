@@ -1,0 +1,460 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".MainActivity">
+
+    <ScrollView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@color/rosa_queridinhos"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.0">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="visible">
+
+            <FrameLayout
+                android:id="@+id/header"
+                android:layout_width="match_parent"
+                android:layout_height="100dp"
+                android:visibility="visible">
+
+                <TextView
+                    android:id="@+id/txtProdutos"
+                    android:layout_width="71dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="243dp"
+                    android:layout_marginTop="42dp"
+                    android:fontFamily="@font/comfortaa"
+                    android:text="Produtos"
+                    android:textAlignment="center"
+                    android:textColor="@color/rosa_texto"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:id="@+id/logo"
+                    android:layout_width="126dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="10dp"
+                    app:srcCompat="@drawable/logo_grande" />
+
+                <ImageView
+                    android:id="@+id/carrinho"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="380dp"
+                    android:layout_marginTop="40dp"
+                    app:srcCompat="@drawable/carrinho" />
+
+                <ImageView
+                    android:id="@+id/imageView7"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="320dp"
+                    android:layout_marginTop="40dp"
+                    app:srcCompat="@drawable/pesquisa" />
+
+                <ImageView
+                    android:id="@+id/login"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="350dp"
+                    android:layout_marginTop="40dp"
+                    app:srcCompat="@drawable/login" />
+            </FrameLayout>
+
+            <androidx.viewpager2.widget.ViewPager2
+                android:id="@+id/viewPagerPromo"
+                android:layout_width="match_parent"
+                android:layout_height="200dp" />
+
+            <TextView
+                android:id="@+id/txtQueridinhos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="0dp"
+                android:layout_marginTop="10dp"
+                android:fontFamily="@font/comfortaa"
+                android:text="QUERIDINHOS"
+                android:textAlignment="center"
+                android:textColor="@color/rosa_texto"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txtDocinho"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="0dp"
+                android:layout_marginTop="5dp"
+                android:fontFamily="@font/comfortaa"
+                android:text="Que tal um docinho?"
+                android:textAlignment="center"
+                android:textColor="@color/rosa_texto"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardBrigadeiro"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginStart="5dp"
+                android:layout_marginTop="10dp"
+                app:cardCornerRadius="8dp">
+
+                <ImageView
+                    android:id="@+id/imgBrigadeiro"
+                    android:layout_width="100dp"
+                    android:layout_height="150dp"
+                    app:srcCompat="@drawable/brigadeiro" />
+
+                <TextView
+                    android:id="@+id/txtBrigadeiro"
+                    android:layout_width="300dp"
+                    android:layout_height="33dp"
+                    android:layout_marginStart="84dp"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/comfortaa"
+                    android:text="Brigadeiro Gourmet de Chocolate"
+                    android:textAlignment="center"
+                    android:textColor="@color/rosa_texto"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtPrecoBrigadeiro"
+                    android:layout_width="70dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="130dp"
+                    android:layout_marginTop="116dp"
+                    android:fontFamily="@font/comfortaa"
+                    android:text="R$2,50"
+                    android:textAlignment="center"
+                    android:textColor="@android:color/holo_green_light"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtDescBrigadeiro"
+                    android:layout_width="280dp"
+                    android:layout_height="100dp"
+                    android:layout_marginStart="110dp"
+                    android:layout_marginTop="28dp"
+                    android:fontFamily="@font/comfortaa"
+                    android:text="Uma explosão de sabor em cada mordida: nosso brigadeiro gourmet é cremoso por dentro, intenso no sabor e com aquele toque artesanal que derrete na boca."
+                    android:textSize="14sp" />
+
+                <ImageButton
+                    android:id="@+id/carrinhoBrig"
+                    android:layout_width="150dp"
+                    android:layout_height="35dp"
+                    android:layout_marginStart="220dp"
+                    android:layout_marginTop="115dp"
+                    android:backgroundTint="@color/rosa_header"
+                    app:srcCompat="@drawable/carrinho" />
+
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardPao"
+                android:layout_width="400dp"
+                android:layout_height="150dp"
+                android:layout_marginStart="5dp"
+                android:layout_marginTop="10dp"
+                app:cardCornerRadius="8dp">
+
+                <ImageView
+                    android:id="@+id/imgPaodeMel"
+                    android:layout_width="100dp"
+                    android:layout_height="150dp"
+                    app:srcCompat="@drawable/paosemfundo" />
+
+                <TextView
+                    android:id="@+id/txtPaoMel"
+                    android:layout_width="179dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="96dp"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/comfortaa"
+                    android:text="Pão de Mel Gourmet"
+                    android:textAlignment="center"
+                    android:textColor="@color/rosa_texto"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtPrecoPaodemel"
+                    android:layout_width="70dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="130dp"
+                    android:layout_marginTop="116dp"
+                    android:fontFamily="@font/comfortaa"
+                    android:text="R$6,00"
+                    android:textAlignment="center"
+                    android:textColor="@android:color/holo_green_light"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtDescPaodemel"
+                    android:layout_width="280dp"
+                    android:layout_height="100dp"
+                    android:layout_marginStart="110dp"
+                    android:layout_marginTop="28dp"
+                    android:fontFamily="@font/comfortaa"
+                    android:text="Nosso pão de mel é feito com uma massa fofinha e aromática, recheado com doce de leite cremoso e mergulhado em chocolate meio amargo de alta qualidade."
+                    android:textSize="14sp" />
+
+                <ImageButton
+                    android:id="@+id/carrinhoPao"
+                    android:layout_width="150dp"
+                    android:layout_height="35dp"
+                    android:layout_marginStart="220dp"
+                    android:layout_marginTop="115dp"
+                    android:backgroundTint="@color/rosa_header"
+                    app:srcCompat="@drawable/carrinho" />
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardPalha"
+                android:layout_width="400dp"
+                android:layout_height="150dp"
+                android:layout_marginStart="5dp"
+                android:layout_marginTop="10dp"
+                app:cardCornerRadius="8dp">
+
+                <ImageView
+                    android:id="@+id/imgPalhaItaliana"
+                    android:layout_width="100dp"
+                    android:layout_height="150dp"
+                    app:srcCompat="@drawable/palhasemfundo" />
+
+                <TextView
+                    android:id="@+id/txtPalhaItaliana"
+                    android:layout_width="221dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="85dp"
+                    android:layout_marginTop="0dp"
+                    android:fontFamily="@font/comfortaa"
+                    android:text="Palha Italiana Artesanal"
+                    android:textAlignment="center"
+                    android:textColor="@color/rosa_texto"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtPrecoPalha"
+                    android:layout_width="70dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="130dp"
+                    android:layout_marginTop="120dp"
+                    android:fontFamily="@font/comfortaa"
+                    android:text="R$6,00"
+                    android:textAlignment="center"
+                    android:textColor="@android:color/holo_green_light"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtDescPalha"
+                    android:layout_width="280dp"
+                    android:layout_height="100dp"
+                    android:layout_marginStart="110dp"
+                    android:layout_marginTop="20dp"
+                    android:fontFamily="@font/comfortaa"
+                    android:text="Uma delícia de textura única! Feita com brigadeiro gourmet e pedaços crocantes de biscoito amanteigado, nossa palha italiana é o equilíbrio perfeito entre cremosidade e crocância."
+                    android:textSize="14sp" />
+
+                <ImageButton
+                    android:id="@+id/carrinhoPalha"
+                    android:layout_width="150dp"
+                    android:layout_height="35dp"
+                    android:layout_marginStart="220dp"
+                    android:layout_marginTop="115dp"
+                    android:backgroundTint="@color/rosa_header"
+                    app:srcCompat="@drawable/carrinho" />
+            </androidx.cardview.widget.CardView>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="330dp"
+                android:layout_marginTop="10dp"
+                android:background="@color/white">
+
+                <TextView
+                    android:id="@+id/txtLancamento"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="0dp"
+                    android:layout_marginTop="10dp"
+                    android:fontFamily="@font/comfortaa"
+                    android:text="LANÇAMENTOS"
+                    android:textAlignment="center"
+                    android:textColor="@color/rosa_texto"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtNovidades"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="0dp"
+                    android:layout_marginTop="30dp"
+                    android:fontFamily="@font/comfortaa"
+                    android:text="Novidades deliciosas para você!"
+                    android:textAlignment="center"
+                    android:textColor="@color/rosa_texto"
+                    android:textStyle="bold" />
+
+                <androidx.viewpager2.widget.ViewPager2
+                    android:id="@+id/viewPagerLancamentos"
+                    android:layout_width="250dp"
+                    android:layout_height="250dp"
+                    android:layout_marginStart="85dp"
+                    android:layout_marginTop="70dp" />
+
+                <ImageView
+                    android:id="@+id/setaEsquerda"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginTop="170dp"
+                    android:scaleType="centerCrop"
+                    app:srcCompat="@drawable/setaesquerda" />
+
+                <ImageView
+                    android:id="@+id/setaDireita"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="370dp"
+                    android:layout_marginTop="170dp"
+                    android:scaleType="centerCrop"
+                    app:srcCompat="@drawable/setadireita" />
+
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/footer"
+                android:layout_width="match_parent"
+                android:layout_height="230dp"
+                android:background="@color/white">
+
+                <ImageView
+                    android:id="@+id/imageView14"
+                    android:layout_width="170dp"
+                    android:layout_height="100dp"
+                    android:layout_gravity="center_horizontal"
+                    android:scaleType="centerInside"
+                    app:srcCompat="@drawable/logo_redonda_cortada" />
+
+                <View
+                    android:id="@+id/view4"
+                    android:layout_width="match_parent"
+                    android:layout_height="135dp"
+                    android:layout_marginTop="95dp"
+                    android:background="@color/rosaFooter" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="108dp"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <!-- Sobre | Contato -->
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/txtSobre"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="20dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:text="Sobre"
+                            android:textColor="#FFFFFF"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/txtContato"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:text="Contato"
+                            android:textColor="#FFFFFF"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/txtAvaliacoes"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="20dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:text="Avaliações"
+                            android:textColor="#FFFFFF"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+
+                    <!-- Ícones -->
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/imgEmail"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:layout_marginEnd="16dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:src="@drawable/ic_email" />
+
+                        <ImageView
+                            android:id="@+id/imgInstagram"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:layout_marginEnd="16dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:src="@drawable/ic_instagram" />
+
+                        <ImageView
+                            android:id="@+id/imgWhatsapp"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:src="@drawable/ic_whatsapp" />
+                    </LinearLayout>
+
+                    <!-- Copyright -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Copyright © Delícia da Tuty 2025"
+                        android:textColor="#FFFFFF"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </FrameLayout>
+
+        </LinearLayout>
+    </ScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>
