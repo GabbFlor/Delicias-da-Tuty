@@ -5,6 +5,8 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.ArrayAdapter;
@@ -45,6 +47,7 @@ public class Pagamento extends AppCompatActivity {
     private boolean qrGerado = false;
     private EditText[] campos;
     private CheckBox cbSalvar;
+    private String ultimoCepBuscado = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -58,11 +61,7 @@ public class Pagamento extends AppCompatActivity {
         });
 
         ImageView logo = findViewById(R.id.logo);
-
-        logo.setOnClickListener(v -> {
-            Intent intent = new Intent(Pagamento.this, MainActivity.class);
-            startActivity(intent);
-        });
+        logo.setOnClickListener(v -> startActivity(new Intent(Pagamento.this, MainActivity.class)));
 
         layoutCartao = findViewById(R.id.layoutCartao);
         layoutPix = findViewById(R.id.layoutPix);
@@ -107,16 +106,62 @@ public class Pagamento extends AppCompatActivity {
         TextView btnPagar = findViewById(R.id.btnPagar);
         btnPagar.setOnClickListener(v -> finalizarPagamento(rg));
 
-        // ---- Endereço (preenche com o salvo no perfil) ----
+        // ---- Endereço ----
         campos = new EditText[]{
                 findViewById(R.id.edtCep), findViewById(R.id.edtRua), findViewById(R.id.edtNumero),
                 findViewById(R.id.edtComplemento), findViewById(R.id.edtBairro),
                 findViewById(R.id.edtCidade), findViewById(R.id.edtUf)};
         cbSalvar = findViewById(R.id.cbSalvarEndereco);
-        String[] salvo = UsuarioManager.getEndereco(this, SessaoManager.getEmail());
-        for (int i = 0; i < campos.length; i++) campos[i].setText(salvo[i]);
+
+        // Ao digitar 8 dígitos no CEP, consulta a API ViaCEP e preenche o resto
+        campos[0].addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) { }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                String cep = s.toString().replaceAll("\\D", "");
+                if (cep.length() == 8 && !cep.equals(ultimoCepBuscado)) {
+                    ultimoCepBuscado = cep;
+                    buscarCep(cep);
+                }
+            }
+        });
+
+        // Preenche com o endereço salvo no perfil (Firestore)
+        UsuarioManager.carregarEndereco(salvo -> {
+            ultimoCepBuscado = salvo[0].replaceAll("\\D", ""); // não busca de novo o CEP salvo
+            for (int i = 0; i < campos.length; i++) {
+                if (campos[i].getText().toString().isEmpty()) campos[i].setText(salvo[i]);
+            }
+        });
 
         LinksExternos.configurarFooter(this);
+    }
+
+    // ---- API de CEP ----
+    private void buscarCep(String cep) {
+        Toast.makeText(this, "Buscando CEP...", Toast.LENGTH_SHORT).show();
+        CepService.buscar(cep, new CepService.Callback() {
+            @Override
+            public void sucesso(CepService.Endereco e) {
+                campos[1].setText(e.rua);
+                campos[4].setText(e.bairro);
+                campos[5].setText(e.cidade);
+                campos[6].setText(e.uf);
+                // CEPs de cidade pequena não têm rua: o usuário digita
+                if (e.rua.isEmpty()) campos[1].requestFocus();
+                else campos[2].requestFocus(); // vai direto para o número
+            }
+
+            @Override
+            public void erro(String mensagem) {
+                Toast.makeText(Pagamento.this, mensagem, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void montarResumo() {
@@ -208,6 +253,8 @@ public class Pagamento extends AppCompatActivity {
 
         String[] end = new String[campos.length];
         for (int i = 0; i < campos.length; i++) end[i] = campos[i].getText().toString().trim();
+        end[0] = end[0].replaceAll("\\D", ""); // aceita "01001-000" ou "01001000"
+
         if (end[0].length() != 8 || end[1].isEmpty() || end[2].isEmpty()
                 || end[4].isEmpty() || end[5].isEmpty() || end[6].length() != 2) {
             Toast.makeText(this, "Preencha o endereço de entrega", Toast.LENGTH_SHORT).show();
@@ -215,10 +262,10 @@ public class Pagamento extends AppCompatActivity {
         }
 
         if (rg.getCheckedRadioButtonId() == R.id.rbCartao) {
-            String numero = ((android.widget.EditText) findViewById(R.id.edtNumeroCartao)).getText().toString().trim();
-            String titular = ((android.widget.EditText) findViewById(R.id.edtTitular)).getText().toString().trim();
-            String cpf = ((android.widget.EditText) findViewById(R.id.edtCpf)).getText().toString().trim();
-            String cvv = ((android.widget.EditText) findViewById(R.id.edtCvv)).getText().toString().trim();
+            String numero = ((EditText) findViewById(R.id.edtNumeroCartao)).getText().toString().trim();
+            String titular = ((EditText) findViewById(R.id.edtTitular)).getText().toString().trim();
+            String cpf = ((EditText) findViewById(R.id.edtCpf)).getText().toString().trim();
+            String cvv = ((EditText) findViewById(R.id.edtCvv)).getText().toString().trim();
 
             if (numero.length() != 16 || titular.isEmpty() || cpf.length() != 11 || cvv.length() != 3
                     || spMes.getSelectedItemPosition() == 0
@@ -229,7 +276,22 @@ public class Pagamento extends AppCompatActivity {
             }
         }
 
-        if (cbSalvar.isChecked()) UsuarioManager.salvarEndereco(this, SessaoManager.getEmail(), end);
+        // Salva o endereço no perfil do Firestore (só se estiver logado)
+        if (cbSalvar.isChecked()) UsuarioManager.salvarEndereco(end);
+
+        // ---- Guarda o pedido para aparecer em "Meus pedidos" ----
+        Locale br = new Locale("pt", "BR");
+        StringBuilder pedido = new StringBuilder();
+        pedido.append("Pedido de ")
+                .append(new SimpleDateFormat("dd/MM/yyyy 'às' HH:mm", br).format(Calendar.getInstance().getTime()))
+                .append("\n");
+        for (Produto p : CarrinhoManager.getProdutos()) {
+            pedido.append("• ").append(p.getNome()).append(" x").append(p.getQuantidade()).append("\n");
+        }
+        pedido.append(String.format(br, "Total: R$ %.2f", totalGeral))
+                .append(rg.getCheckedRadioButtonId() == R.id.rbCartao ? " (Cartão)" : " (Pix)");
+        Dados.salvarPedido(this, pedido.toString());
+
         CarrinhoManager.limpar();
 
         // ---- Confirmação com o horário previsto de entrega ----

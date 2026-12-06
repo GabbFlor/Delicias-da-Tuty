@@ -109,7 +109,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Lembrar senha" />
+                android:text="Lembrar e-mail" />
 
             <TextView
                 android:id="@+id/btnSignIn"
@@ -262,6 +262,17 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:text="Contato"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/txtAvaliacoes"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="20dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:text="Avaliações"
                     android:textColor="#FFFFFF"
                     android:textSize="14sp" />
             </LinearLayout>

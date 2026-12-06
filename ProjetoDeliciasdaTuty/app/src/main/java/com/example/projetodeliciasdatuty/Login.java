@@ -33,11 +33,7 @@ public class Login extends AppCompatActivity {
         });
 
         ImageView logo = findViewById(R.id.logo);
-
-        logo.setOnClickListener(v -> {
-            Intent intent = new Intent(Login.this, MainActivity.class);
-            startActivity(intent);
-        });
+        logo.setOnClickListener(v -> startActivity(new Intent(Login.this, MainActivity.class)));
 
         // ---- Abas ----
         abaSignIn = findViewById(R.id.abaSignIn);
@@ -48,15 +44,15 @@ public class Login extends AppCompatActivity {
         abaSignIn.setOnClickListener(v -> mostrarAba(true));
         abaSignUp.setOnClickListener(v -> mostrarAba(false));
 
-        // ---- Sign in ----
+        // ---- Sign in (Firebase Authentication) ----
         EditText edtEmailLogin = findViewById(R.id.edtEmailLogin);
         EditText edtSenhaLogin = findViewById(R.id.edtSenhaLogin);
         CheckBox cbLembrar = findViewById(R.id.cbLembrar);
 
+        // "Lembrar" agora guarda só o e-mail; o Firebase já mantém a sessão aberta
         String emailLembrado = UsuarioManager.getEmailLembrado(this);
         if (!emailLembrado.isEmpty()) {
             edtEmailLogin.setText(emailLembrado);
-            edtSenhaLogin.setText(UsuarioManager.getSenhaLembrada(this));
             cbLembrar.setChecked(true);
         }
 
@@ -67,21 +63,34 @@ public class Login extends AppCompatActivity {
 
             if (email.isEmpty() || senha.isEmpty()) {
                 Toast.makeText(this, "Preencha e-mail e senha", Toast.LENGTH_SHORT).show();
-            } else if (!UsuarioManager.validar(this, email, senha)) {
-                Toast.makeText(this, "E-mail ou senha incorretos", Toast.LENGTH_SHORT).show();
-            } else {
-                if (cbLembrar.isChecked()) {
-                    UsuarioManager.lembrar(this, email, senha);
-                } else {
-                    UsuarioManager.esquecer(this);
-                }
-                SessaoManager.entrar(email, UsuarioManager.getNome(this, email));
-                Toast.makeText(this, "Bem-vindo(a), " + UsuarioManager.getNome(this, email) + "!", Toast.LENGTH_SHORT).show();
-                finish();
+                return;
             }
+
+            btnSignIn.setEnabled(false); // evita clique duplo enquanto espera o Firebase
+            UsuarioManager.entrar(email, senha, new UsuarioManager.Callback<String>() {
+                @Override
+                public void sucesso(String nome) {
+                    btnSignIn.setEnabled(true);
+                    if (cbLembrar.isChecked()) {
+                        UsuarioManager.lembrarEmail(Login.this, email);
+                    } else {
+                        UsuarioManager.esquecer(Login.this);
+                    }
+                    Toast.makeText(Login.this,
+                            "Bem-vindo(a), " + (nome.isEmpty() ? email : nome) + "!",
+                            Toast.LENGTH_SHORT).show();
+                    finish();
+                }
+
+                @Override
+                public void erro(String mensagem) {
+                    btnSignIn.setEnabled(true);
+                    Toast.makeText(Login.this, mensagem, Toast.LENGTH_SHORT).show();
+                }
+            });
         });
 
-        // ---- Sign up ----
+        // ---- Sign up (cria a conta no Auth e o perfil no Firestore) ----
         EditText edtNome = findViewById(R.id.edtNome);
         EditText edtEmailCadastro = findViewById(R.id.edtEmailCadastro);
         EditText edtTelefone = findViewById(R.id.edtTelefone);
@@ -96,19 +105,34 @@ public class Login extends AppCompatActivity {
 
             if (nome.isEmpty() || email.isEmpty() || telefone.isEmpty() || senha.isEmpty()) {
                 Toast.makeText(this, "Preencha todos os campos", Toast.LENGTH_SHORT).show();
-            } else if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-                Toast.makeText(this, "E-mail inválido", Toast.LENGTH_SHORT).show();
-            } else if (senha.length() < 6) {
-                Toast.makeText(this, "A senha deve ter pelo menos 6 caracteres", Toast.LENGTH_SHORT).show();
-            } else if (UsuarioManager.existe(this, email)) {
-                Toast.makeText(this, "Este e-mail já está cadastrado", Toast.LENGTH_SHORT).show();
-            } else {
-                UsuarioManager.cadastrar(this, nome, email, telefone, senha);
-                SessaoManager.entrar(email, nome);
-                Toast.makeText(this, "Conta criada com sucesso!", Toast.LENGTH_SHORT).show();
-                finish();
+                return;
             }
+            if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                Toast.makeText(this, "E-mail inválido", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (senha.length() < 6) {
+                Toast.makeText(this, "A senha deve ter pelo menos 6 caracteres", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            btnSignUp.setEnabled(false);
+            UsuarioManager.cadastrar(nome, email, telefone, senha, new UsuarioManager.Callback<Void>() {
+                @Override
+                public void sucesso(Void r) {
+                    btnSignUp.setEnabled(true);
+                    Toast.makeText(Login.this, "Conta criada com sucesso!", Toast.LENGTH_SHORT).show();
+                    finish();
+                }
+
+                @Override
+                public void erro(String mensagem) {
+                    btnSignUp.setEnabled(true);
+                    Toast.makeText(Login.this, mensagem, Toast.LENGTH_SHORT).show();
+                }
+            });
         });
+
         LinksExternos.configurarFooter(this);
     }
 

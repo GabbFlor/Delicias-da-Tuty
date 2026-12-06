@@ -48,6 +48,11 @@ public class LinksExternos {
             contato.setOnClickListener(v -> abrir(a, new Intent(Intent.ACTION_VIEW,
                     Uri.parse("https://wa.me/" + WHATSAPP))));
         }
+        // "Avaliações": funciona em qualquer tela que tiver um TextView com id txtAvaliacoes
+        View avaliacoes = a.findViewById(R.id.txtAvaliacoes);
+        if (avaliacoes != null && !(a instanceof Avaliacoes)) {
+            avaliacoes.setOnClickListener(v -> a.startActivity(new Intent(a, Avaliacoes.class)));
+        }
         // "Sobre": ainda sem tela; mostra um aviso até você criar a página
         if (sobre != null) {
             sobre.setOnClickListener(v ->

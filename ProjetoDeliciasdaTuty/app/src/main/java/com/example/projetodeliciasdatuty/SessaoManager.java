@@ -6,38 +6,63 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.widget.ImageView;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+
+/**
+ * A sessão agora vem do Firebase Authentication.
+ * O Firebase mantém o usuário logado mesmo depois de fechar o app.
+ */
 public class SessaoManager {
 
-    private static boolean logado = false;
-    private static String email = "", nome = "";
+    private static FirebaseUser usuario() {
+        return FirebaseAuth.getInstance().getCurrentUser();
+    }
 
-    public static boolean estaLogado() { return logado; }
-    public static String getEmail() { return email; }
+    public static boolean estaLogado() {
+        return usuario() != null;
+    }
 
-    public static void entrar(String e, String n) {
-        logado = true;
-        email = e.toLowerCase();
-        nome = n;
+    public static String getUid() {
+        FirebaseUser u = usuario();
+        return u == null ? "" : u.getUid();
+    }
+
+    public static String getEmail() {
+        FirebaseUser u = usuario();
+        return u == null || u.getEmail() == null ? "" : u.getEmail().toLowerCase();
+    }
+
+    public static String getNome() {
+        FirebaseUser u = usuario();
+        return u == null || u.getDisplayName() == null ? "" : u.getDisplayName();
     }
 
     public static void sair() {
-        logado = false;
-        email = "";
-        nome = "";
+        FirebaseAuth.getInstance().signOut();
         CarrinhoManager.limpar(); // esvazia o carrinho ao sair
     }
 
-    // Ícone de login: verde + menu "Olá, nome / Sair" quando logado
+    // Ícone de login: verde + menu quando logado
     public static void configurarIcone(Activity a) {
         ImageView ic = a.findViewById(R.id.login);
         if (ic == null) return;
-        if (logado) {
+
+        if (estaLogado()) {
             ic.setColorFilter(Color.parseColor("#2E7D32"));
+            String nome = getNome().isEmpty() ? getEmail() : getNome();
+            String[] opcoes = {"Meus pedidos", "Favoritos", "Avaliações", "Sair"};
+
             ic.setOnClickListener(v -> new AlertDialog.Builder(a)
-                    .setTitle("Olá, " + (nome.isEmpty() ? email : nome) + "!")
-                    .setPositiveButton("Sair", (d, w) -> { sair(); a.recreate(); })
-                    .setNegativeButton("Meus pedidos", (d, w) -> a.startActivity(new Intent(a, MeusPedidos.class)))
-                    .setNeutralButton("Favoritos", (d, w) -> a.startActivity(new Intent(a, Favoritos.class)))
+                    .setTitle("Olá, " + nome + "!")
+                    .setItems(opcoes, (d, which) -> {
+                        switch (which) {
+                            case 0: a.startActivity(new Intent(a, MeusPedidos.class)); break;
+                            case 1: a.startActivity(new Intent(a, Favoritos.class)); break;
+                            case 2: a.startActivity(new Intent(a, Avaliacoes.class)); break;
+                            case 3: sair(); a.recreate(); break;
+                        }
+                    })
                     .show());
         } else {
             ic.clearColorFilter();
