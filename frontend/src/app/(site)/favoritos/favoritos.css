@@ -19,7 +19,7 @@
 	align-items: center;
 	justify-content: center;
 	gap: 8px;
-	font-family: "Italiana", serif;
+	font-family: var(--fonte-titulo);
 	color: #b8696b;
 	text-align: center;
 	font-size: 2rem;
@@ -37,7 +37,7 @@
 .favoritos-page .sem-favoritos {
 	text-align: center;
 	padding: 40px;
-	font-family: "Cormorant Garamond", serif;
+	font-family: var(--fonte-texto);
 	font-size: 1.3rem;
 	color: #b8696b;
 }
@@ -82,7 +82,7 @@
 
 .favoritos-page .produto-info h3 {
 	margin: 0;
-	font-family: "Cormorant Garamond", serif;
+	font-family: var(--fonte-texto);
 	font-size: 1.6rem;
 	color: #b8696b;
 	white-space: nowrap;
@@ -99,7 +99,7 @@
 
 .favoritos-page .produto-info .preco {
 	margin: 0;
-	font-family: "Cormorant Garamond", serif;
+	font-family: var(--fonte-texto);
 	font-size: 1.5rem;
 	color: #5a3b3c;
 }

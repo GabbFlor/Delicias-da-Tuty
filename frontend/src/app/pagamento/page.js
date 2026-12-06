@@ -1,282 +1,242 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import RotaProtegida from "@/components/RotaProtegida/RotaProtegida";
+import CompraLayout from "@/components/CompraLayout/CompraLayout";
 import { useCart } from "@/context/CartContext";
-import "./pagamento.css";
-
-const VALOR_FRETE = 14.9;
-const MESES = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"];
-const ANOS = Array.from({ length: 12 }, (_, i) => String(2025 + i));
+import { buscarEndereco, calcularFrete, criarPedido } from "@/lib/api";
 
 function formatarBRL(n) {
   return `R$ ${Number(n || 0).toFixed(2).replace(".", ",")}`;
 }
 
-export default function PagamentoPage() {
+function Conteudo() {
   const router = useRouter();
-  const { carrinho, totalPreco } = useCart();
+  const { carrinho, totalPreco, limparCarrinho } = useCart();
 
-  const [metodo, setMetodo] = useState("cartao");
-  const [numeroCartao, setNumeroCartao] = useState("");
-  const [mes, setMes] = useState("");
-  const [ano, setAno] = useState("");
-  const [nomeTitular, setNomeTitular] = useState("");
-  const [cpf, setCpf] = useState("");
-  const [cvv, setCvv] = useState("");
-  const [parcelamento, setParcelamento] = useState("");
+  const [entrega, setEntrega] = useState(null);
+  const [endereco, setEndereco] = useState(null);
+  const [frete, setFrete] = useState(null);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [concluido, setConcluido] = useState(false);
 
-  // Carrinho já vem pronto do CartContext (equivalente ao JSON.parse(localStorage 'carrinho')
-  // que o pagamento.js fazia manualmente).
-  const totalGeral = useMemo(() => totalPreco + VALOR_FRETE, [totalPreco]);
+  useEffect(() => {
+    let dados = null;
+    try {
+      dados = JSON.parse(localStorage.getItem("dadosEntrega"));
+    } catch { }
+    if (!dados) {
+      let atual = null;
+      try {
+        atual = localStorage.getItem("pedidoAtual");
+      } catch { }
+      router.replace(atual ? "/checkout" : "/formlocal");
+      return;
+    }
+    setEntrega(dados);
 
-  function validarCartao() {
-    if (!numeroCartao || !nomeTitular || !cpf || !cvv || !mes || !ano || !parcelamento) {
-      alert("Por favor, preencha todos os campos obrigatórios do cartão.");
-      return false;
+    if (dados.deliveryType !== "DELIVERY") {
+      setCarregando(false);
+      return;
     }
-    if (!/^\d{16}$/.test(numeroCartao.replace(/\s+/g, ""))) {
-      alert("Número do cartão inválido. Deve conter 16 dígitos.");
-      return false;
+
+    // O endereço é só para exibir; se ele falhar, o pedido ainda pode seguir.
+    // Sem frete, porém, não dá para pagar.
+    Promise.allSettled([buscarEndereco(dados.addressId), calcularFrete(dados.addressId)])
+      .then(([rEndereco, rFrete]) => {
+        if (rEndereco.status === "fulfilled") setEndereco(rEndereco.value || null);
+        if (rFrete.status === "fulfilled") {
+          setFrete(rFrete.value);
+        } else {
+          setErro(rFrete.reason?.message || "Não foi possível calcular o frete.");
+        }
+      })
+      .finally(() => setCarregando(false));
+  }, [router]);
+
+  // Carrinhos antigos (de antes da integração) têm ids numéricos, que o back não reconhece
+  const idsAntigos = carrinho.some((i) => typeof i.id !== "string");
+
+  const valorFrete = entrega?.deliveryType === "DELIVERY" ? Number(frete?.deliveryFee || 0) : 0;
+  const total = totalPreco + valorFrete;
+  const freteIndisponivel = entrega?.deliveryType === "DELIVERY" && !frete;
+
+  async function pagar() {
+    setErro("");
+    setEnviando(true);
+    try {
+      const pedido = await criarPedido({
+        itens: carrinho,
+        deliveryType: entrega.deliveryType,
+        addressId: entrega.addressId,
+      });
+
+      // guarda um resumo para a lista "Pedidos" da página do usuário
+      try {
+        const lista = JSON.parse(localStorage.getItem("pedidos")) || [];
+        lista.push({
+          id: pedido.orderId,
+          data: new Date().toISOString(),
+          status: "Aguardando pagamento",
+          produtos: carrinho,
+          totalGeral: pedido.totalAmount ?? total,
+          frete: pedido.shippingValue ?? valorFrete,
+          paymentUrl: pedido.paymentUrl,
+        });
+        localStorage.setItem("pedidos", JSON.stringify(lista));
+        localStorage.setItem("pedidoAtual", pedido.orderId);
+        localStorage.removeItem("dadosEntrega");
+      } catch { }
+
+      setConcluido(true);
+      // espera o carrinho da conta ser esvaziado antes de sair do site
+      try {
+        await limparCarrinho();
+      } catch { }
+
+      if (pedido.paymentUrl) {
+        window.location.href = pedido.paymentUrl;
+      } else {
+        router.push("/compra_concluida");
+      }
+    } catch (e) {
+      if (e.status === 401 || e.status === 403) {
+        setErro("Sua sessão expirou. Entre novamente para finalizar o pedido.");
+      } else {
+        setErro(e.message || "Não foi possível criar o pedido.");
+      }
+      setEnviando(false);
     }
-    if (!/^\d{3}$/.test(cvv)) {
-      alert("CVV inválido. Deve conter 3 dígitos.");
-      return false;
-    }
-    if (!/^\d{11}$/.test(cpf.replace(/[^\d]/g, ""))) {
-      alert("CPF inválido. Deve conter 11 dígitos numéricos.");
-      return false;
-    }
-    return true;
   }
 
-  function aoEnviar(e) {
-    e.preventDefault();
-
-    if (carrinho.length === 0) {
-      alert("Não há itens no carrinho para finalizar a compra.");
-      return;
-    }
-
-    const compraValida = metodo === "cartao" ? validarCartao() : true;
-    if (!compraValida) {
-      alert("Por favor, verifique os dados do pagamento.");
-      return;
-    }
-
-    const entrega = JSON.parse(localStorage.getItem("dadosEntrega")) || null;
-
-    const pedidos = JSON.parse(localStorage.getItem("pedidos")) || [];
-    const pedido = {
-      id: "PED" + Date.now(),
-      data: new Date().toISOString(),
-      status: "Pago",
-      produtos: carrinho,
-      entrega,
-      totalItens: totalPreco,
-      frete: VALOR_FRETE,
-      totalGeral,
-    };
-    pedidos.push(pedido);
-    localStorage.setItem("pedidos", JSON.stringify(pedidos));
-
-    // Limpa carrinho e dados temporários (o CartContext escuta o localStorage só
-    // no carregamento inicial, então limpamos os dois: o "carrinho" salvo e o estado).
-    localStorage.removeItem("carrinho");
-    localStorage.removeItem("dadosEntrega");
-
-    alert("Pagamento confirmado! Pedido gerado.");
-    router.push("/usuario");
+  if (concluido) {
+    return (
+      <CompraLayout etapa={1} titulo="Quase lá!">
+        <div className="cp-unica">
+          <section className="cp-card">
+            <h2>Levando você ao pagamento...</h2>
+            <p>Seu pedido foi criado. Se a página de pagamento não abrir sozinha, volte para a sua conta e abra o pedido em Pedidos.</p>
+          </section>
+        </div>
+      </CompraLayout>
+    );
   }
 
   return (
-    <div className="pagamento-page">
-      <h1 className="titulo">FORMAS DE PAGAMENTO</h1>
-
-      <form id="pagamentos" onSubmit={aoEnviar}>
-        <div id="resumopedido" className="pedido">
-          <h3>RESUMO DO PEDIDO</h3>
-          <div id="itens-resumo">
-            {carrinho.length === 0 ? (
-              <p>Nenhum item no carrinho.</p>
+    <CompraLayout etapa={1} titulo="Revise e pague">
+      <div className="cp-grade">
+        <div>
+          <section className="cp-card">
+            <h2>Entrega</h2>
+            {carregando ? (
+              <p>Carregando...</p>
+            ) : entrega?.deliveryType === "PICKUP" ? (
+              <p><i className="bi bi-shop"></i> <strong>Retirada na loja</strong>. Sem frete.</p>
             ) : (
-              carrinho.map((produto, i) => (
-                <div className="item-resumo-compra" key={i}>
-                  <span>
-                    {produto.titulo} x{produto.quantidade || 1}
-                  </span>
-                  <span>{produto.preco}</span>
-                </div>
-              ))
+              <>
+                <p><i className="bi bi-truck"></i> <strong>Entrega no endereço</strong></p>
+                {endereco ? (
+                  <p>
+                    {endereco.street}, {endereco.number}
+                    {endereco.complement ? ` - ${endereco.complement}` : ""}
+                    <br />
+                    {endereco.neighborhood}, {endereco.city} - {endereco.state}, CEP {endereco.postalCode}
+                  </p>
+                ) : (
+                  <p>Endereço selecionado.</p>
+                )}
+                {frete && (
+                  <p className="cp-nota">
+                    Frete estimado por {Number(frete.distance || 0).toFixed(1).replace(".", ",")} km
+                    {frete.duration ? `, cerca de ${Math.round(frete.duration)} min` : ""}.
+                  </p>
+                )}
+              </>
             )}
-          </div>
-          <p>
-            VALOR ITENS: <span>{formatarBRL(totalPreco)}</span>
-          </p>
-          <p>
-            VALOR FRETE: <span>{formatarBRL(VALOR_FRETE)}</span>
-          </p>
-          <p>
-            TOTAL GERAL: <span>{formatarBRL(totalGeral)}</span>
-          </p>
-        </div>
+            <div className="cp-acoes">
+              <button type="button" className="cp-btn secundario" onClick={() => router.push("/formlocal")}>
+                Alterar
+              </button>
+            </div>
+          </section>
 
-        <div className="metodo-selecao cartao-metodo">
-          <input
-            type="radio"
-            id="cartao-credito"
-            name="metodo-pagamento"
-            checked={metodo === "cartao"}
-            onChange={() => setMetodo("cartao")}
-          />
-          <label htmlFor="cartao-credito" className="label-metodo">
-            CARTÃO DE CRÉDITO
-          </label>
-        </div>
+          <section className="cp-card">
+            <h2>Pagamento</h2>
+            <p>
+              Você será levado à página segura do InfinitePay para pagar com Pix ou cartão.
+              A Delícias da Tuty não recebe nem guarda dados do seu cartão.
+            </p>
+            <p className="cp-nota">
+              O pedido só começa a ser preparado depois que o pagamento é confirmado, o que acontece
+              automaticamente. Pedidos não pagos expiram e os produtos voltam ao estoque.
+            </p>
+          </section>
 
-        {metodo === "cartao" && (
-          <fieldset id="fieldset-cartao">
-            <legend>DADOS DO CARTÃO</legend>
-
-            <label htmlFor="numero-cartao">NÚMERO DO CARTÃO</label>
-            <input
-              type="text"
-              id="numero-cartao"
-              placeholder="0000 0000 0000 0000"
-              value={numeroCartao}
-              onChange={(e) => setNumeroCartao(e.target.value)}
-              required
-            />
-
-            <div className="linha-dupla">
-              <div className="campo">
-                <label htmlFor="mes-validade">MÊS</label>
-                <select
-                  id="mes-validade"
-                  className="input-padrao"
-                  value={mes}
-                  onChange={(e) => setMes(e.target.value)}
-                  required
-                >
-                  <option value="">Selecione</option>
-                  {MESES.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="campo">
-                <label htmlFor="ano-validade">ANO</label>
-                <select
-                  id="ano-validade"
-                  className="input-padrao"
-                  value={ano}
-                  onChange={(e) => setAno(e.target.value)}
-                  required
-                >
-                  <option value="">Selecione</option>
-                  {ANOS.map((a) => (
-                    <option key={a} value={a}>
-                      {a}
-                    </option>
-                  ))}
-                </select>
+          {idsAntigos && (
+            <div className="cp-aviso">
+              Seu carrinho tem itens de uma versão antiga do site e não podem ser comprados.
+              <div className="cp-acoes">
+                <button type="button" className="cp-btn secundario" onClick={limparCarrinho}>
+                  Esvaziar carrinho
+                </button>
               </div>
             </div>
+          )}
 
-            <label htmlFor="nome-titular">NOME TITULAR</label>
-            <input
-              type="text"
-              id="nome-titular"
-              placeholder="Nome Titular"
-              value={nomeTitular}
-              onChange={(e) => setNomeTitular(e.target.value)}
-              required
-            />
-
-            <div className="linha-dupla">
-              <div className="campo">
-                <label htmlFor="cpf">CPF</label>
-                <input
-                  type="text"
-                  id="cpf"
-                  placeholder="000.000.000-00"
-                  value={cpf}
-                  onChange={(e) => setCpf(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="campo">
-                <label htmlFor="cvv">CVV</label>
-                <input
-                  type="text"
-                  id="cvv"
-                  placeholder="000"
-                  value={cvv}
-                  onChange={(e) => setCvv(e.target.value)}
-                  required
-                />
-              </div>
-            </div>
-
-            <label htmlFor="parcelamento">PARCELAMENTO</label>
-            <select
-              id="parcelamento"
-              className="input-padrao"
-              value={parcelamento}
-              onChange={(e) => setParcelamento(e.target.value)}
-              required
-            >
-              <option value="">Selecione</option>
-              {Array.from({ length: 10 }, (_, i) => `${i + 1}X`).map((p) => (
-                <option key={p} value={p}>
-                  {p}
-                </option>
-              ))}
-            </select>
-          </fieldset>
-        )}
-
-        <div className="metodo-selecao pix-metodo">
-          <input
-            type="radio"
-            id="pix-option"
-            name="metodo-pagamento"
-            checked={metodo === "pix"}
-            onChange={() => setMetodo("pix")}
-          />
-          <label htmlFor="pix-option" className="label-metodo">
-            PIX
-          </label>
+          {erro && <p className="cp-erro">{erro}</p>}
         </div>
 
-        {metodo === "pix" && (
-          <div id="pix-info">
-            <p className="frase-pix">
-              Escaneie o QR Code ou copie o código abaixo para finalizar seu pagamento via Pix.
-            </p>
-            <p className="frase-pix">
-              Assim que o pagamento for confirmado, começamos a preparar seu pedido com muito carinho!
-            </p>
-            <img src="/img/qr_code.png" alt="qrcode" />
-            <p id="pix-codigo">
-              00020126360014BR.GOV.BCB.PIX0114+55 11 91234-567052040000530398654061234ABCD6304B13C
-            </p>
+        <aside className="cp-card cp-resumo">
+          <h2>Resumo do pedido</h2>
+          {carrinho.length === 0 ? (
+            <p>Seu carrinho está vazio.</p>
+          ) : (
+            carrinho.map((item, i) => (
+              <div className="cp-item" key={`${item.id}-${i}`}>
+                <img src={item.imagem} alt="" />
+                <div className="cp-item-info">
+                  <strong>{item.titulo}</strong>
+                  <small>Quantidade: {item.quantidade || 1}</small>
+                </div>
+                <span>{formatarBRL((item.valorNumerico || 0) * (item.quantidade || 1))}</span>
+              </div>
+            ))
+          )}
+
+          <div className="cp-linha">
+            <span>Itens</span>
+            <span>{formatarBRL(totalPreco)}</span>
           </div>
-        )}
+          <div className="cp-linha">
+            <span>Frete</span>
+            <span>{entrega?.deliveryType === "PICKUP" ? "Grátis" : frete ? formatarBRL(valorFrete) : "—"}</span>
+          </div>
+          <div className="cp-linha cp-total">
+            <span>Total</span>
+            <span>{formatarBRL(total)}</span>
+          </div>
 
-        <div id="botoes" className="botoes">
-          <button type="submit" className="btn-finalizar">
-            Finalizar Compra
+          <button
+            type="button"
+            className="cp-btn cheio"
+            onClick={pagar}
+            disabled={enviando || carregando || carrinho.length === 0 || idsAntigos || freteIndisponivel}
+          >
+            {enviando ? "Criando pedido..." : "Pagar agora"}
           </button>
-          <button type="button" className="btn-menu" onClick={() => router.push("/produtos")}>
-            Voltar para a Página de Produtos
-          </button>
-        </div>
-      </form>
-    </div>
+        </aside>
+      </div>
+    </CompraLayout>
+  );
+}
+
+export default function PagamentoPage() {
+  return (
+    <RotaProtegida>
+      <Conteudo />
+    </RotaProtegida>
   );
 }

@@ -13,9 +13,7 @@ export default function PedidoDetalhes({ pedido, onFechar, onAvancar, onCancelar
   const encerrado = pedido.status === "entregue" || pedido.status === "cancelado";
 
   let textoBotaoAvancar = null;
-  if (pedido.status === "aguardando_pagamento") {
-    textoBotaoAvancar = "Confirmar pagamento";
-  } else if (proximo) {
+  if (pedido.status !== "aguardando_pagamento" && proximo) {
     textoBotaoAvancar = `Avançar para ${STATUS[proximo].rotulo.toLowerCase()}`;
   }
 

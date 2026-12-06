@@ -9,17 +9,17 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import { receitaMensal, formatarBRL } from "@/data/dashboard";
+import { formatarBRL } from "@/data/dashboard";
 import "./GraficoReceita.css";
 
-export default function GraficoReceita() {
+export default function GraficoReceita({ dados = [] }) {
   return (
     <div className="admin-grafico-card">
       <h2 className="admin-grafico-titulo">Receita por mês</h2>
 
       <div className="admin-grafico-area">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={receitaMensal}>
+          <LineChart data={dados}>
             <CartesianGrid stroke="#eeeeee" vertical={false} />
             <XAxis dataKey="mes" />
             <YAxis />

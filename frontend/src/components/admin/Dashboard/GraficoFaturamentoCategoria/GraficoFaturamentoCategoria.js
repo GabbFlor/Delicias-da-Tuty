@@ -10,17 +10,19 @@ import {
   LabelList,
   ResponsiveContainer,
 } from "recharts";
-import { faturamentoPorCategoria, formatarBRL } from "@/data/dashboard";
+import { formatarBRL } from "@/data/dashboard";
 import "../GraficoReceita/GraficoReceita.css";
 
-export default function GraficoFaturamentoCategoria() {
+export default function GraficoFaturamentoCategoria({ dados = [], meses }) {
   return (
     <div className="admin-grafico-card">
-      <h2 className="admin-grafico-titulo">Faturamento por categoria (R$)</h2>
+      <h2 className="admin-grafico-titulo">
+        Faturamento por categoria (R$){meses ? `, últimos ${meses} meses` : ""}
+      </h2>
 
       <div className="admin-grafico-area">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={faturamentoPorCategoria} margin={{ top: 20 }}>
+          <BarChart data={dados} margin={{ top: 20 }}>
             <CartesianGrid stroke="#eeeeee" vertical={false} />
             <XAxis
               dataKey="categoria"

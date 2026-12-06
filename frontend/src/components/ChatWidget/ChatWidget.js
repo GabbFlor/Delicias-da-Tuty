@@ -5,7 +5,8 @@ import "./ChatWidget.css";
 // Endereço da Little Tuty (a API do chatbot).
 // No servidor fica "/api/chat" (o nginx encaminha para o chatbot).
 // No computador, vem do arquivo .env.local (NEXT_PUBLIC_CHAT_URL).
-const CHAT_URL = process.env.NEXT_PUBLIC_CHAT_URL || "/api/chat";
+
+const CHAT_URL = process.env.NEXT_PUBLIC_CHAT_URL || "/chatbot/api/chat";
 const CHAVE_SESSAO = "littletuty_session_id";
 const LIMITE_CARACTERES = 1000;
 const TEMPO_LIMITE_MS = 60000;

@@ -1,12 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useSessao } from "@/hooks/useSessao";
 import "./Topbar.css";
-
-// TEMPORÁRIO: senha de teste só para simular o login.
-// Qualquer pessoa consegue ler isso no navegador, então NÃO é segurança de verdade.
-// Quando o backend (Spring Boot) estiver pronto, a senha será validada lá.
-const SENHA_ADMIN = "admin123";
 
 // Notificações de exemplo. Depois virão da API.
 const notificacoesIniciais = [
@@ -16,20 +13,12 @@ const notificacoesIniciais = [
 ];
 
 export default function Topbar() {
-  // Qual dropdown está aberto: null (nenhum), "notificacoes" ou "admin"
+  const router = useRouter();
+  const { encerrar } = useSessao();
   const [menuAberto, setMenuAberto] = useState(null);
   const [notificacoes, setNotificacoes] = useState(notificacoesIniciais);
-  const [logado, setLogado] = useState(false);
-  const [senha, setSenha] = useState("");
-  const [erro, setErro] = useState("");
   const areaRef = useRef(null);
 
-  // Ao abrir a página, vê se o admin já estava logado
-  useEffect(() => {
-    setLogado(localStorage.getItem("adminLogado") === "true");
-  }, []);
-
-  // Fecha os dropdowns ao clicar fora ou apertar Esc
   useEffect(() => {
     function aoClicarFora(e) {
       if (areaRef.current && !areaRef.current.contains(e.target)) {
@@ -47,11 +36,9 @@ export default function Topbar() {
     };
   }, []);
 
-  // Quantas notificações ainda não foram lidas (vira o número vermelho no sino)
   const naoLidas = notificacoes.filter((n) => !n.lida).length;
 
   function alternarMenu(nome) {
-    // Se já está aberto, fecha; se não, abre esse (e fecha o outro)
     setMenuAberto((atual) => (atual === nome ? null : nome));
   }
 
@@ -63,28 +50,14 @@ export default function Topbar() {
     setNotificacoes((lista) => lista.map((n) => ({ ...n, lida: true })));
   }
 
-  function aoEntrar(e) {
-    e.preventDefault();
-    if (senha === SENHA_ADMIN) {
-      localStorage.setItem("adminLogado", "true");
-      setLogado(true);
-      setSenha("");
-      setErro("");
-      setMenuAberto(null);
-    } else {
-      setErro("Senha incorreta.");
-    }
-  }
-
-  function aoSair() {
-    localStorage.removeItem("adminLogado");
-    setLogado(false);
+  async function aoSair() {
     setMenuAberto(null);
+    await encerrar();
+    router.push("/login");
   }
 
   return (
     <header className="admin-topbar" ref={areaRef}>
-      {/* ---------- Notificações ---------- */}
       <div className="admin-topbar-item">
         <button
           type="button"
@@ -127,7 +100,6 @@ export default function Topbar() {
         )}
       </div>
 
-      {/* ---------- Admin (entrar / sair) ---------- */}
       <div className="admin-topbar-item">
         <button
           type="button"
@@ -135,32 +107,14 @@ export default function Topbar() {
           onClick={() => alternarMenu("admin")}
         >
           <i className="bi bi-person-circle"></i>
-          <span>{logado ? "Admin" : "Entrar"}</span>
+          <span>Admin</span>
         </button>
 
         {menuAberto === "admin" && (
           <div className="admin-dropdown">
-            {logado ? (
-              <button type="button" className="admin-botao-sair" onClick={aoSair}>
-                <i className="bi bi-box-arrow-right"></i> Sair
-              </button>
-            ) : (
-              <form className="admin-form-login" onSubmit={aoEntrar}>
-                <label htmlFor="senhaAdmin">Senha do administrador</label>
-                <input
-                  id="senhaAdmin"
-                  type="password"
-                  value={senha}
-                  onChange={(e) => setSenha(e.target.value)}
-                  placeholder="Digite a senha"
-                  required
-                />
-                {erro && <p className="admin-erro">{erro}</p>}
-                <button type="submit" className="admin-botao-entrar">
-                  Entrar
-                </button>
-              </form>
-            )}
+            <button type="button" className="admin-botao-sair" onClick={aoSair}>
+              <i className="bi bi-box-arrow-right"></i> Sair
+            </button>
           </div>
         )}
       </div>

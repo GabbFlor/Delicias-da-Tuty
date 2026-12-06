@@ -72,6 +72,10 @@ export default function ClientesContent() {
     <>
       <h1 className="admin-titulo">Clientes</h1>
       <p className="admin-subtitulo">Acompanhe quem compra com você:</p>
+      <p className="admin-aviso-demo">
+        <i className="bi bi-info-circle"></i> Dados de demonstração: a lista de clientes ainda não vem da API
+        (rota prevista como trabalho futuro).
+      </p>
 
       <section className="admin-cards">
         <StatCard icone="bi-people" titulo="Total de clientes" valor={clientes.length} />

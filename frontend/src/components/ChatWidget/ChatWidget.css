@@ -86,14 +86,14 @@
 }
 
 .chat-cabecalho h2 {
-  font-family: 'Italiana', serif;
+  font-family: var(--fonte-titulo);
   font-size: 22px;
   margin: 0;
   line-height: 1.1;
 }
 
 .chat-cabecalho p {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--fonte-texto);
   font-size: 15px;
   margin: 0;
   opacity: 0.9;

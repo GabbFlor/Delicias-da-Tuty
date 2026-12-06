@@ -63,6 +63,6 @@ footer {
 .copyright {
     text-decoration: none;
     color: white;
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--fonte-texto);
     font-style: bold;
 }
